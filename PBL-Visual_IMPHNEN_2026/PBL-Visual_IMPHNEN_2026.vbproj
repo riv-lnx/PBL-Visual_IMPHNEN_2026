@@ -4,7 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <RootNamespace>PBL_Visual_IMPHNEN_2026</RootNamespace>
-    <StartupObject>Sub Main</StartupObject>
+    <StartupObject>PBL_Visual_IMPHNEN_2026.My.MyApplication</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <MyType>WindowsForms</MyType>
   </PropertyGroup>
@@ -32,11 +32,9 @@
 
   <ItemGroup>
     <Folder Include="Assets\img\" />
-    <Folder Include="Model\" />
-    <Folder Include="Controller\" />
-    <Folder Include="Data\" />
-    <Folder Include="Helpers\" />
-    <Folder Include="View\" />
+    <Folder Include="View\Admin\" />
+    <Folder Include="View\Mahasiswa\" />
+    <Folder Include="View\Dosen\" />
   </ItemGroup>
 
   <ItemGroup>
