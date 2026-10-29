@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37806.7 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "PBL-Visual_IMPHNEN_2026", "PBL-Visual_IMPHNEN_2026\PBL-Visual_IMPHNEN_2026.vbproj", "{09174E51-91E4-4E90-9366-14FAA6B8C164}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{09174E51-91E4-4E90-9366-14FAA6B8C164}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{09174E51-91E4-4E90-9366-14FAA6B8C164}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{09174E51-91E4-4E90-9366-14FAA6B8C164}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{09174E51-91E4-4E90-9366-14FAA6B8C164}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FEA49820-5EAB-4581-BB2B-EFDDA7F61D3D}
+	EndGlobalSection
+EndGlobal
