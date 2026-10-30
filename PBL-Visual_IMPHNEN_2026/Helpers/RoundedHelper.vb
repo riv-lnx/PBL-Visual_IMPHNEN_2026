@@ -1,0 +1,88 @@
+﻿Imports System.Drawing.Drawing2D
+
+''Fungsi GDI+ untuk desain rounded.
+Public Module RoundedHelper
+
+    ' Ukuran bayangan standar (dipakai RoundedButton & RoundedPanel)
+    Public Const ShadowSpread As Integer = 6
+    Public Const ShadowOffsetY As Integer = 5
+
+    ''' <summary>Path persegi panjang dengan sudut membulat. radius = 0 -> persegi biasa.</summary>
+    Public Function RoundedRectPath(r As Rectangle, radius As Integer) As GraphicsPath
+        Dim path As New GraphicsPath()
+        Dim d As Integer = Math.Min(radius * 2, Math.Min(r.Width, r.Height))
+        If d <= 0 Then
+            path.AddRectangle(r)
+            Return path
+        End If
+        path.AddArc(r.X, r.Y, d, d, 180, 90)                  ' kiri-atas
+        path.AddArc(r.Right - d, r.Y, d, d, 270, 90)          ' kanan-atas
+        path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90)   ' kanan-bawah
+        path.AddArc(r.X, r.Bottom - d, d, d, 90, 90)          ' kiri-bawah
+        path.CloseFigure()
+        Return path
+    End Function
+
+    ''' <summary>Path berbentuk pil (sudut bulat penuh, radius = tinggi / 2).</summary>
+    Public Function PillPath(r As Rectangle) As GraphicsPath
+        Return RoundedRectPath(r, r.Height \ 2)
+    End Function
+
+    ''' <summary>Aktifkan anti-alias supaya tepi dan teks halus. Panggil di awal OnPaint / Paint.</summary>
+    Public Sub HighQuality(g As Graphics)
+        g.SmoothingMode = SmoothingMode.AntiAlias
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit
+    End Sub
+
+    ''' <summary>Isi bentuk rounded dengan brush.</summary>
+    Public Sub FillRounded(g As Graphics, brush As Brush, r As Rectangle, radius As Integer)
+        Using path As GraphicsPath = RoundedRectPath(r, radius)
+            g.FillPath(brush, path)
+        End Using
+    End Sub
+
+    ''' <summary>Gambar garis tepi bentuk rounded dengan pen.</summary>
+    Public Sub DrawRounded(g As Graphics, pen As Pen, r As Rectangle, radius As Integer)
+        Dim rr As New Rectangle(r.X, r.Y, r.Width - 1, r.Height - 1)
+        Using path As GraphicsPath = RoundedRectPath(rr, radius)
+            g.DrawPath(pen, path)
+        End Using
+    End Sub
+
+    'Smooth shadow di belakang badan kontrol. radius = radius badan, shadowColor = warna bayangan (biasanya hitam), alpha = transparansi bayangan (0-255, default 10).
+    Public Sub DrawSoftShadow(g As Graphics, body As Rectangle, radius As Integer,
+                              shadowColor As Color, Optional alpha As Integer = 10)
+        For i As Integer = ShadowSpread To 1 Step -1
+            Dim r As New Rectangle(body.X - i, body.Y + ShadowOffsetY - i,
+                                   body.Width + i * 2, body.Height + i * 2)
+            Using br As New SolidBrush(Color.FromArgb(alpha, shadowColor))
+                FillRounded(g, br, r, radius + i)
+            End Using
+        Next
+    End Sub
+
+    'Body area control (tanpa bayangan).
+    Public Function GetBodyRect(size As Size, withShadow As Boolean) As Rectangle
+        If Not withShadow Then Return New Rectangle(0, 0, size.Width, size.Height)
+        Dim marginTop As Integer = Math.Max(0, ShadowSpread - ShadowOffsetY)
+        Dim marginBottom As Integer = ShadowSpread + ShadowOffsetY
+        Return New Rectangle(ShadowSpread, marginTop,
+                             size.Width - ShadowSpread * 2,
+                             size.Height - marginTop - marginBottom)
+    End Function
+
+    ''' CARA CEPAT: membulatkan kontrol apa pun (PictureBox, TextBox, dll) lewat Region.
+    ''' Catatan: tepi Region tidak anti-alias (agak bergerigi). Untuk hasil halus pakai RoundedButton / RoundedPanel, atau gambar sendiri di event Paint.
+    Public Sub ApplyRegion(ctrl As Control, radius As Integer)
+        UpdateRegion(ctrl, radius)
+        AddHandler ctrl.SizeChanged, Sub() UpdateRegion(ctrl, radius)
+    End Sub
+
+    Private Sub UpdateRegion(ctrl As Control, radius As Integer)
+        If ctrl.Width <= 0 OrElse ctrl.Height <= 0 Then Return
+        Using path As GraphicsPath = RoundedRectPath(New Rectangle(0, 0, ctrl.Width, ctrl.Height), radius)
+            ctrl.Region = New Region(path)
+        End Using
+    End Sub
+
+End Module

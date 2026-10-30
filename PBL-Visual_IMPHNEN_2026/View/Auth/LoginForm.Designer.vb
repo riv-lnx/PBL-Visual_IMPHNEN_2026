@@ -17,148 +17,182 @@ Partial Class LoginForm
 
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
-        pnlLeft = New Panel()
-        lblSub = New Label()
-        lblJudul = New Label()
-        lblMasuk = New Label()
-        lblInfo = New Label()
+        pnlImage = New CurvedImagePanel()
+        lblLogoS = New Label()
+        lblBrand = New Label()
+        lblBrandSub = New Label()
+        lblLogin = New Label()
         lblUsername = New Label()
         txtUsername = New TextBox()
+        lineUsername = New Panel()
         lblPassword = New Label()
         txtPassword = New TextBox()
+        linePassword = New Panel()
         chkTampil = New CheckBox()
-        btnLogin = New Button()
+        lnkLupa = New LinkLabel()
+        btnLogin = New RoundedButton()
         lblStatus = New Label()
-        pnlLeft.SuspendLayout()
         SuspendLayout()
         ' 
-        ' pnlLeft
+        ' pnlImage
         ' 
-        pnlLeft.BackColor = Color.FromArgb(CByte(31), CByte(58), CByte(95))
-        pnlLeft.Controls.Add(lblSub)
-        pnlLeft.Controls.Add(lblJudul)
-        pnlLeft.Dock = DockStyle.Left
-        pnlLeft.Location = New Point(0, 0)
-        pnlLeft.Name = "pnlLeft"
-        pnlLeft.Size = New Size(340, 480)
-        pnlLeft.TabIndex = 0
+        pnlImage.Dock = DockStyle.Left
+        pnlImage.Location = New Point(0, 0)
+        pnlImage.Name = "pnlImage"
+        pnlImage.Size = New Size(560, 640)
+        pnlImage.TabIndex = 10
         ' 
-        ' lblSub
+        ' lblLogoS
         ' 
-        lblSub.AutoSize = True
-        lblSub.Font = New Font("Arimo", 10.0F)
-        lblSub.ForeColor = Color.FromArgb(CByte(200), CByte(215), CByte(235))
-        lblSub.Location = New Point(32, 250)
-        lblSub.MaximumSize = New Size(276, 0)
-        lblSub.Name = "lblSub"
-        lblSub.Size = New Size(248, 38)
-        lblSub.TabIndex = 1
-        lblSub.Text = "Sistem penentu kelayakan maju skripsi berbasis Logika Fuzzy."
+        lblLogoS.BackColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
+        lblLogoS.Font = New Font("Segoe UI", 11.0F, FontStyle.Bold)
+        lblLogoS.ForeColor = Color.White
+        lblLogoS.Location = New Point(600, 48)
+        lblLogoS.Name = "lblLogoS"
+        lblLogoS.Size = New Size(36, 28)
+        lblLogoS.TabIndex = 11
+        lblLogoS.Text = "S"
+        lblLogoS.TextAlign = ContentAlignment.MiddleCenter
         ' 
-        ' lblJudul
+        ' lblBrand
         ' 
-        lblJudul.AutoSize = True
-        lblJudul.Font = New Font("Arimo", 22.0F, FontStyle.Bold)
-        lblJudul.ForeColor = Color.White
-        lblJudul.Location = New Point(28, 150)
-        lblJudul.Name = "lblJudul"
-        lblJudul.Size = New Size(161, 82)
-        lblJudul.TabIndex = 0
-        lblJudul.Text = "Kelayakan" & vbCrLf & "Skripsi"
+        lblBrand.AutoSize = True
+        lblBrand.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
+        lblBrand.ForeColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
+        lblBrand.Location = New Point(644, 43)
+        lblBrand.Name = "lblBrand"
+        lblBrand.Size = New Size(62, 19)
+        lblBrand.TabIndex = 12
+        lblBrand.Text = "SIDANG"
         ' 
-        ' lblMasuk
+        ' lblBrandSub
         ' 
-        lblMasuk.AutoSize = True
-        lblMasuk.Font = New Font("Arimo", 24.0F, FontStyle.Bold)
-        lblMasuk.ForeColor = Color.FromArgb(CByte(31), CByte(58), CByte(95))
-        lblMasuk.Location = New Point(408, 60)
-        lblMasuk.Name = "lblMasuk"
-        lblMasuk.Size = New Size(119, 45)
-        lblMasuk.TabIndex = 1
-        lblMasuk.Text = "Masuk"
+        lblBrandSub.AutoSize = True
+        lblBrandSub.Font = New Font("Segoe UI", 6.5F)
+        lblBrandSub.ForeColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
+        lblBrandSub.Location = New Point(646, 62)
+        lblBrandSub.Name = "lblBrandSub"
+        lblBrandSub.Size = New Size(99, 12)
+        lblBrandSub.TabIndex = 13
+        lblBrandSub.Text = "SISTEM AKADEMIK PTN"
         ' 
-        ' lblInfo
+        ' lblLogin
         ' 
-        lblInfo.AutoSize = True
-        lblInfo.Font = New Font("Arimo", 10.0F)
-        lblInfo.ForeColor = Color.Gray
-        lblInfo.Location = New Point(411, 112)
-        lblInfo.Name = "lblInfo"
-        lblInfo.Size = New Size(247, 19)
-        lblInfo.TabIndex = 2
-        lblInfo.Text = "Silakan login menggunakan akun Anda"
+        lblLogin.AutoSize = True
+        lblLogin.Font = New Font("Segoe UI", 26.0F, FontStyle.Bold)
+        lblLogin.ForeColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
+        lblLogin.Location = New Point(596, 206)
+        lblLogin.Name = "lblLogin"
+        lblLogin.Size = New Size(128, 47)
+        lblLogin.TabIndex = 14
+        lblLogin.Text = "LOGIN"
         ' 
         ' lblUsername
         ' 
         lblUsername.AutoSize = True
-        lblUsername.Font = New Font("Arimo", 10.0F, FontStyle.Bold)
-        lblUsername.Location = New Point(411, 160)
+        lblUsername.Font = New Font("Segoe UI", 7.5F, FontStyle.Bold)
+        lblUsername.ForeColor = Color.FromArgb(CByte(110), CByte(110), CByte(110))
+        lblUsername.Location = New Point(600, 282)
         lblUsername.Name = "lblUsername"
-        lblUsername.Size = New Size(76, 19)
-        lblUsername.TabIndex = 3
-        lblUsername.Text = "Username"
+        lblUsername.Size = New Size(53, 12)
+        lblUsername.TabIndex = 15
+        lblUsername.Text = "NIM / NIP"
         ' 
         ' txtUsername
         ' 
-        txtUsername.Font = New Font("Arimo", 12.0F)
-        txtUsername.Location = New Point(411, 184)
+        txtUsername.BorderStyle = BorderStyle.None
+        txtUsername.Font = New Font("Segoe UI", 11.0F)
+        txtUsername.Location = New Point(600, 304)
         txtUsername.Name = "txtUsername"
-        txtUsername.Size = New Size(340, 29)
+        txtUsername.PlaceholderText = "Masukkan NIM atau NIP"
+        txtUsername.Size = New Size(320, 20)
         txtUsername.TabIndex = 0
+        ' 
+        ' lineUsername
+        ' 
+        lineUsername.BackColor = Color.FromArgb(CByte(200), CByte(200), CByte(200))
+        lineUsername.Location = New Point(600, 330)
+        lineUsername.Name = "lineUsername"
+        lineUsername.Size = New Size(320, 1)
+        lineUsername.TabIndex = 16
         ' 
         ' lblPassword
         ' 
         lblPassword.AutoSize = True
-        lblPassword.Font = New Font("Arimo", 10.0F, FontStyle.Bold)
-        lblPassword.Location = New Point(411, 232)
+        lblPassword.Font = New Font("Segoe UI", 7.5F, FontStyle.Bold)
+        lblPassword.ForeColor = Color.FromArgb(CByte(110), CByte(110), CByte(110))
+        lblPassword.Location = New Point(600, 356)
         lblPassword.Name = "lblPassword"
-        lblPassword.Size = New Size(73, 19)
-        lblPassword.TabIndex = 5
-        lblPassword.Text = "Password"
+        lblPassword.Size = New Size(61, 12)
+        lblPassword.TabIndex = 17
+        lblPassword.Text = "PASSWORD"
         ' 
         ' txtPassword
         ' 
-        txtPassword.Font = New Font("Arimo", 12.0F)
-        txtPassword.Location = New Point(411, 256)
+        txtPassword.BorderStyle = BorderStyle.None
+        txtPassword.Font = New Font("Segoe UI", 11.0F)
+        txtPassword.Location = New Point(600, 378)
         txtPassword.Name = "txtPassword"
-        txtPassword.Size = New Size(340, 29)
+        txtPassword.Size = New Size(320, 20)
         txtPassword.TabIndex = 1
         txtPassword.UseSystemPasswordChar = True
+        ' 
+        ' linePassword
+        ' 
+        linePassword.BackColor = Color.FromArgb(CByte(200), CByte(200), CByte(200))
+        linePassword.Location = New Point(600, 404)
+        linePassword.Name = "linePassword"
+        linePassword.Size = New Size(320, 1)
+        linePassword.TabIndex = 18
         ' 
         ' chkTampil
         ' 
         chkTampil.AutoSize = True
-        chkTampil.Font = New Font("Arimo", 9.0F)
-        chkTampil.Location = New Point(411, 296)
+        chkTampil.Font = New Font("Segoe UI", 8.0F)
+        chkTampil.ForeColor = Color.FromArgb(CByte(90), CByte(90), CByte(90))
+        chkTampil.Location = New Point(598, 418)
         chkTampil.Name = "chkTampil"
-        chkTampil.Size = New Size(134, 19)
+        chkTampil.Size = New Size(107, 17)
         chkTampil.TabIndex = 2
-        chkTampil.Text = "Tampilkan password"
+        chkTampil.Text = "Show Password"
         chkTampil.UseVisualStyleBackColor = True
+        ' 
+        ' lnkLupa
+        ' 
+        lnkLupa.ActiveLinkColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
+        lnkLupa.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lnkLupa.LinkBehavior = LinkBehavior.HoverUnderline
+        lnkLupa.LinkColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
+        lnkLupa.Location = New Point(740, 416)
+        lnkLupa.Name = "lnkLupa"
+        lnkLupa.Size = New Size(180, 22)
+        lnkLupa.TabIndex = 3
+        lnkLupa.TabStop = True
+        lnkLupa.Text = "Forgot your password?"
+        lnkLupa.TextAlign = ContentAlignment.MiddleRight
+        lnkLupa.VisitedLinkColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
         ' 
         ' btnLogin
         ' 
-        btnLogin.BackColor = Color.FromArgb(CByte(31), CByte(58), CByte(95))
-        btnLogin.Cursor = Cursors.Hand
-        btnLogin.FlatAppearance.BorderSize = 0
+        btnLogin.BackColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
         btnLogin.FlatStyle = FlatStyle.Flat
-        btnLogin.Font = New Font("Arimo", 11.0F, FontStyle.Bold)
+        btnLogin.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
         btnLogin.ForeColor = Color.White
-        btnLogin.Location = New Point(411, 336)
+        btnLogin.Location = New Point(594, 474)
         btnLogin.Name = "btnLogin"
-        btnLogin.Size = New Size(340, 44)
-        btnLogin.TabIndex = 3
-        btnLogin.Text = "MASUK"
+        btnLogin.Size = New Size(332, 52)
+        btnLogin.TabIndex = 4
+        btnLogin.Text = "LOGIN →"
         btnLogin.UseVisualStyleBackColor = False
         ' 
         ' lblStatus
         ' 
-        lblStatus.Font = New Font("Arimo", 9.0F)
+        lblStatus.Font = New Font("Segoe UI", 9.0F)
         lblStatus.ForeColor = Color.Firebrick
-        lblStatus.Location = New Point(411, 394)
+        lblStatus.Location = New Point(600, 536)
         lblStatus.Name = "lblStatus"
-        lblStatus.Size = New Size(340, 50)
-        lblStatus.TabIndex = 9
+        lblStatus.Size = New Size(320, 48)
+        lblStatus.TabIndex = 19
         ' 
         ' LoginForm
         ' 
@@ -166,40 +200,46 @@ Partial Class LoginForm
         AutoScaleDimensions = New SizeF(7.0F, 15.0F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = Color.White
-        ClientSize = New Size(820, 480)
+        ClientSize = New Size(980, 640)
         Controls.Add(lblStatus)
         Controls.Add(btnLogin)
+        Controls.Add(lnkLupa)
         Controls.Add(chkTampil)
+        Controls.Add(linePassword)
         Controls.Add(txtPassword)
         Controls.Add(lblPassword)
+        Controls.Add(lineUsername)
         Controls.Add(txtUsername)
         Controls.Add(lblUsername)
-        Controls.Add(lblInfo)
-        Controls.Add(lblMasuk)
-        Controls.Add(pnlLeft)
+        Controls.Add(lblLogin)
+        Controls.Add(lblBrandSub)
+        Controls.Add(lblBrand)
+        Controls.Add(lblLogoS)
+        Controls.Add(pnlImage)
         FormBorderStyle = FormBorderStyle.FixedSingle
         MaximizeBox = False
         Name = "LoginForm"
         StartPosition = FormStartPosition.CenterScreen
-        Text = "Login - Kelayakan Skripsi"
-        pnlLeft.ResumeLayout(False)
-        pnlLeft.PerformLayout()
+        Text = "SIDANG - Login"
         ResumeLayout(False)
         PerformLayout()
 
     End Sub
 
-    Friend WithEvents pnlLeft As System.Windows.Forms.Panel
-    Friend WithEvents lblSub As System.Windows.Forms.Label
-    Friend WithEvents lblJudul As System.Windows.Forms.Label
-    Friend WithEvents lblMasuk As System.Windows.Forms.Label
-    Friend WithEvents lblInfo As System.Windows.Forms.Label
+    Friend WithEvents pnlImage As CurvedImagePanel
+    Friend WithEvents lblLogoS As System.Windows.Forms.Label
+    Friend WithEvents lblBrand As System.Windows.Forms.Label
+    Friend WithEvents lblBrandSub As System.Windows.Forms.Label
+    Friend WithEvents lblLogin As System.Windows.Forms.Label
     Friend WithEvents lblUsername As System.Windows.Forms.Label
     Friend WithEvents txtUsername As System.Windows.Forms.TextBox
+    Friend WithEvents lineUsername As System.Windows.Forms.Panel
     Friend WithEvents lblPassword As System.Windows.Forms.Label
     Friend WithEvents txtPassword As System.Windows.Forms.TextBox
+    Friend WithEvents linePassword As System.Windows.Forms.Panel
     Friend WithEvents chkTampil As System.Windows.Forms.CheckBox
-    Friend WithEvents btnLogin As System.Windows.Forms.Button
+    Friend WithEvents lnkLupa As System.Windows.Forms.LinkLabel
+    Friend WithEvents btnLogin As RoundedButton
     Friend WithEvents lblStatus As System.Windows.Forms.Label
 
 End Class
