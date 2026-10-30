@@ -39,13 +39,13 @@ Partial Class LoginForm
         pnlImage.Dock = DockStyle.Left
         pnlImage.Location = New Point(0, 0)
         pnlImage.Name = "pnlImage"
-        pnlImage.Size = New Size(560, 640)
+        pnlImage.Size = New Size(438, 640)
         pnlImage.TabIndex = 10
         ' 
         ' lblLogoS
         ' 
         lblLogoS.BackColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
-        lblLogoS.Font = New Font("Segoe UI", 11.0F, FontStyle.Bold)
+        lblLogoS.Font = New Font("Microsoft Sans Serif", 11.0F, FontStyle.Bold)
         lblLogoS.ForeColor = Color.White
         lblLogoS.Location = New Point(600, 48)
         lblLogoS.Name = "lblLogoS"
@@ -57,55 +57,55 @@ Partial Class LoginForm
         ' lblBrand
         ' 
         lblBrand.AutoSize = True
-        lblBrand.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
+        lblBrand.Font = New Font("Microsoft Sans Serif", 10.0F, FontStyle.Bold)
         lblBrand.ForeColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
         lblBrand.Location = New Point(644, 43)
         lblBrand.Name = "lblBrand"
-        lblBrand.Size = New Size(62, 19)
+        lblBrand.Size = New Size(66, 17)
         lblBrand.TabIndex = 12
         lblBrand.Text = "SIDANG"
         ' 
         ' lblBrandSub
         ' 
         lblBrandSub.AutoSize = True
-        lblBrandSub.Font = New Font("Segoe UI", 6.5F)
+        lblBrandSub.Font = New Font("Microsoft Sans Serif", 6.5F)
         lblBrandSub.ForeColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
         lblBrandSub.Location = New Point(646, 62)
         lblBrandSub.Name = "lblBrandSub"
-        lblBrandSub.Size = New Size(99, 12)
+        lblBrandSub.Size = New Size(113, 12)
         lblBrandSub.TabIndex = 13
         lblBrandSub.Text = "SISTEM AKADEMIK PTN"
         ' 
         ' lblLogin
         ' 
         lblLogin.AutoSize = True
-        lblLogin.Font = New Font("Segoe UI", 26.0F, FontStyle.Bold)
+        lblLogin.Font = New Font("Microsoft Sans Serif", 26.0F, FontStyle.Bold)
         lblLogin.ForeColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
         lblLogin.Location = New Point(596, 206)
         lblLogin.Name = "lblLogin"
-        lblLogin.Size = New Size(128, 47)
+        lblLogin.Size = New Size(129, 39)
         lblLogin.TabIndex = 14
         lblLogin.Text = "LOGIN"
         ' 
         ' lblUsername
         ' 
         lblUsername.AutoSize = True
-        lblUsername.Font = New Font("Segoe UI", 7.5F, FontStyle.Bold)
+        lblUsername.Font = New Font("Microsoft Sans Serif", 7.5F, FontStyle.Bold)
         lblUsername.ForeColor = Color.FromArgb(CByte(110), CByte(110), CByte(110))
         lblUsername.Location = New Point(600, 282)
         lblUsername.Name = "lblUsername"
-        lblUsername.Size = New Size(53, 12)
+        lblUsername.Size = New Size(61, 13)
         lblUsername.TabIndex = 15
         lblUsername.Text = "NIM / NIP"
         ' 
         ' txtUsername
         ' 
         txtUsername.BorderStyle = BorderStyle.None
-        txtUsername.Font = New Font("Segoe UI", 11.0F)
+        txtUsername.Font = New Font("Microsoft Sans Serif", 11.0F)
         txtUsername.Location = New Point(600, 304)
         txtUsername.Name = "txtUsername"
         txtUsername.PlaceholderText = "Masukkan NIM atau NIP"
-        txtUsername.Size = New Size(320, 20)
+        txtUsername.Size = New Size(320, 17)
         txtUsername.TabIndex = 0
         ' 
         ' lineUsername
@@ -119,21 +119,22 @@ Partial Class LoginForm
         ' lblPassword
         ' 
         lblPassword.AutoSize = True
-        lblPassword.Font = New Font("Segoe UI", 7.5F, FontStyle.Bold)
+        lblPassword.Font = New Font("Microsoft Sans Serif", 7.5F, FontStyle.Bold)
         lblPassword.ForeColor = Color.FromArgb(CByte(110), CByte(110), CByte(110))
         lblPassword.Location = New Point(600, 356)
         lblPassword.Name = "lblPassword"
-        lblPassword.Size = New Size(61, 12)
+        lblPassword.Size = New Size(75, 13)
         lblPassword.TabIndex = 17
         lblPassword.Text = "PASSWORD"
         ' 
         ' txtPassword
         ' 
         txtPassword.BorderStyle = BorderStyle.None
-        txtPassword.Font = New Font("Segoe UI", 11.0F)
+        txtPassword.Font = New Font("Microsoft Sans Serif", 11.0F)
         txtPassword.Location = New Point(600, 378)
         txtPassword.Name = "txtPassword"
-        txtPassword.Size = New Size(320, 20)
+        txtPassword.PlaceholderText = "Masukkan Password"
+        txtPassword.Size = New Size(320, 17)
         txtPassword.TabIndex = 1
         txtPassword.UseSystemPasswordChar = True
         ' 
@@ -148,11 +149,11 @@ Partial Class LoginForm
         ' chkTampil
         ' 
         chkTampil.AutoSize = True
-        chkTampil.Font = New Font("Segoe UI", 8.0F)
+        chkTampil.Font = New Font("Microsoft Sans Serif", 8.0F)
         chkTampil.ForeColor = Color.FromArgb(CByte(90), CByte(90), CByte(90))
         chkTampil.Location = New Point(598, 418)
         chkTampil.Name = "chkTampil"
-        chkTampil.Size = New Size(107, 17)
+        chkTampil.Size = New Size(102, 17)
         chkTampil.TabIndex = 2
         chkTampil.Text = "Show Password"
         chkTampil.UseVisualStyleBackColor = True
@@ -160,7 +161,7 @@ Partial Class LoginForm
         ' lnkLupa
         ' 
         lnkLupa.ActiveLinkColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
-        lnkLupa.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lnkLupa.Font = New Font("Microsoft Sans Serif", 8.5F, FontStyle.Bold)
         lnkLupa.LinkBehavior = LinkBehavior.HoverUnderline
         lnkLupa.LinkColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
         lnkLupa.Location = New Point(740, 416)
@@ -176,7 +177,7 @@ Partial Class LoginForm
         ' 
         btnLogin.BackColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
         btnLogin.FlatStyle = FlatStyle.Flat
-        btnLogin.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
+        btnLogin.Font = New Font("Microsoft Sans Serif", 10.0F, FontStyle.Bold)
         btnLogin.ForeColor = Color.White
         btnLogin.Location = New Point(594, 474)
         btnLogin.Name = "btnLogin"
@@ -187,7 +188,7 @@ Partial Class LoginForm
         ' 
         ' lblStatus
         ' 
-        lblStatus.Font = New Font("Segoe UI", 9.0F)
+        lblStatus.Font = New Font("Microsoft Sans Serif", 9.0F)
         lblStatus.ForeColor = Color.Firebrick
         lblStatus.Location = New Point(600, 536)
         lblStatus.Name = "lblStatus"
@@ -197,7 +198,7 @@ Partial Class LoginForm
         ' LoginForm
         ' 
         AcceptButton = btnLogin
-        AutoScaleDimensions = New SizeF(7.0F, 15.0F)
+        AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = Color.White
         ClientSize = New Size(980, 640)

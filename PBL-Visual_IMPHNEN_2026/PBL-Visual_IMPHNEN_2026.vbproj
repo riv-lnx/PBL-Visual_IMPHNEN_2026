@@ -32,7 +32,6 @@
 
   <ItemGroup>
     <Folder Include="Assets\img\" />
-    <Folder Include="View\Admin\" />
     <Folder Include="View\Mahasiswa\" />
     <Folder Include="View\Dosen\" />
   </ItemGroup>
