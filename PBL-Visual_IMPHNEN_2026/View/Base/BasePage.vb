@@ -1,0 +1,55 @@
+﻿''' <summary>
+''' Induk semua halaman (Dasbor, Akun, Isi EDOM, dst). Memberi halaman:
+'''   - font Arial dan latar putih seragam
+'''   - PageTitle / PageSubtitle  : teks yang ditampilkan di header kerangka
+'''   - OnPageShown               : dipanggil kerangka tiap halaman ditampilkan (isi/refresh data di sini)
+'''   - SetParameter              : menerima data dari halaman lain (mis. id dosen yang dipilih)
+'''   - RequestNavigate           : meminta kerangka berpindah ke halaman lain
+''' </summary>
+Public Class BasePage
+    Inherits UserControl
+
+    ''' <summary>Halaman meminta kerangka membuka halaman lain.</summary>
+    Public Event NavigateRequested(key As String, parameter As Object)
+
+    Public Sub New()
+        Font = New Font("Arial", 9.75F)
+        BackColor = AppTheme.Surface
+        Dock = DockStyle.Fill
+        DoubleBuffered = True
+    End Sub
+
+    Public Overridable ReadOnly Property PageTitle As String
+        Get
+            Return ""
+        End Get
+    End Property
+
+    Public Overridable ReadOnly Property PageSubtitle As String
+        Get
+            Return ""
+        End Get
+    End Property
+
+    ''' <summary>Dipanggil SEBELUM halaman ditampilkan. Override bila halaman butuh data kiriman.</summary>
+    Public Overridable Sub SetParameter(parameter As Object)
+    End Sub
+
+    ''' <summary>Dipanggil SETELAH halaman tampil. Override untuk memuat data.</summary>
+    Public Overridable Sub OnPageShown()
+    End Sub
+
+    ''' <summary>Dipanggil SEBELUM halaman dibuang (pindah menu / keluar). Override untuk menyimpan draft, dsb.</summary>
+    Public Overridable Sub OnPageLeaving()
+    End Sub
+
+    Protected Sub RequestNavigate(key As String, Optional parameter As Object = Nothing)
+        RaiseEvent NavigateRequested(key, parameter)
+    End Sub
+
+    ''' <summary>Ukuran piksel yang mengikuti skala DPI layar. Pakai untuk semua angka ukuran di kode.</summary>
+    Protected Function Dp(value As Integer) As Integer
+        Return RoundedHelper.Px(Me, value)
+    End Function
+
+End Class

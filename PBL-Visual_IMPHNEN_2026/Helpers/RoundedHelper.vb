@@ -1,6 +1,8 @@
 ﻿Imports System.Drawing.Drawing2D
 
-''Fungsi GDI+ untuk desain rounded.
+''' <summary>
+''' Kumpulan fungsi GDI+ untuk desain rounded (sudut bulat, pil, bayangan).
+''' </summary>
 Public Module RoundedHelper
 
     ' Ukuran bayangan standar (dipakai RoundedButton & RoundedPanel)
@@ -49,7 +51,7 @@ Public Module RoundedHelper
         End Using
     End Sub
 
-    'Smooth shadow di belakang badan kontrol. radius = radius badan, shadowColor = warna bayangan (biasanya hitam), alpha = transparansi bayangan (0-255, default 10).
+    ''' <summary>Bayangan lembut (beberapa lapis transparan) di bawah sebuah bentuk rounded.</summary>
     Public Sub DrawSoftShadow(g As Graphics, body As Rectangle, radius As Integer,
                               shadowColor As Color, Optional alpha As Integer = 10)
         For i As Integer = ShadowSpread To 1 Step -1
@@ -61,7 +63,10 @@ Public Module RoundedHelper
         Next
     End Sub
 
-    'Body area control (tanpa bayangan).
+    ''' <summary>
+    ''' Area badan kontrol. Jika bayangan aktif, badan dikecilkan agar bayangan
+    ''' punya ruang di dalam batas kontrol.
+    ''' </summary>
     Public Function GetBodyRect(size As Size, withShadow As Boolean) As Rectangle
         If Not withShadow Then Return New Rectangle(0, 0, size.Width, size.Height)
         Dim marginTop As Integer = Math.Max(0, ShadowSpread - ShadowOffsetY)
@@ -71,8 +76,11 @@ Public Module RoundedHelper
                              size.Height - marginTop - marginBottom)
     End Function
 
+    ''' <summary>
     ''' CARA CEPAT: membulatkan kontrol apa pun (PictureBox, TextBox, dll) lewat Region.
-    ''' Catatan: tepi Region tidak anti-alias (agak bergerigi). Untuk hasil halus pakai RoundedButton / RoundedPanel, atau gambar sendiri di event Paint.
+    ''' Catatan: tepi Region tidak anti-alias (agak bergerigi). Untuk hasil halus
+    ''' pakai RoundedButton / RoundedPanel, atau gambar sendiri di event Paint.
+    ''' </summary>
     Public Sub ApplyRegion(ctrl As Control, radius As Integer)
         UpdateRegion(ctrl, radius)
         AddHandler ctrl.SizeChanged, Sub() UpdateRegion(ctrl, radius)
@@ -84,5 +92,10 @@ Public Module RoundedHelper
             ctrl.Region = New Region(path)
         End Using
     End Sub
+
+    ''' <summary>Ukuran piksel yang mengikuti skala DPI layar (96 DPI = 100%). Pakai untuk semua angka ukuran di kode.</summary>
+    Public Function Px(ctrl As Control, value As Integer) As Integer
+        Return CInt(Math.Round(value * ctrl.DeviceDpi / 96.0))
+    End Function
 
 End Module

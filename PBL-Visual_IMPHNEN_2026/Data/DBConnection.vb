@@ -4,7 +4,7 @@ Imports MySql.Data.MySqlClient
 Public Class DBConnection
 
     Private Shared ReadOnly _connectionString As String =
-    "Server=localhost;Port=3306;Database=pblvisual_2026_4;" &
+    "Server=localhost;Port=3306;Database=db_edom;" &
     "Uid=root;Pwd=;SslMode=None;AllowPublicKeyRetrieval=True;"
 
     Public Shared Function GetConnection() As MySqlConnection

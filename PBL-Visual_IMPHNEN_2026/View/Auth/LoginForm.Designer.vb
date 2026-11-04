@@ -45,7 +45,7 @@ Partial Class LoginForm
         ' lblLogoS
         ' 
         lblLogoS.BackColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
-        lblLogoS.Font = New Font("Microsoft Sans Serif", 11.0F, FontStyle.Bold)
+        lblLogoS.Font = New Font("Microsoft Sans Serif", 11F, FontStyle.Bold)
         lblLogoS.ForeColor = Color.White
         lblLogoS.Location = New Point(600, 48)
         lblLogoS.Name = "lblLogoS"
@@ -57,7 +57,7 @@ Partial Class LoginForm
         ' lblBrand
         ' 
         lblBrand.AutoSize = True
-        lblBrand.Font = New Font("Microsoft Sans Serif", 10.0F, FontStyle.Bold)
+        lblBrand.Font = New Font("Microsoft Sans Serif", 10F, FontStyle.Bold)
         lblBrand.ForeColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
         lblBrand.Location = New Point(644, 43)
         lblBrand.Name = "lblBrand"
@@ -79,7 +79,7 @@ Partial Class LoginForm
         ' lblLogin
         ' 
         lblLogin.AutoSize = True
-        lblLogin.Font = New Font("Microsoft Sans Serif", 26.0F, FontStyle.Bold)
+        lblLogin.Font = New Font("Microsoft Sans Serif", 26F, FontStyle.Bold)
         lblLogin.ForeColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
         lblLogin.Location = New Point(596, 206)
         lblLogin.Name = "lblLogin"
@@ -101,7 +101,7 @@ Partial Class LoginForm
         ' txtUsername
         ' 
         txtUsername.BorderStyle = BorderStyle.None
-        txtUsername.Font = New Font("Microsoft Sans Serif", 11.0F)
+        txtUsername.Font = New Font("Microsoft Sans Serif", 11F)
         txtUsername.Location = New Point(600, 304)
         txtUsername.Name = "txtUsername"
         txtUsername.PlaceholderText = "Masukkan NIM atau NIP"
@@ -130,7 +130,7 @@ Partial Class LoginForm
         ' txtPassword
         ' 
         txtPassword.BorderStyle = BorderStyle.None
-        txtPassword.Font = New Font("Microsoft Sans Serif", 11.0F)
+        txtPassword.Font = New Font("Microsoft Sans Serif", 11F)
         txtPassword.Location = New Point(600, 378)
         txtPassword.Name = "txtPassword"
         txtPassword.PlaceholderText = "Masukkan Password"
@@ -149,7 +149,7 @@ Partial Class LoginForm
         ' chkTampil
         ' 
         chkTampil.AutoSize = True
-        chkTampil.Font = New Font("Microsoft Sans Serif", 8.0F)
+        chkTampil.Font = New Font("Microsoft Sans Serif", 8F)
         chkTampil.ForeColor = Color.FromArgb(CByte(90), CByte(90), CByte(90))
         chkTampil.Location = New Point(598, 418)
         chkTampil.Name = "chkTampil"
@@ -177,7 +177,7 @@ Partial Class LoginForm
         ' 
         btnLogin.BackColor = Color.FromArgb(CByte(0), CByte(82), CByte(158))
         btnLogin.FlatStyle = FlatStyle.Flat
-        btnLogin.Font = New Font("Microsoft Sans Serif", 10.0F, FontStyle.Bold)
+        btnLogin.Font = New Font("Microsoft Sans Serif", 10F, FontStyle.Bold)
         btnLogin.ForeColor = Color.White
         btnLogin.Location = New Point(594, 474)
         btnLogin.Name = "btnLogin"
@@ -188,7 +188,7 @@ Partial Class LoginForm
         ' 
         ' lblStatus
         ' 
-        lblStatus.Font = New Font("Microsoft Sans Serif", 9.0F)
+        lblStatus.Font = New Font("Microsoft Sans Serif", 9F)
         lblStatus.ForeColor = Color.Firebrick
         lblStatus.Location = New Point(600, 536)
         lblStatus.Name = "lblStatus"
