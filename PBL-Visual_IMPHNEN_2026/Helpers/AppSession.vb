@@ -7,12 +7,15 @@ End Enum
 
 ''' <summary>
 ''' Informasi sesi yang dipakai banyak halaman (pengguna login, peran, periode aktif).
-''' Nilai di bawah masih CONTOH. Nanti diisi setelah login dan dari pengaturan periode di database.
 ''' </summary>
 Public Module AppSession
 
+    Public Property CurrentUser As UserModel = Nothing
     Public Property UserName As String = "Admin TIK"
     Public Property Role As UserRole = UserRole.Admin
+    Public Property UserId As Long = 0
+    Public Property ProfilId As Long = 0
+    Public Property UserIdentifier As String = ""
     Public Property AcademicPeriod As String = "Tahun ajaran 2026/2027, semester ganjil"
 
     ''' <summary>Nama peran untuk ditampilkan di layar.</summary>
@@ -29,6 +32,7 @@ Public Module AppSession
     ''' <summary>Inisial untuk avatar, mis. "Admin TIK" menjadi "AT".</summary>
     Public ReadOnly Property UserInitials As String
         Get
+            If String.IsNullOrWhiteSpace(UserName) Then Return "?"
             Dim parts As String() = UserName.Split(" "c, StringSplitOptions.RemoveEmptyEntries)
             If parts.Length = 0 Then Return "?"
             If parts.Length = 1 Then Return parts(0).Substring(0, 1).ToUpper()
@@ -36,15 +40,30 @@ Public Module AppSession
         End Get
     End Property
 
-    ''' <summary>Dipanggil setelah login berhasil.</summary>
+    ''' <summary>Dipanggil setelah login berhasil menggunakan objek UserModel.</summary>
+    Public Sub SignIn(user As UserModel)
+        If user Is Nothing Then Return
+        CurrentUser = user
+        Role = user.Role
+        UserName = user.Nama
+        UserId = user.AkunId
+        ProfilId = user.ProfilId
+        UserIdentifier = user.NomorInduk
+    End Sub
+
+    ''' <summary>Dipanggil setelah login manual dengan peran dan nama.</summary>
     Public Sub SignIn(newRole As UserRole, name As String)
         Role = newRole
         UserName = name
     End Sub
 
-    ''' <summary>Dipanggil saat keluar.</summary>
+    ''' <summary>Dipanggil saat keluar / logout.</summary>
     Public Sub SignOut()
+        CurrentUser = Nothing
         UserName = ""
+        UserId = 0
+        ProfilId = 0
+        UserIdentifier = ""
     End Sub
 
 End Module

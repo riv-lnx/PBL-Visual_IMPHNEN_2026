@@ -105,6 +105,72 @@ Public Module EvaluasiController
         Return hasil.OrderByDescending(Function(r) r.DikirimPada).ToList()
     End Function
 
+    ''' <summary>Tambah butir kuesioner baru ke memori instrumen.</summary>
+    Public Function TambahButir(kompetensiId As Long, nomor As Integer, pertanyaan As String) As Long
+        Dim komp = _instrumen.FirstOrDefault(Function(k) k.Id = kompetensiId)
+        If komp Is Nothing AndAlso _instrumen.Count > 0 Then komp = _instrumen(0)
+        If komp Is Nothing Then Return 0
+
+        Dim maxId As Long = 0
+        For Each k In _instrumen
+            For Each b In k.Butir
+                If b.Id > maxId Then maxId = b.Id
+            Next
+        Next
+        Dim newId As Long = maxId + 1
+
+        komp.Butir.Add(New ButirEdomModel With {
+            .Id = newId,
+            .Nomor = If(nomor > 0, nomor, komp.Butir.Count + 1),
+            .Pertanyaan = pertanyaan
+        })
+        Return newId
+    End Function
+
+    ''' <summary>Ubah pertanyaan butir kuesioner di memori instrumen.</summary>
+    Public Function UbahButir(butirId As Long, kompetensiId As Long, nomor As Integer, pertanyaan As String) As Boolean
+        Dim targetButir As ButirEdomModel = Nothing
+        Dim oldKomp As KompetensiEdomModel = Nothing
+
+        For Each k In _instrumen
+            For Each b In k.Butir
+                If b.Id = butirId Then
+                    targetButir = b
+                    oldKomp = k
+                    Exit For
+                End If
+            Next
+            If targetButir IsNot Nothing Then Exit For
+        Next
+
+        If targetButir Is Nothing Then Return False
+
+        targetButir.Pertanyaan = pertanyaan
+        If nomor > 0 Then targetButir.Nomor = nomor
+
+        If oldKomp IsNot Nothing AndAlso oldKomp.Id <> kompetensiId Then
+            Dim newKomp = _instrumen.FirstOrDefault(Function(k) k.Id = kompetensiId)
+            If newKomp IsNot Nothing Then
+                oldKomp.Butir.Remove(targetButir)
+                newKomp.Butir.Add(targetButir)
+            End If
+        End If
+
+        Return True
+    End Function
+
+    ''' <summary>Hapus butir kuesioner dari memori instrumen.</summary>
+    Public Function HapusButir(butirId As Long) As Boolean
+        For Each k In _instrumen
+            Dim found = k.Butir.FirstOrDefault(Function(b) b.Id = butirId)
+            If found IsNot Nothing Then
+                k.Butir.Remove(found)
+                Return True
+            End If
+        Next
+        Return False
+    End Function
+
 #End Region
 
 #Region "Data contoh (hapus saat sudah memakai database)"

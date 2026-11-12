@@ -1,4 +1,4 @@
-﻿''' <summary>Ringkasan data untuk dasbor admin. Hanya menyimpan data, tanpa akses database atau tampilan.</summary>
+''' <summary>Ringkasan data untuk dasbor admin. Hanya menyimpan data, tanpa akses database atau tampilan.</summary>
 Public Class DashboardSummaryModel
 
 #Region "Perlu Tindakan"

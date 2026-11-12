@@ -36,6 +36,7 @@ Public Class LoginForm
         InitializeUnderlines()
         InitializeWindow()
         InitializeResponsiveLayout()
+        Me.AcceptButton = btnLogin
 
         If StartFullscreen Then
             ApplyFullscreen(True)
@@ -181,19 +182,44 @@ Public Class LoginForm
         Dim username As String = txtUsername.Text.Trim()
         Dim password As String = txtPassword.Text
 
-        ' TODO: hubungkan ke Controller. Pola yang disarankan:
-        '
-        '   Dim result As OperationResult(Of UserModel) = AuthController.Login(username, password)
-        '   If Not result.Success Then
-        '       ShowStatus(result.Message)
-        '       txtPassword.Clear()
-        '       txtPassword.Focus()
-        '       Return
-        '   End If
-        '   SessionManager.CurrentUser = result.Data
-        '   OpenDashboard()
+        btnLogin.Enabled = False
+        Cursor = Cursors.WaitCursor
 
-        FormHelper.ShowInfo("Tampilan login saja. Belum terhubung ke database.")
+        Try
+            Dim result As OperationResult(Of UserModel) = AuthController.Login(username, password)
+            If Not result.Success Then
+                ShowStatus(result.Message)
+                txtPassword.Clear()
+                txtPassword.Focus()
+                Return
+            End If
+
+            OpenDashboard()
+        Catch ex As Exception
+            ShowStatus("Terjadi kesalahan saat login: " & ex.Message)
+        Finally
+            btnLogin.Enabled = True
+            Cursor = Cursors.Default
+        End Try
+    End Sub
+
+    ''' <summary>Buka dashboard utama. Jika logout, kembali ke LoginForm.</summary>
+    Private Sub OpenDashboard()
+        Me.Hide()
+        Using main As New MainForm()
+            Dim res As DialogResult = main.ShowDialog()
+            If res = DialogResult.Retry Then
+                ' Pengguna logout dari MainForm
+                SessionManager.Logout()
+                txtPassword.Clear()
+                ClearStatus()
+                Me.Show()
+                txtPassword.Focus()
+            Else
+                ' Pengguna menutup jendela MainForm (X) -> tutup aplikasi
+                Me.Close()
+            End If
+        End Using
     End Sub
 
 #End Region

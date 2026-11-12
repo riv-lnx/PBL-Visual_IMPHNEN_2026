@@ -21,37 +21,41 @@ Partial Class MainForm
         ucHeader = New HeaderControl()
         ucSidebar = New SidebarControl()
         SuspendLayout()
-        '
-        ' pnlContent  (halaman aktif ditempel di sini oleh MainForm.NavigateTo)
-        '
-        pnlContent.BackColor = AppTheme.Surface
+        ' 
+        ' pnlContent
+        ' 
+        pnlContent.BackColor = Color.White
         pnlContent.Dock = DockStyle.Fill
         pnlContent.Location = New Point(260, 72)
         pnlContent.Name = "pnlContent"
         pnlContent.Size = New Size(1020, 688)
         pnlContent.TabIndex = 2
-        '
+        ' 
         ' ucHeader
-        '
+        ' 
+        ucHeader.BackColor = Color.White
         ucHeader.Dock = DockStyle.Top
+        ucHeader.Font = New Font("Arial", 9.75F)
         ucHeader.Location = New Point(260, 0)
         ucHeader.Name = "ucHeader"
         ucHeader.Size = New Size(1020, 72)
         ucHeader.TabIndex = 1
-        '
+        ' 
         ' ucSidebar
-        '
+        ' 
+        ucSidebar.BackColor = Color.FromArgb(CByte(0), CByte(43), CByte(80))
         ucSidebar.Dock = DockStyle.Left
+        ucSidebar.Font = New Font("Arial", 10F)
         ucSidebar.Location = New Point(0, 0)
         ucSidebar.Name = "ucSidebar"
         ucSidebar.Size = New Size(260, 760)
         ucSidebar.TabIndex = 0
-        '
+        ' 
         ' MainForm
-        '
-        AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+        ' 
+        AutoScaleDimensions = New SizeF(96F, 96F)
         AutoScaleMode = AutoScaleMode.Dpi
-        BackColor = AppTheme.Surface
+        BackColor = Color.White
         ClientSize = New Size(1280, 760)
         Controls.Add(pnlContent)
         Controls.Add(ucHeader)

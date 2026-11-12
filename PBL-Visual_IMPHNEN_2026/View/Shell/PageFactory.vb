@@ -32,7 +32,8 @@ Public Module PageFactory
 
             Case Else   ' Admin
                 m.Add(New MenuItemInfo("dasbor", "Dasbor", IconKind.Dashboard))
-                m.Add(New MenuItemInfo("akun", "Akun", IconKind.Users))
+                m.Add(New MenuItemInfo("akun-mahasiswa", "Akun Mahasiswa", IconKind.Users))
+                m.Add(New MenuItemInfo("akun-dosen", "Akun Dosen", IconKind.Users))
                 m.Add(New MenuItemInfo("akademik", "Data Akademik", IconKind.School))
                 m.Add(New MenuItemInfo("instrumen", "Instrumen EDOM", IconKind.Document))
                 m.Add(New MenuItemInfo("hasil", "Hasil EDOM", IconKind.Report))
@@ -49,9 +50,24 @@ Public Module PageFactory
                 Case "isi" : Return New IsiEdomPage()
                 Case "riwayat" : Return New RiwayatPage()
             End Select
+        ElseIf role = UserRole.Dosen Then
+            Select Case key
+                Case "dasbor" : Return New DasborDosenPage()
+                Case "hasil" : Return New HasilEdomDosenPage()
+            End Select
+        ElseIf role = UserRole.Admin Then
+            Select Case key
+                Case "dasbor" : Return New DasborAdminPage()
+                Case "akun-mahasiswa" : Return New AkunMahasiswaPage()
+                Case "akun-dosen" : Return New AkunDosenPage()
+                Case "akun" : Return New AkunMahasiswaPage() ' Fallback kompatibilitas
+                Case "akademik" : Return New DataAkademikPage()
+                Case "instrumen" : Return New InstrumenEdomPage()
+                Case "hasil" : Return New HasilEdomAdminPage()
+            End Select
         End If
 
-        ' TODO: tambahkan Case untuk Dosen dan Admin di sini saat halamannya sudah dibuat.
+        ' TODO: tambahkan Case untuk Dosen di sini saat halamannya sudah dibuat.
 
         Dim item As MenuItemInfo = GetMenu(role).FirstOrDefault(Function(x) x.Key = key)
         Return New PlaceholderPage(If(item IsNot Nothing, item.Text, key))
