@@ -118,6 +118,47 @@ Public Class AkunMahasiswaPage
         End If
     End Sub
 
+    Private Sub ToggleStatusAkun()
+        Dim terpilih As MahasiswaDetailModel = GetMahasiswaTerpilih()
+        If terpilih Is Nothing Then Return
+
+        Dim isAktif As Boolean = (terpilih.StatusAkun.ToLower() = "aktif")
+        Dim statusBaru As String = If(isAktif, "nonaktif", "aktif")
+        Dim pesan As String
+
+        If isAktif Then
+            pesan = "Nonaktifkan akun mahasiswa berikut?" & vbCrLf & vbCrLf &
+                    terpilih.Nim & " - " & terpilih.Nama & vbCrLf & vbCrLf &
+                    "Mahasiswa yang dinonaktifkan tidak akan dapat masuk (login) ke dalam sistem EDOM."
+        Else
+            pesan = "Aktifkan kembali akun mahasiswa berikut?" & vbCrLf & vbCrLf &
+                    terpilih.Nim & " - " & terpilih.Nama & vbCrLf & vbCrLf &
+                    "Mahasiswa akan dapat kembali login dan mengisi evaluasi."
+        End If
+
+        If Not FormHelper.Confirm(pesan, If(isAktif, "Nonaktifkan Akun", "Aktifkan Akun")) Then Return
+
+        Dim hasil As OperationResult = AdminController.ToggleStatusMahasiswa(terpilih.MahasiswaId, terpilih.AkunId, statusBaru)
+        If hasil.Success Then
+            FormHelper.ShowInfo(hasil.Message, "Status Akun Diperbarui")
+            LoadData()
+        Else
+            FormHelper.ShowError(hasil.Message, "Gagal Mengubah Status")
+        End If
+    End Sub
+
+    Private Sub BukaPerbaruiKelas()
+        Dim kelasAsalId As Long = 0
+        If gridMahasiswa.CurrentRow IsNot Nothing AndAlso gridMahasiswa.CurrentRow.Tag IsNot Nothing Then
+            Dim m = TryCast(gridMahasiswa.CurrentRow.Tag, MahasiswaDetailModel)
+            If m IsNot Nothing Then kelasAsalId = m.KelasId
+        End If
+
+        Using dlg As New FormPerbaruiKelasMahasiswa(kelasAsalId)
+            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then LoadData()
+        End Using
+    End Sub
+
 #End Region
 
 #Region "Event Handlers"
@@ -126,8 +167,16 @@ Public Class AkunMahasiswaPage
         TambahMahasiswa()
     End Sub
 
+    Private Sub btnPerbaruiKelas_Click(sender As Object, e As EventArgs) Handles btnPerbaruiKelas.Click
+        BukaPerbaruiKelas()
+    End Sub
+
     Private Sub btnEdit_Click(sender As Object, e As EventArgs) Handles btnEdit.Click
         EditMahasiswa()
+    End Sub
+
+    Private Sub btnToggleStatus_Click(sender As Object, e As EventArgs) Handles btnToggleStatus.Click
+        ToggleStatusAkun()
     End Sub
 
     Private Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
@@ -145,6 +194,24 @@ Public Class AkunMahasiswaPage
 
     Private Sub gridMahasiswa_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridMahasiswa.CellDoubleClick
         If e.RowIndex >= 0 Then EditMahasiswa()
+    End Sub
+
+    Private Sub gridMahasiswa_SelectionChanged(sender As Object, e As EventArgs) Handles gridMahasiswa.SelectionChanged
+        If gridMahasiswa.CurrentRow IsNot Nothing AndAlso gridMahasiswa.CurrentRow.Tag IsNot Nothing Then
+            Dim m = TryCast(gridMahasiswa.CurrentRow.Tag, MahasiswaDetailModel)
+            If m IsNot Nothing Then
+                If m.StatusAkun.ToLower() = "aktif" Then
+                    btnToggleStatus.Text = "Nonaktifkan"
+                    btnToggleStatus.BackColor = Color.FromArgb(217, 119, 6)
+                Else
+                    btnToggleStatus.Text = "Aktifkan"
+                    btnToggleStatus.BackColor = AppTheme.Success
+                End If
+                Return
+            End If
+        End If
+        btnToggleStatus.Text = "Nonaktifkan"
+        btnToggleStatus.BackColor = Color.FromArgb(217, 119, 6)
     End Sub
 
 #End Region

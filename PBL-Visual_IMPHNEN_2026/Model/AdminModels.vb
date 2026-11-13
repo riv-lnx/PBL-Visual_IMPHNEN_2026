@@ -184,6 +184,14 @@ Public Class PeriodeAkademikModel
     Public Property StatusEdom As String = "dibuka"
     Public Property TanggalBukaEdom As Date? = New Date(2026, 11, 1)
     Public Property TanggalTutupEdom As Date? = New Date(2026, 12, 20)
+    Public Property InstrumenEdomId As Long? = 1
+    Public Property NamaInstrumenEdom As String = "Instrumen Standar EDOM"
+
+    Public ReadOnly Property StatusPeriodeText As String
+        Get
+            Return If(Status.ToLower() = "aktif", "Aktif", "Nonaktif")
+        End Get
+    End Property
 
     Public ReadOnly Property StatusEdomText As String
         Get
@@ -254,6 +262,85 @@ Public Class DataAkademikItemModel
     Public Property Kode As String = ""
     Public Property Nama As String = ""
     Public Property Keterangan As String = ""
+
+End Class
+
+''' <summary>
+''' Model detail kelas per program studi.
+''' </summary>
+Public Class KelasDetailModel
+
+    Public Property Id As Long = 0
+    Public Property ProgramStudiId As Long = 1
+    Public Property NamaProdi As String = ""
+    Public Property NamaJurusan As String = ""
+    Public Property NamaKelas As String = ""
+    Public Property JumlahMahasiswa As Integer = 0
+
+End Class
+
+''' <summary>
+''' Model master mata kuliah.
+''' </summary>
+Public Class MataKuliahDetailModel
+
+    Public Property Id As Long = 0
+    Public Property Kode As String = ""
+    Public Property Nama As String = ""
+    Public Property Sks As Integer = 3
+
+    Public ReadOnly Property SksText As String
+        Get
+            Return Sks & " SKS"
+        End Get
+    End Property
+
+End Class
+
+''' <summary>
+''' Model penetapan pengampuan dosen mengajar mata kuliah tertentu di kelas tertentu pada suatu periode.
+''' Mendukung team teaching (satu kelas dan mata kuliah dapat diajar lebih dari satu dosen).
+''' Setiap penetapan dosen menjadi satu formulir evaluasi tersendiri.
+''' </summary>
+Public Class PengampuanDetailModel
+
+    Public Property Id As Long = 0
+    Public Property PeriodeAkademikId As Long = 1
+    Public Property NamaPeriode As String = ""
+    Public Property KelasId As Long = 1
+    Public Property NamaKelas As String = ""
+    Public Property ProgramStudiId As Long = 1
+    Public Property NamaProdi As String = ""
+    Public Property MataKuliahId As Long = 1
+    Public Property KodeMataKuliah As String = ""
+    Public Property NamaMataKuliah As String = ""
+    Public Property DosenId As Long = 1
+    Public Property NipDosen As String = ""
+    Public Property NamaDosen As String = ""
+    Public Property IsTeamTeaching As Boolean = False
+    Public Property JumlahDosenTeam As Integer = 1
+
+    Public ReadOnly Property StatusTeamTeachingText As String
+        Get
+            Return If(IsTeamTeaching, "Team Teaching (" & JumlahDosenTeam & " Dosen)", "Mandiri (1 Dosen)")
+        End Get
+    End Property
+
+    Public ReadOnly Property InfoFormulirText As String
+        Get
+            Return "Formulir Evaluasi #" & Id
+        End Get
+    End Property
+
+End Class
+
+''' <summary>
+''' Model pilihan instrumen EDOM untuk ComboBox periode akademik.
+''' </summary>
+Public Class InstrumenPilihanModel
+
+    Public Property Id As Long = 0
+    Public Property Nama As String = ""
 
 End Class
 

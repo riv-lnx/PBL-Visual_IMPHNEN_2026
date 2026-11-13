@@ -1,4 +1,4 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 
 ''' <summary>
 ''' Controller untuk menangani proses autentikasi (login / logout) pengguna.
@@ -177,9 +177,16 @@ Public Class AuthController
 
         ' 2. Data Akun Dosen Dummy (Password: password123)
         Dim dosenList As New List(Of UserModel) From {
-            New UserModel(2, "198501012010011001", UserRole.Dosen, "Dosen Contoh Satu", "198501012010011001", 1),
-            New UserModel(3, "198702022011012002", UserRole.Dosen, "Dosen Contoh Dua", "198702022011012002", 2),
-            New UserModel(4, "199003032015011003", UserRole.Dosen, "Dosen Contoh Tiga", "199003032015011003", 3)
+            New UserModel(2, "52000000000000481", UserRole.Dosen, "Dr. Maryono, S.Kom., M.T.", "52000000000000481", 1),
+            New UserModel(3, "199007252020122012", UserRole.Dosen, "Defi Triana, S.Pd., M.Kom.", "199007252020122012", 2),
+            New UserModel(4, "52000000000000596", UserRole.Dosen, "Fitri Prasetyo, S.Kom., M.Sc.", "52000000000000596", 3),
+            New UserModel(5, "52000000000000588", UserRole.Dosen, "Rahmat Hidayat, S.Kom., M.T.", "52000000000000588", 4),
+            New UserModel(6, "199108142025061008", UserRole.Dosen, "Muhammad Fikri, S.Kom., M.Kom.", "199108142025061008", 5),
+            New UserModel(7, "52000000000000301", UserRole.Dosen, "Nur Azizah, S.Kom., M.Kom.", "52000000000000301", 6),
+            New UserModel(8, "198606072019031011", UserRole.Dosen, "Mauldy Laya, S.Kom., M.Kom.", "198606072019031011", 7),
+            New UserModel(9, "197908032003122003", UserRole.Dosen, "Dr. Prihatin Oktivasari, S.Si., M.Si.", "197908032003122003", 8),
+            New UserModel(10, "52000000000000191", UserRole.Dosen, "Endah Triastuti, S.T., M.Kom.", "52000000000000191", 9),
+            New UserModel(11, "198501292010121003", UserRole.Dosen, "Asep Taufik Muharram, S.Kom., M.Kom.", "198501292010121003", 10)
         }
 
         Dim d = dosenList.FirstOrDefault(Function(x) x.Username.Equals(username, StringComparison.OrdinalIgnoreCase))
@@ -190,12 +197,13 @@ Public Class AuthController
 
         ' 3. Data Akun Mahasiswa Dummy (Password: password123)
         Dim mhsList As New List(Of UserModel) From {
-            New UserModel(5, "2407411001", UserRole.Mahasiswa, "Mahasiswa Contoh 1", "2407411001", 1) With {.KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024},
-            New UserModel(6, "2407411002", UserRole.Mahasiswa, "Mahasiswa Contoh 2", "2407411002", 2) With {.KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024},
-            New UserModel(7, "2407411003", UserRole.Mahasiswa, "Mahasiswa Contoh 3", "2407411003", 3) With {.KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024},
-            New UserModel(8, "2407411004", UserRole.Mahasiswa, "Mahasiswa Contoh 4", "2407411004", 4) With {.KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024},
-            New UserModel(9, "2407411005", UserRole.Mahasiswa, "Mahasiswa Contoh 5", "2407411005", 5) With {.KelasId = 2, .NamaKelas = "TI-3B", .Angkatan = 2024},
-            New UserModel(10, "2407411006", UserRole.Mahasiswa, "Mahasiswa Contoh 6", "2407411006", 6) With {.KelasId = 2, .NamaKelas = "TI-3B", .Angkatan = 2024}
+            New UserModel(12, "2507411010", UserRole.Mahasiswa, "Rafid Ismail", "2507411010", 1) With {.KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024},
+            New UserModel(13, "2507411011", UserRole.Mahasiswa, "Ahmad Maulana", "2507411011", 2) With {.KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024},
+            New UserModel(14, "2507411012", UserRole.Mahasiswa, "Siti Nurhaliza", "2507411012", 3) With {.KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024},
+            New UserModel(15, "2507411013", UserRole.Mahasiswa, "Budi Santoso", "2507411013", 4) With {.KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024},
+            New UserModel(16, "2507411014", UserRole.Mahasiswa, "Dimas Pratama", "2507411014", 5) With {.KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024},
+            New UserModel(17, "2507411015", UserRole.Mahasiswa, "Anisa Rahmawati", "2507411015", 6) With {.KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024},
+            New UserModel(22, "2507411020", UserRole.Mahasiswa, "Kevin Sanjaya", "2507411020", 11) With {.KelasId = 6, .NamaKelas = "TI-3B", .Angkatan = 2024}
         }
 
         Dim m = mhsList.FirstOrDefault(Function(x) x.Username.Equals(username, StringComparison.OrdinalIgnoreCase))

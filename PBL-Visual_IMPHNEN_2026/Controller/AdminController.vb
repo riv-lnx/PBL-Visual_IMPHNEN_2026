@@ -1,4 +1,4 @@
-﻿Imports MySql.Data.MySqlClient
+Imports MySql.Data.MySqlClient
 
 ''' <summary>
 ''' Controller untuk menangani logika bisnis dan query data pada halaman-halaman Admin,
@@ -10,18 +10,31 @@ Public Class AdminController
 #Region "Cache / Memory State untuk Mode Offline"
 
     Private Shared ReadOnly _mhsDummy As New List(Of MahasiswaDetailModel) From {
-        New MahasiswaDetailModel With {.MahasiswaId = 1, .AkunId = 5, .Nim = "2407411001", .Nama = "Mahasiswa Contoh 1", .Email = "mhs1@student.ac.id", .ProgramStudiId = 1, .NamaProdi = "Teknik Informatika", .KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
-        New MahasiswaDetailModel With {.MahasiswaId = 2, .AkunId = 6, .Nim = "2407411002", .Nama = "Mahasiswa Contoh 2", .Email = "mhs2@student.ac.id", .ProgramStudiId = 1, .NamaProdi = "Teknik Informatika", .KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
-        New MahasiswaDetailModel With {.MahasiswaId = 3, .AkunId = 7, .Nim = "2407411003", .Nama = "Mahasiswa Contoh 3", .Email = "mhs3@student.ac.id", .ProgramStudiId = 1, .NamaProdi = "Teknik Informatika", .KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
-        New MahasiswaDetailModel With {.MahasiswaId = 4, .AkunId = 8, .Nim = "2407411004", .Nama = "Mahasiswa Contoh 4", .Email = "mhs4@student.ac.id", .ProgramStudiId = 1, .NamaProdi = "Teknik Informatika", .KelasId = 1, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
-        New MahasiswaDetailModel With {.MahasiswaId = 5, .AkunId = 9, .Nim = "2407411005", .Nama = "Mahasiswa Contoh 5", .Email = "mhs5@student.ac.id", .ProgramStudiId = 1, .NamaProdi = "Teknik Informatika", .KelasId = 2, .NamaKelas = "TI-3B", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
-        New MahasiswaDetailModel With {.MahasiswaId = 6, .AkunId = 10, .Nim = "2407411006", .Nama = "Mahasiswa Contoh 6", .Email = "mhs6@student.ac.id", .ProgramStudiId = 1, .NamaProdi = "Teknik Informatika", .KelasId = 2, .NamaKelas = "TI-3B", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"}
+        New MahasiswaDetailModel With {.MahasiswaId = 1, .AkunId = 12, .Nim = "2507411010", .Nama = "Rafid Ismail", .Email = "rafid.ismail@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 2, .AkunId = 13, .Nim = "2507411011", .Nama = "Ahmad Maulana", .Email = "ahmad.maulana@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 3, .AkunId = 14, .Nim = "2507411012", .Nama = "Siti Nurhaliza", .Email = "siti.nurhaliza@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 4, .AkunId = 15, .Nim = "2507411013", .Nama = "Budi Santoso", .Email = "budi.santoso@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 5, .AkunId = 16, .Nim = "2507411014", .Nama = "Dimas Pratama", .Email = "dimas.pratama@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 6, .AkunId = 17, .Nim = "2507411015", .Nama = "Anisa Rahmawati", .Email = "anisa.rahma@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 7, .AkunId = 18, .Nim = "2507411016", .Nama = "Fajar Hidayat", .Email = "fajar.hidayat@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 8, .AkunId = 19, .Nim = "2507411017", .Nama = "Gita Permata", .Email = "gita.permata@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 9, .AkunId = 20, .Nim = "2507411018", .Nama = "Hendra Wijaya", .Email = "hendra.wijaya@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 10, .AkunId = 21, .Nim = "2507411019", .Nama = "Indah Lestari", .Email = "indah.lestari@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 5, .NamaKelas = "TI-3A", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 11, .AkunId = 22, .Nim = "2507411020", .Nama = "Kevin Sanjaya", .Email = "kevin.sanjaya@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 6, .NamaKelas = "TI-3B", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"},
+        New MahasiswaDetailModel With {.MahasiswaId = 12, .AkunId = 23, .Nim = "2507411021", .Nama = "Laila Putri", .Email = "laila.putri@student.pnj.ac.id", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .KelasId = 6, .NamaKelas = "TI-3B", .Angkatan = 2024, .StatusAkun = "aktif", .StatusMahasiswa = "aktif"}
     }
 
     Private Shared ReadOnly _dosenDummy As New List(Of DosenDetailModel) From {
-        New DosenDetailModel With {.DosenId = 1, .AkunId = 2, .Nip = "198501012010011001", .Nama = "Dosen Contoh Satu", .Email = "dosen1@kampus.ac.id", .StatusAkun = "aktif"},
-        New DosenDetailModel With {.DosenId = 2, .AkunId = 3, .Nip = "198702022011012002", .Nama = "Dosen Contoh Dua", .Email = "dosen2@kampus.ac.id", .StatusAkun = "aktif"},
-        New DosenDetailModel With {.DosenId = 3, .AkunId = 4, .Nip = "199003032015011003", .Nama = "Dosen Contoh Tiga", .Email = "dosen3@kampus.ac.id", .StatusAkun = "aktif"}
+        New DosenDetailModel With {.DosenId = 1, .AkunId = 2, .Nip = "52000000000000481", .Nama = "Dr. Maryono, S.Kom., M.T.", .Email = "maryono@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 2, .AkunId = 3, .Nip = "199007252020122012", .Nama = "Defi Triana, S.Pd., M.Kom.", .Email = "defi.triana@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 3, .AkunId = 4, .Nip = "52000000000000596", .Nama = "Fitri Prasetyo, S.Kom., M.Sc.", .Email = "fitri.prasetyo@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 4, .AkunId = 5, .Nip = "52000000000000588", .Nama = "Rahmat Hidayat, S.Kom., M.T.", .Email = "rahmat.hidayat@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 5, .AkunId = 6, .Nip = "199108142025061008", .Nama = "Muhammad Fikri, S.Kom., M.Kom.", .Email = "muhammad.fikri@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 6, .AkunId = 7, .Nip = "52000000000000301", .Nama = "Nur Azizah, S.Kom., M.Kom.", .Email = "nur.azizah@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 7, .AkunId = 8, .Nip = "198606072019031011", .Nama = "Mauldy Laya, S.Kom., M.Kom.", .Email = "mauldy.laya@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 8, .AkunId = 9, .Nip = "197908032003122003", .Nama = "Dr. Prihatin Oktivasari, S.Si., M.Si.", .Email = "prihatin.oktivasari@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 9, .AkunId = 10, .Nip = "52000000000000191", .Nama = "Endah Triastuti, S.T., M.Kom.", .Email = "endah.triastuti@pnj.ac.id", .StatusAkun = "aktif"},
+        New DosenDetailModel With {.DosenId = 10, .AkunId = 11, .Nip = "198501292010121003", .Nama = "Asep Taufik Muharram, S.Kom., M.Kom.", .Email = "asep.taufik@pnj.ac.id", .StatusAkun = "aktif"}
     }
 
     Private Shared _periodeAktifDummy As New PeriodeAkademikModel With {
@@ -33,7 +46,145 @@ Public Class AdminController
         .Status = "aktif",
         .StatusEdom = "dibuka",
         .TanggalBukaEdom = New Date(2026, 11, 1),
-        .TanggalTutupEdom = New Date(2026, 12, 20)
+        .TanggalTutupEdom = New Date(2026, 12, 31),
+        .InstrumenEdomId = 1,
+        .NamaInstrumenEdom = "Instrumen EDOM Standar Politeknik Negeri Jakarta"
+    }
+
+    Private Shared ReadOnly _periodeDummy As New List(Of PeriodeAkademikModel) From {
+        New PeriodeAkademikModel With {
+            .Id = 1,
+            .TahunAjaran = "2026/2027",
+            .Semester = "ganjil",
+            .TanggalMulai = New Date(2026, 9, 1),
+            .TanggalSelesai = New Date(2027, 1, 31),
+            .Status = "aktif",
+            .StatusEdom = "dibuka",
+            .TanggalBukaEdom = New Date(2026, 11, 1),
+            .TanggalTutupEdom = New Date(2026, 12, 31),
+            .InstrumenEdomId = 1,
+            .NamaInstrumenEdom = "Instrumen EDOM Standar Politeknik Negeri Jakarta"
+        },
+        New PeriodeAkademikModel With {
+            .Id = 2,
+            .TahunAjaran = "2025/2026",
+            .Semester = "genap",
+            .TanggalMulai = New Date(2026, 2, 1),
+            .TanggalSelesai = New Date(2026, 7, 31),
+            .Status = "nonaktif",
+            .StatusEdom = "dipublikasi",
+            .TanggalBukaEdom = New Date(2026, 5, 1),
+            .TanggalTutupEdom = New Date(2026, 6, 30),
+            .InstrumenEdomId = 1,
+            .NamaInstrumenEdom = "Instrumen EDOM Standar Politeknik Negeri Jakarta"
+        },
+        New PeriodeAkademikModel With {
+            .Id = 3,
+            .TahunAjaran = "2025/2026",
+            .Semester = "ganjil",
+            .TanggalMulai = New Date(2025, 9, 1),
+            .TanggalSelesai = New Date(2026, 1, 31),
+            .Status = "nonaktif",
+            .StatusEdom = "dipublikasi",
+            .TanggalBukaEdom = New Date(2025, 11, 1),
+            .TanggalTutupEdom = New Date(2025, 12, 31),
+            .InstrumenEdomId = 1,
+            .NamaInstrumenEdom = "Instrumen EDOM Standar Politeknik Negeri Jakarta"
+        }
+    }
+
+    Private Shared ReadOnly _kelasDummy As New List(Of KelasDetailModel) From {
+        New KelasDetailModel With {.Id = 1, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-1A", .JumlahMahasiswa = 0},
+        New KelasDetailModel With {.Id = 2, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-1B", .JumlahMahasiswa = 0},
+        New KelasDetailModel With {.Id = 3, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-2A", .JumlahMahasiswa = 0},
+        New KelasDetailModel With {.Id = 4, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-2B", .JumlahMahasiswa = 0},
+        New KelasDetailModel With {.Id = 5, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-3A", .JumlahMahasiswa = 10},
+        New KelasDetailModel With {.Id = 6, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-3B", .JumlahMahasiswa = 5},
+        New KelasDetailModel With {.Id = 7, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-4A", .JumlahMahasiswa = 0},
+        New KelasDetailModel With {.Id = 8, .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .NamaJurusan = "Teknik Informatika dan Komputer", .NamaKelas = "TI-4B", .JumlahMahasiswa = 0}
+    }
+
+    Private Shared ReadOnly _matkulDummy As New List(Of MataKuliahDetailModel) From {
+        New MataKuliahDetailModel With {.Id = 1, .Kode = "TIK1401", .Nama = "Matematika Diskrit", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 2, .Kode = "TIK1402", .Nama = "Pengantar Teknologi Informasi & Komunikasi", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 3, .Kode = "TIF1401", .Nama = "Algoritma & Pemrograman", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 4, .Kode = "TIK1403", .Nama = "Pendidikan Agama dalam TIK", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 5, .Kode = "TIK1404", .Nama = "Bahasa Inggris untuk TIK 1", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 6, .Kode = "TIK1405", .Nama = "Sistem Operasi", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 7, .Kode = "PNJ1400", .Nama = "Pendidikan Kewarganegaraan", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 8, .Kode = "TIK1406", .Nama = "Pengantar Multimedia", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 9, .Kode = "TIF2401", .Nama = "Aljabar Linier", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 10, .Kode = "TIF2402", .Nama = "Struktur Data", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 11, .Kode = "TIK2401", .Nama = "Bahasa Indonesia untuk TIK", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 12, .Kode = "TIF2403", .Nama = "Pemrograman Web 1", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 13, .Kode = "TIF2404", .Nama = "Basis Data 1", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 14, .Kode = "TIK2402", .Nama = "Bahasa Inggris untuk TIK 2", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 15, .Kode = "TIF2403", .Nama = "Rekayasa Perangkat Lunak", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 16, .Kode = "TIF2404", .Nama = "Jaringan Komputer dan Komunikasi", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 17, .Kode = "TIF3401", .Nama = "Metode Numerik", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 18, .Kode = "TIF3402", .Nama = "Pemrograman Berorientasi Objek", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 19, .Kode = "TIK3401", .Nama = "Bahasa Inggris untuk TIK 3", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 20, .Kode = "TIF3403", .Nama = "Perancangan dan Analisa Berorientasi Objek", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 21, .Kode = "TIF3404", .Nama = "Kepemimpinan Dan Pengembangan Karakter dalam TIK", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 22, .Kode = "TIF3405", .Nama = "Basis Data 2", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 23, .Kode = "TIF3406", .Nama = "Keamanan Komputer dan Pemulihan Bencana", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 24, .Kode = "TIF3407", .Nama = "Pemrograman Visual", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 25, .Kode = "TIF4401", .Nama = "Grafika Komputer", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 26, .Kode = "TIF4402", .Nama = "Sistem Informasi Manajemen", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 27, .Kode = "TIK4401", .Nama = "Bahasa Inggris Komunikasi 1", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 28, .Kode = "TIF4403", .Nama = "Analisis dan Perancangan Sistem", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 29, .Kode = "TIK4402", .Nama = "Metodologi Penelitian 1", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 30, .Kode = "TIF4404", .Nama = "Kecerdasan Buatan", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 31, .Kode = "TIF4405", .Nama = "Pemrograman Berorientasi Objek 2", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 32, .Kode = "TIF4406", .Nama = "Perancangan Antarmuka", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 33, .Kode = "TIF4407", .Nama = "Data Warehouse", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 34, .Kode = "TIF5401", .Nama = "Probabilitas dan Statistik", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 35, .Kode = "TIF5402", .Nama = "Pembelajaran Mesin", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 36, .Kode = "TIF5403", .Nama = "Pemrograman Web 2", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 37, .Kode = "TIF5404", .Nama = "Perencanaan Strategis Sistem Informasi", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 38, .Kode = "TIK5401", .Nama = "Bahasa Inggris Komunikasi 2", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 39, .Kode = "TIF5405", .Nama = "E-Business", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 40, .Kode = "TIF5406", .Nama = "Penjaminan Kualitas Perangkat Lunak", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 41, .Kode = "TIF5407", .Nama = "Manajemen Proyek TIK", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 42, .Kode = "TIF5408", .Nama = "Sistem Pendukung Keputusan", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 43, .Kode = "TIF6401", .Nama = "Pemrograman Web 3", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 44, .Kode = "TIF6402", .Nama = "Perencanaan Sumber Daya Perusahaan", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 45, .Kode = "TIF6403", .Nama = "Hukum dan Etika Dalam TIK", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 46, .Kode = "TIF6404", .Nama = "Kewirausahaan dalam Bidang Teknologi", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 47, .Kode = "TIF6405", .Nama = "Proyek Sesuai Kekhususan Bidang Teknik Informatika", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 48, .Kode = "TIF6406", .Nama = "Data Mining", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 49, .Kode = "TIF6407", .Nama = "Sistem Terdistribusi", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 50, .Kode = "TIF6408", .Nama = "Pemrograman Bergerak", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 51, .Kode = "TIF6409", .Nama = "Pengolahan Citra Digital", .Sks = 3},
+        New MataKuliahDetailModel With {.Id = 52, .Kode = "TIK7401", .Nama = "Kapita Selekta I", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 53, .Kode = "TIK7402", .Nama = "Praktek Kerja Lapangan", .Sks = 4},
+        New MataKuliahDetailModel With {.Id = 54, .Kode = "TIK7405", .Nama = "Seminar", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 55, .Kode = "TIK8401", .Nama = "Kapita Selekta 2", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 56, .Kode = "TIK8402", .Nama = "Skripsi", .Sks = 6},
+        New MataKuliahDetailModel With {.Id = 57, .Kode = "TIK8403", .Nama = "Metodologi Penelitian 2", .Sks = 2},
+        New MataKuliahDetailModel With {.Id = 58, .Kode = "TIK8404", .Nama = "Bahasa Inggris Komunikasi 3", .Sks = 2}
+    }
+
+    Private Shared ReadOnly _pengampuanDummy As New List(Of PengampuanDetailModel) From {
+        New PengampuanDetailModel With {.Id = 1, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 24, .KodeMataKuliah = "TIF3407", .NamaMataKuliah = "Pemrograman Visual", .DosenId = 2, .NipDosen = "199007252020122012", .NamaDosen = "Defi Triana, S.Pd., M.Kom.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 2, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 18, .KodeMataKuliah = "TIF3402", .NamaMataKuliah = "Pemrograman Berorientasi Objek", .DosenId = 5, .NipDosen = "199108142025061008", .NamaDosen = "Muhammad Fikri, S.Kom., M.Kom.", .IsTeamTeaching = True, .JumlahDosenTeam = 2},
+        New PengampuanDetailModel With {.Id = 3, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 18, .KodeMataKuliah = "TIF3402", .NamaMataKuliah = "Pemrograman Berorientasi Objek", .DosenId = 1, .NipDosen = "52000000000000481", .NamaDosen = "Dr. Maryono, S.Kom., M.T.", .IsTeamTeaching = True, .JumlahDosenTeam = 2},
+        New PengampuanDetailModel With {.Id = 4, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 22, .KodeMataKuliah = "TIF3405", .NamaMataKuliah = "Basis Data 2", .DosenId = 3, .NipDosen = "52000000000000596", .NamaDosen = "Fitri Prasetyo, S.Kom., M.Sc.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 5, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 23, .KodeMataKuliah = "TIF3406", .NamaMataKuliah = "Keamanan Komputer dan Pemulihan Bencana", .DosenId = 4, .NipDosen = "52000000000000588", .NamaDosen = "Rahmat Hidayat, S.Kom., M.T.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 6, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 17, .KodeMataKuliah = "TIF3401", .NamaMataKuliah = "Metode Numerik", .DosenId = 8, .NipDosen = "197908032003122003", .NamaDosen = "Dr. Prihatin Oktivasari, S.Si., M.Si.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 7, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 20, .KodeMataKuliah = "TIF3403", .NamaMataKuliah = "Perancangan dan Analisa Berorientasi Objek", .DosenId = 7, .NipDosen = "198606072019031011", .NamaDosen = "Mauldy Laya, S.Kom., M.Kom.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 8, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 19, .KodeMataKuliah = "TIK3401", .NamaMataKuliah = "Bahasa Inggris untuk TIK 3", .DosenId = 6, .NipDosen = "52000000000000301", .NamaDosen = "Nur Azizah, S.Kom., M.Kom.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 9, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 5, .NamaKelas = "TI-3A", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 21, .KodeMataKuliah = "TIF3404", .NamaMataKuliah = "Kepemimpinan Dan Pengembangan Karakter dalam TIK", .DosenId = 9, .NipDosen = "52000000000000191", .NamaDosen = "Endah Triastuti, S.T., M.Kom.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 10, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 6, .NamaKelas = "TI-3B", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 24, .KodeMataKuliah = "TIF3407", .NamaMataKuliah = "Pemrograman Visual", .DosenId = 2, .NipDosen = "199007252020122012", .NamaDosen = "Defi Triana, S.Pd., M.Kom.", .IsTeamTeaching = False, .JumlahDosenTeam = 1},
+        New PengampuanDetailModel With {.Id = 11, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 6, .NamaKelas = "TI-3B", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 18, .KodeMataKuliah = "TIF3402", .NamaMataKuliah = "Pemrograman Berorientasi Objek", .DosenId = 5, .NipDosen = "199108142025061008", .NamaDosen = "Muhammad Fikri, S.Kom., M.Kom.", .IsTeamTeaching = True, .JumlahDosenTeam = 2},
+        New PengampuanDetailModel With {.Id = 12, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 6, .NamaKelas = "TI-3B", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 18, .KodeMataKuliah = "TIF3402", .NamaMataKuliah = "Pemrograman Berorientasi Objek", .DosenId = 10, .NipDosen = "198501292010121003", .NamaDosen = "Asep Taufik Muharram, S.Kom., M.Kom.", .IsTeamTeaching = True, .JumlahDosenTeam = 2},
+        New PengampuanDetailModel With {.Id = 13, .PeriodeAkademikId = 1, .NamaPeriode = "2026/2027 Ganjil", .KelasId = 6, .NamaKelas = "TI-3B", .ProgramStudiId = 1, .NamaProdi = "D4 - Teknik Informatika", .MataKuliahId = 22, .KodeMataKuliah = "TIF3405", .NamaMataKuliah = "Basis Data 2", .DosenId = 3, .NipDosen = "52000000000000596", .NamaDosen = "Fitri Prasetyo, S.Kom., M.Sc.", .IsTeamTeaching = False, .JumlahDosenTeam = 1}
+    }
+
+    Private Shared ReadOnly _instrumenDummy As New List(Of InstrumenPilihanModel) From {
+        New InstrumenPilihanModel With {.Id = 1, .Nama = "Instrumen EDOM Standar Politeknik Negeri Jakarta"},
+        New InstrumenPilihanModel With {.Id = 2, .Nama = "Instrumen Evaluasi Praktikum & Bengkel 2026"},
+        New InstrumenPilihanModel With {.Id = 3, .Nama = "Instrumen Evaluasi Pembelajaran Teori Khusus"}
     }
 
 #End Region
@@ -175,12 +326,16 @@ Public Class AdminController
 #Region "Pengaturan Periode & Waktu EDOM"
 
     ''' <summary>
-    ''' Mengambil data periode akademik aktif beserta waktu buka/tutup EDOM.
+    ''' Mengambil data periode akademik aktif beserta waktu buka/tutup EDOM dan instrumen yang digunakan.
     ''' </summary>
     Public Shared Function GetPeriodeAktif() As PeriodeAkademikModel
         Try
-            Dim dt = DBConnection.ExecuteQuery("SELECT id, tahun_ajaran, semester, tanggal_mulai, tanggal_selesai, status, status_edom, tanggal_buka_edom, tanggal_tutup_edom " &
-                                              "FROM periode_akademik WHERE status = 'aktif' LIMIT 1;")
+            Dim dt = DBConnection.ExecuteQuery("SELECT p.id, p.tahun_ajaran, p.semester, p.tanggal_mulai, p.tanggal_selesai, " &
+                                              "p.status, p.status_edom, p.tanggal_buka_edom, p.tanggal_tutup_edom, " &
+                                              "p.instrumen_edom_id, COALESCE(ie.nama, 'Instrumen Standar EDOM') AS nama_instrumen " &
+                                              "FROM periode_akademik p " &
+                                              "LEFT JOIN instrumen_edom ie ON p.instrumen_edom_id = ie.id " &
+                                              "WHERE p.status = 'aktif' LIMIT 1;")
             If dt.Rows.Count > 0 Then
                 Dim row = dt.Rows(0)
                 Dim p As New PeriodeAkademikModel With {
@@ -190,7 +345,9 @@ Public Class AdminController
                     .TanggalMulai = Convert.ToDateTime(row("tanggal_mulai")),
                     .TanggalSelesai = Convert.ToDateTime(row("tanggal_selesai")),
                     .Status = row("status").ToString(),
-                    .StatusEdom = row("status_edom").ToString()
+                    .StatusEdom = row("status_edom").ToString(),
+                    .InstrumenEdomId = If(row("instrumen_edom_id") Is DBNull.Value, Nothing, CType(Convert.ToInt64(row("instrumen_edom_id")), Long?)),
+                    .NamaInstrumenEdom = row("nama_instrumen").ToString()
                 }
                 p.TanggalBukaEdom = If(row("tanggal_buka_edom") Is DBNull.Value, Nothing, CType(Convert.ToDateTime(row("tanggal_buka_edom")), Date?))
                 p.TanggalTutupEdom = If(row("tanggal_tutup_edom") Is DBNull.Value, Nothing, CType(Convert.ToDateTime(row("tanggal_tutup_edom")), Date?))
@@ -200,6 +357,266 @@ Public Class AdminController
         End Try
 
         Return _periodeAktifDummy
+    End Function
+
+    ''' <summary>
+    ''' Mengambil seluruh daftar periode akademik untuk menu Data Akademik.
+    ''' </summary>
+    Public Shared Function GetDaftarPeriode(Optional keyword As String = "") As List(Of PeriodeAkademikModel)
+        Dim list As New List(Of PeriodeAkademikModel)()
+
+        Try
+            Dim dt = DBConnection.ExecuteQuery("SELECT p.id, p.tahun_ajaran, p.semester, p.tanggal_mulai, p.tanggal_selesai, " &
+                                              "p.status, p.status_edom, p.tanggal_buka_edom, p.tanggal_tutup_edom, " &
+                                              "p.instrumen_edom_id, COALESCE(ie.nama, 'Instrumen Standar EDOM') AS nama_instrumen " &
+                                              "FROM periode_akademik p " &
+                                              "LEFT JOIN instrumen_edom ie ON p.instrumen_edom_id = ie.id " &
+                                              "ORDER BY p.id DESC;")
+            For Each row As DataRow In dt.Rows
+                Dim p As New PeriodeAkademikModel With {
+                    .Id = Convert.ToInt64(row("id")),
+                    .TahunAjaran = row("tahun_ajaran").ToString(),
+                    .Semester = row("semester").ToString(),
+                    .TanggalMulai = Convert.ToDateTime(row("tanggal_mulai")),
+                    .TanggalSelesai = Convert.ToDateTime(row("tanggal_selesai")),
+                    .Status = row("status").ToString(),
+                    .StatusEdom = row("status_edom").ToString(),
+                    .InstrumenEdomId = If(row("instrumen_edom_id") Is DBNull.Value, Nothing, CType(Convert.ToInt64(row("instrumen_edom_id")), Long?)),
+                    .NamaInstrumenEdom = row("nama_instrumen").ToString()
+                }
+                p.TanggalBukaEdom = If(row("tanggal_buka_edom") Is DBNull.Value, Nothing, CType(Convert.ToDateTime(row("tanggal_buka_edom")), Date?))
+                p.TanggalTutupEdom = If(row("tanggal_tutup_edom") Is DBNull.Value, Nothing, CType(Convert.ToDateTime(row("tanggal_tutup_edom")), Date?))
+                list.Add(p)
+            Next
+
+            If list.Count > 0 Then
+                If Not String.IsNullOrWhiteSpace(keyword) Then
+                    Dim kw As String = keyword.Trim().ToLower()
+                    list = list.Where(Function(x) x.TahunAjaran.ToLower().Contains(kw) OrElse
+                                                  x.Semester.ToLower().Contains(kw) OrElse
+                                                  x.NamaInstrumenEdom.ToLower().Contains(kw)).ToList()
+                End If
+                Return list
+            End If
+        Catch
+        End Try
+
+        Dim result = New List(Of PeriodeAkademikModel)(_periodeDummy)
+        If Not String.IsNullOrWhiteSpace(keyword) Then
+            Dim kw As String = keyword.Trim().ToLower()
+            result = result.Where(Function(x) x.TahunAjaran.ToLower().Contains(kw) OrElse
+                                              x.Semester.ToLower().Contains(kw) OrElse
+                                              x.NamaInstrumenEdom.ToLower().Contains(kw)).ToList()
+        End If
+        Return result
+    End Function
+
+    ''' <summary>
+    ''' Menyimpan (tambah atau edit) data periode akademik.
+    ''' Aturan penting: Hanya satu periode yang boleh berstatus aktif.
+    ''' </summary>
+    Public Shared Function SimpanPeriodeAkademik(p As PeriodeAkademikModel, isNew As Boolean) As OperationResult
+        If p Is Nothing Then Return OperationResult.Fail("Data periode tidak boleh kosong.")
+        If String.IsNullOrWhiteSpace(p.TahunAjaran) Then Return OperationResult.Fail("Tahun ajaran wajib diisi (contoh: 2026/2027).")
+        If String.IsNullOrWhiteSpace(p.Semester) Then Return OperationResult.Fail("Semester wajib dipilih (ganjil / genap).")
+
+        Dim sem As String = p.Semester.Trim().ToLower()
+        If sem <> "ganjil" AndAlso sem <> "genap" Then Return OperationResult.Fail("Semester harus 'ganjil' atau 'genap'.")
+
+        If p.TanggalSelesai < p.TanggalMulai Then
+            Return OperationResult.Fail("Tanggal selesai periode tidak boleh lebih awal dari tanggal mulai.")
+        End If
+
+        If p.TanggalBukaEdom.HasValue AndAlso p.TanggalTutupEdom.HasValue Then
+            If p.TanggalTutupEdom.Value < p.TanggalBukaEdom.Value Then
+                Return OperationResult.Fail("Tanggal tutup pengisian EDOM tidak boleh lebih awal dari tanggal buka.")
+            End If
+        End If
+
+        Dim statusPeriode As String = If(p.Status, "nonaktif").Trim().ToLower()
+        If statusPeriode <> "aktif" Then statusPeriode = "nonaktif"
+
+        Dim statusEdom As String = If(p.StatusEdom, "belum_dibuka").Trim().ToLower()
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            If statusPeriode = "aktif" Then
+                For Each item In _periodeDummy
+                    item.Status = "nonaktif"
+                Next
+            End If
+
+            Dim ins = _instrumenDummy.FirstOrDefault(Function(i) p.InstrumenEdomId.HasValue AndAlso i.Id = p.InstrumenEdomId.Value)
+            p.NamaInstrumenEdom = If(ins IsNot Nothing, ins.Nama, "Instrumen Standar EDOM")
+
+            If isNew Then
+                p.Id = If(_periodeDummy.Count > 0, _periodeDummy.Max(Function(x) x.Id), 0L) + 1
+                _periodeDummy.Insert(0, p)
+            Else
+                Dim existing = _periodeDummy.FirstOrDefault(Function(x) x.Id = p.Id)
+                If existing IsNot Nothing Then
+                    existing.TahunAjaran = p.TahunAjaran.Trim()
+                    existing.Semester = sem
+                    existing.TanggalMulai = p.TanggalMulai
+                    existing.TanggalSelesai = p.TanggalSelesai
+                    existing.Status = statusPeriode
+                    existing.StatusEdom = statusEdom
+                    existing.TanggalBukaEdom = p.TanggalBukaEdom
+                    existing.TanggalTutupEdom = p.TanggalTutupEdom
+                    existing.InstrumenEdomId = p.InstrumenEdomId
+                    existing.NamaInstrumenEdom = p.NamaInstrumenEdom
+                End If
+            End If
+
+            If statusPeriode = "aktif" Then
+                _periodeAktifDummy = p
+            End If
+
+            Return OperationResult.Ok("Periode akademik berhasil disimpan (mode offline).")
+        End If
+
+        ' Mode database
+        Try
+            Using conn = DBConnection.GetConnection()
+                conn.Open()
+                Using trans = conn.BeginTransaction()
+                    ' Bila periode ini berstatus aktif, nonaktifkan seluruh periode lainnya
+                    If statusPeriode = "aktif" Then
+                        Dim sqlNonaktif As String = "UPDATE periode_akademik SET status = 'nonaktif';"
+                        Using cmdNonaktif As New MySqlCommand(sqlNonaktif, conn, trans)
+                            cmdNonaktif.ExecuteNonQuery()
+                        End Using
+                    End If
+
+                    Dim pBuka As Object = If(p.TanggalBukaEdom.HasValue, CObj(p.TanggalBukaEdom.Value), DBNull.Value)
+                    Dim pTutup As Object = If(p.TanggalTutupEdom.HasValue, CObj(p.TanggalTutupEdom.Value), DBNull.Value)
+                    Dim pIns As Object = If(p.InstrumenEdomId.HasValue, CObj(p.InstrumenEdomId.Value), DBNull.Value)
+
+                    If isNew Then
+                        Dim sqlInsert As String = "INSERT INTO periode_akademik " &
+                            "(tahun_ajaran, semester, tanggal_mulai, tanggal_selesai, status, instrumen_edom_id, status_edom, tanggal_buka_edom, tanggal_tutup_edom) " &
+                            "VALUES (@ta, @sem, @tm, @ts, @st, @ins, @se, @tb, @tt);"
+                        JalankanDalamTransaksi(conn, trans, sqlInsert,
+                                               New MySqlParameter("@ta", p.TahunAjaran.Trim()),
+                                               New MySqlParameter("@sem", sem),
+                                               New MySqlParameter("@tm", p.TanggalMulai),
+                                               New MySqlParameter("@ts", p.TanggalSelesai),
+                                               New MySqlParameter("@st", statusPeriode),
+                                               New MySqlParameter("@ins", pIns),
+                                               New MySqlParameter("@se", statusEdom),
+                                               New MySqlParameter("@tb", pBuka),
+                                               New MySqlParameter("@tt", pTutup))
+                    Else
+                        Dim sqlUpdate As String = "UPDATE periode_akademik SET " &
+                            "tahun_ajaran = @ta, semester = @sem, tanggal_mulai = @tm, tanggal_selesai = @ts, " &
+                            "status = @st, instrumen_edom_id = @ins, status_edom = @se, " &
+                            "tanggal_buka_edom = @tb, tanggal_tutup_edom = @tt WHERE id = @id;"
+                        JalankanDalamTransaksi(conn, trans, sqlUpdate,
+                                               New MySqlParameter("@ta", p.TahunAjaran.Trim()),
+                                               New MySqlParameter("@sem", sem),
+                                               New MySqlParameter("@tm", p.TanggalMulai),
+                                               New MySqlParameter("@ts", p.TanggalSelesai),
+                                               New MySqlParameter("@st", statusPeriode),
+                                               New MySqlParameter("@ins", pIns),
+                                               New MySqlParameter("@se", statusEdom),
+                                               New MySqlParameter("@tb", pBuka),
+                                               New MySqlParameter("@tt", pTutup),
+                                               New MySqlParameter("@id", p.Id))
+                    End If
+
+                    trans.Commit()
+                End Using
+            End Using
+
+            Return OperationResult.Ok("Periode akademik berhasil disimpan.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Simpan periode akademik"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Mengaktifkan salah satu periode akademik dan menonaktifkan semua periode lainnya (hanya satu aktif).
+    ''' </summary>
+    Public Shared Function SetPeriodeAktif(periodeId As Long) As OperationResult
+        If periodeId <= 0 Then Return OperationResult.Fail("Periode tidak valid.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            Dim target = _periodeDummy.FirstOrDefault(Function(x) x.Id = periodeId)
+            If target Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
+            For Each item In _periodeDummy
+                item.Status = If(item.Id = periodeId, "aktif", "nonaktif")
+            Next
+            target.Status = "aktif"
+            _periodeAktifDummy = target
+            Return OperationResult.Ok("Periode " & target.NamaPeriode & " berhasil diaktifkan (mode offline).")
+        End If
+
+        Try
+            Using conn = DBConnection.GetConnection()
+                conn.Open()
+                Using trans = conn.BeginTransaction()
+                    JalankanDalamTransaksi(conn, trans, "UPDATE periode_akademik SET status = 'nonaktif';")
+                    JalankanDalamTransaksi(conn, trans, "UPDATE periode_akademik SET status = 'aktif' WHERE id = @id;",
+                                           New MySqlParameter("@id", periodeId))
+                    trans.Commit()
+                End Using
+            End Using
+            Return OperationResult.Ok("Periode akademik berhasil diaktifkan sebagai periode tunggal yang aktif.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Aktifkan periode akademik"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Menghapus data periode akademik. Periode yang berstatus aktif tidak boleh dihapus.
+    ''' </summary>
+    Public Shared Function HapusPeriodeAkademik(periodeId As Long) As OperationResult
+        If periodeId <= 0 Then Return OperationResult.Fail("Periode tidak valid.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            Dim target = _periodeDummy.FirstOrDefault(Function(x) x.Id = periodeId)
+            If target Is Nothing Then Return OperationResult.Fail("Periode tidak ditemukan.")
+            If target.Status.ToLower() = "aktif" Then
+                Return OperationResult.Fail("Periode yang sedang aktif tidak dapat dihapus. Silakan aktifkan periode lain terlebih dahulu.")
+            End If
+            _periodeDummy.Remove(target)
+            Return OperationResult.Ok("Periode akademik berhasil dihapus (mode offline).")
+        End If
+
+        Try
+            ' Cek status aktif
+            Dim st = DBConnection.ExecuteScalar("SELECT status FROM periode_akademik WHERE id = @id;", New MySqlParameter("@id", periodeId))
+            If st IsNot Nothing AndAlso st.ToString().ToLower() = "aktif" Then
+                Return OperationResult.Fail("Periode yang sedang aktif tidak dapat dihapus. Silakan aktifkan periode lain terlebih dahulu.")
+            End If
+
+            DBConnection.ExecuteNonQuery("DELETE FROM periode_akademik WHERE id = @id;", New MySqlParameter("@id", periodeId))
+            Return OperationResult.Ok("Periode akademik berhasil dihapus.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Hapus periode akademik"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Mengambil daftar instrumen kuesioner EDOM untuk ComboBox periode akademik.
+    ''' </summary>
+    Public Shared Function GetPilihanInstrumenEdom() As List(Of InstrumenPilihanModel)
+        Dim list As New List(Of InstrumenPilihanModel)()
+        Try
+            Dim dt = DBConnection.ExecuteQuery("SELECT id, nama FROM instrumen_edom ORDER BY id;")
+            For Each r As DataRow In dt.Rows
+                list.Add(New InstrumenPilihanModel With {
+                    .Id = Convert.ToInt64(r("id")),
+                    .Nama = r("nama").ToString()
+                })
+            Next
+            If list.Count > 0 Then Return list
+        Catch
+        End Try
+
+        Return New List(Of InstrumenPilihanModel)(_instrumenDummy)
     End Function
 
     ''' <summary>
@@ -416,6 +833,96 @@ Public Class AdminController
             Return OperationResult.Ok("Akun mahasiswa berhasil dihapus.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Hapus akun mahasiswa"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Mengaktifkan atau menonaktifkan akun mahasiswa.
+    ''' Mahasiswa yang dinonaktifkan tidak dapat login ke sistem.
+    ''' </summary>
+    Public Shared Function ToggleStatusMahasiswa(mahasiswaId As Long, akunId As Long, statusBaru As String) As OperationResult
+        Dim st As String = If(statusBaru, "").Trim().ToLower()
+        If st <> "aktif" AndAlso st <> "nonaktif" Then st = "nonaktif"
+
+        ' --- Mode offline ---
+        If Not DatabaseTersedia() Then
+            Dim m = _mhsDummy.FirstOrDefault(Function(x) x.MahasiswaId = mahasiswaId)
+            If m IsNot Nothing Then
+                m.StatusAkun = st
+                If st = "nonaktif" Then
+                    m.StatusMahasiswa = "nonaktif"
+                ElseIf m.StatusMahasiswa = "nonaktif" Then
+                    m.StatusMahasiswa = "aktif"
+                End If
+            End If
+            Return OperationResult.Ok("Status akun mahasiswa berhasil diubah menjadi " & If(st = "aktif", "Aktif", "Nonaktif") & " (mode offline).")
+        End If
+
+        Try
+            Using conn = DBConnection.GetConnection()
+                conn.Open()
+                Using trans = conn.BeginTransaction()
+                    JalankanDalamTransaksi(conn, trans, "UPDATE akun SET status = @st WHERE id = @aId;",
+                                           New MySqlParameter("@st", st),
+                                           New MySqlParameter("@aId", akunId))
+                    If st = "nonaktif" Then
+                        JalankanDalamTransaksi(conn, trans, "UPDATE mahasiswa SET status_mahasiswa = 'nonaktif' WHERE id = @mId;",
+                                               New MySqlParameter("@mId", mahasiswaId))
+                    Else
+                        JalankanDalamTransaksi(conn, trans, "UPDATE mahasiswa SET status_mahasiswa = 'aktif' WHERE id = @mId AND status_mahasiswa = 'nonaktif';",
+                                               New MySqlParameter("@mId", mahasiswaId))
+                    End If
+                    trans.Commit()
+                End Using
+            End Using
+            Return OperationResult.Ok("Status akun mahasiswa berhasil diubah menjadi " & If(st = "aktif", "Aktif", "Nonaktif") & ".")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Ubah status akun mahasiswa"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Memperbarui kelas mahasiswa secara massal saat pergantian semester.
+    ''' Mahasiswa yang dipilih dipindahkan ke kelas tujuan baru.
+    ''' </summary>
+    Public Shared Function PerbaruiKelasMahasiswa(mahasiswaIds As List(Of Long), kelasBaruId As Long) As OperationResult
+        If mahasiswaIds Is Nothing OrElse mahasiswaIds.Count = 0 Then
+            Return OperationResult.Fail("Tidak ada mahasiswa yang dipilih untuk diperbarui kelasnya.")
+        End If
+        If kelasBaruId <= 0 Then
+            Return OperationResult.Fail("Kelas semester baru wajib dipilih.")
+        End If
+
+        ' --- Mode offline ---
+        If Not DatabaseTersedia() Then
+            Dim k = GetPilihanKelas().FirstOrDefault(Function(x) x.Key = kelasBaruId)
+            Dim namaBaru As String = If(String.IsNullOrEmpty(k.Value), "Kelas Baru", k.Value)
+            For Each idMhs As Long In mahasiswaIds
+                Dim m = _mhsDummy.FirstOrDefault(Function(x) x.MahasiswaId = idMhs)
+                If m IsNot Nothing Then
+                    m.KelasId = kelasBaruId
+                    m.NamaKelas = namaBaru
+                End If
+            Next
+            Return OperationResult.Ok("Berhasil memperbarui kelas untuk " & mahasiswaIds.Count & " mahasiswa ke kelas " & namaBaru & " (mode offline).")
+        End If
+
+        Try
+            Using conn = DBConnection.GetConnection()
+                conn.Open()
+                Using trans = conn.BeginTransaction()
+                    For Each idMhs As Long In mahasiswaIds
+                        JalankanDalamTransaksi(conn, trans, "UPDATE mahasiswa SET kelas_id = @kId WHERE id = @mId;",
+                                               New MySqlParameter("@kId", kelasBaruId),
+                                               New MySqlParameter("@mId", idMhs))
+                    Next
+                    trans.Commit()
+                End Using
+            End Using
+
+            Return OperationResult.Ok("Berhasil memperbarui kelas untuk " & mahasiswaIds.Count & " mahasiswa.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Perbarui kelas pergantian semester"))
         End Try
     End Function
 
@@ -752,7 +1259,7 @@ Public Class AdminController
     Public Shared Function GetPilihanKelas() As List(Of KeyValuePair(Of Long, String))
         Dim list As New List(Of KeyValuePair(Of Long, String))()
         Try
-            Dim dt = DBConnection.ExecuteQuery("SELECT id, nama FROM kelas ORDER BY id;")
+            Dim dt = DBConnection.ExecuteQuery("SELECT id, nama FROM kelas ORDER BY nama;")
             For Each r As DataRow In dt.Rows
                 list.Add(New KeyValuePair(Of Long, String)(Convert.ToInt64(r("id")), r("nama").ToString()))
             Next
@@ -760,9 +1267,590 @@ Public Class AdminController
         Catch
         End Try
 
-        list.Add(New KeyValuePair(Of Long, String)(1, "TI-3A"))
-        list.Add(New KeyValuePair(Of Long, String)(2, "TI-3B"))
+        For Each k In _kelasDummy
+            list.Add(New KeyValuePair(Of Long, String)(k.Id, k.NamaKelas))
+        Next
         Return list
+    End Function
+
+    ''' <summary>
+    ''' Mengambil daftar Kelas berdasarkan Program Studi tertentu untuk ComboBox.
+    ''' </summary>
+    Public Shared Function GetPilihanKelasByProdi(prodiId As Long) As List(Of KeyValuePair(Of Long, String))
+        Dim list As New List(Of KeyValuePair(Of Long, String))()
+        Try
+            Dim sql As String = "SELECT id, nama FROM kelas WHERE program_studi_id = @pId ORDER BY nama;"
+            Dim dt = DBConnection.ExecuteQuery(sql, New MySqlParameter("@pId", prodiId))
+            For Each r As DataRow In dt.Rows
+                list.Add(New KeyValuePair(Of Long, String)(Convert.ToInt64(r("id")), r("nama").ToString()))
+            Next
+            If list.Count > 0 Then Return list
+        Catch
+        End Try
+
+        For Each k In _kelasDummy.Where(Function(x) prodiId <= 0 OrElse x.ProgramStudiId = prodiId)
+            list.Add(New KeyValuePair(Of Long, String)(k.Id, k.NamaKelas))
+        Next
+        Return list
+    End Function
+
+    ''' <summary>
+    ''' Mengambil daftar Periode Akademik untuk ComboBox (contoh: "2026/2027 Ganjil (Aktif)").
+    ''' </summary>
+    Public Shared Function GetPilihanPeriode() As List(Of KeyValuePair(Of Long, String))
+        Dim list As New List(Of KeyValuePair(Of Long, String))()
+        Try
+            Dim dt = DBConnection.ExecuteQuery("SELECT id, tahun_ajaran, semester, status FROM periode_akademik ORDER BY id DESC;")
+            For Each r As DataRow In dt.Rows
+                Dim isAktif As Boolean = (r("status").ToString().ToLower() = "aktif")
+                Dim label As String = r("tahun_ajaran").ToString() & " " & Char.ToUpper(r("semester").ToString()(0)) & r("semester").ToString().Substring(1).ToLower() & If(isAktif, " (Aktif)", "")
+                list.Add(New KeyValuePair(Of Long, String)(Convert.ToInt64(r("id")), label))
+            Next
+            If list.Count > 0 Then Return list
+        Catch
+        End Try
+
+        For Each p In _periodeDummy
+            list.Add(New KeyValuePair(Of Long, String)(p.Id, p.NamaPeriode & If(p.Status.ToLower() = "aktif", " (Aktif)", "")))
+        Next
+        Return list
+    End Function
+
+    ''' <summary>
+    ''' Mengambil daftar Mata Kuliah untuk ComboBox (contoh: "TI301 - Algoritma dan Struktur Data (3 SKS)").
+    ''' </summary>
+    Public Shared Function GetPilihanMataKuliah() As List(Of KeyValuePair(Of Long, String))
+        Dim list As New List(Of KeyValuePair(Of Long, String))()
+        Try
+            Dim dt = DBConnection.ExecuteQuery("SELECT id, kode, nama, sks FROM mata_kuliah ORDER BY kode;")
+            For Each r As DataRow In dt.Rows
+                Dim label As String = r("kode").ToString() & " - " & r("nama").ToString() & " (" & r("sks").ToString() & " SKS)"
+                list.Add(New KeyValuePair(Of Long, String)(Convert.ToInt64(r("id")), label))
+            Next
+            If list.Count > 0 Then Return list
+        Catch
+        End Try
+
+        For Each m In _matkulDummy
+            list.Add(New KeyValuePair(Of Long, String)(m.Id, m.Kode & " - " & m.Nama & " (" & m.Sks & " SKS)"))
+        Next
+        Return list
+    End Function
+
+    ''' <summary>
+    ''' Mengambil daftar Dosen untuk ComboBox (contoh: "198501012010011001 - Dosen Contoh Satu").
+    ''' </summary>
+    Public Shared Function GetPilihanDosen() As List(Of KeyValuePair(Of Long, String))
+        Dim list As New List(Of KeyValuePair(Of Long, String))()
+        Try
+            Dim dt = DBConnection.ExecuteQuery("SELECT id, nip, nama FROM dosen ORDER BY nama;")
+            For Each r As DataRow In dt.Rows
+                Dim label As String = r("nip").ToString() & " - " & r("nama").ToString()
+                list.Add(New KeyValuePair(Of Long, String)(Convert.ToInt64(r("id")), label))
+            Next
+            If list.Count > 0 Then Return list
+        Catch
+        End Try
+
+        For Each d In _dosenDummy
+            list.Add(New KeyValuePair(Of Long, String)(d.DosenId, d.Nip & " - " & d.Nama))
+        Next
+        Return list
+    End Function
+
+#End Region
+
+#Region "CRUD Master Kelas"
+
+    ''' <summary>
+    ''' Mengambil daftar kelas per program studi.
+    ''' </summary>
+    Public Shared Function GetDaftarKelas(Optional prodiId As Long = 0, Optional keyword As String = "") As List(Of KelasDetailModel)
+        Dim list As New List(Of KelasDetailModel)()
+
+        Try
+            Dim sql As String = "SELECT k.id, k.program_studi_id, k.nama AS nama_kelas, " &
+                                "ps.nama AS nama_prodi, COALESCE(j.nama, '-') AS nama_jurusan, " &
+                                "(SELECT COUNT(*) FROM mahasiswa m WHERE m.kelas_id = k.id) AS jumlah_mahasiswa " &
+                                "FROM kelas k " &
+                                "JOIN program_studi ps ON k.program_studi_id = ps.id " &
+                                "LEFT JOIN jurusan j ON ps.jurusan_id = j.id " &
+                                "WHERE 1=1 "
+            If prodiId > 0 Then
+                sql &= "AND k.program_studi_id = " & prodiId & " "
+            End If
+            sql &= "ORDER BY ps.nama, k.nama;"
+
+            Dim dt = DBConnection.ExecuteQuery(sql)
+            For Each r As DataRow In dt.Rows
+                list.Add(New KelasDetailModel With {
+                    .Id = Convert.ToInt64(r("id")),
+                    .ProgramStudiId = Convert.ToInt64(r("program_studi_id")),
+                    .NamaKelas = r("nama_kelas").ToString(),
+                    .NamaProdi = r("nama_prodi").ToString(),
+                    .NamaJurusan = r("nama_jurusan").ToString(),
+                    .JumlahMahasiswa = Convert.ToInt32(r("jumlah_mahasiswa"))
+                })
+            Next
+
+            If list.Count > 0 Then
+                If Not String.IsNullOrWhiteSpace(keyword) Then
+                    Dim kw = keyword.Trim().ToLower()
+                    list = list.Where(Function(x) x.NamaKelas.ToLower().Contains(kw) OrElse
+                                                  x.NamaProdi.ToLower().Contains(kw)).ToList()
+                End If
+                Return list
+            End If
+        Catch
+        End Try
+
+        Dim fallback = _kelasDummy.Where(Function(x) prodiId <= 0 OrElse x.ProgramStudiId = prodiId).ToList()
+        If Not String.IsNullOrWhiteSpace(keyword) Then
+            Dim kw = keyword.Trim().ToLower()
+            fallback = fallback.Where(Function(x) x.NamaKelas.ToLower().Contains(kw) OrElse
+                                                  x.NamaProdi.ToLower().Contains(kw)).ToList()
+        End If
+        Return fallback
+    End Function
+
+    ''' <summary>
+    ''' Menyimpan (tambah atau edit) kelas per program studi.
+    ''' </summary>
+    Public Shared Function SimpanKelas(k As KelasDetailModel, isNew As Boolean) As OperationResult
+        If k Is Nothing Then Return OperationResult.Fail("Data kelas tidak boleh kosong.")
+        If String.IsNullOrWhiteSpace(k.NamaKelas) Then Return OperationResult.Fail("Nama kelas wajib diisi (contoh: TI-3A).")
+        If k.ProgramStudiId <= 0 Then Return OperationResult.Fail("Program studi wajib dipilih.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            Dim prodi = GetPilihanProdi().FirstOrDefault(Function(x) x.Key = k.ProgramStudiId)
+            k.NamaProdi = If(prodi.Value, "Teknik Informatika")
+
+            Dim namaKembar = _kelasDummy.Any(Function(x) x.ProgramStudiId = k.ProgramStudiId AndAlso
+                                                         x.NamaKelas.Equals(k.NamaKelas.Trim(), StringComparison.OrdinalIgnoreCase) AndAlso
+                                                         (isNew OrElse x.Id <> k.Id))
+            If namaKembar Then Return OperationResult.Fail("Kelas dengan nama '" & k.NamaKelas & "' sudah ada pada program studi tersebut.")
+
+            If isNew Then
+                k.Id = If(_kelasDummy.Count > 0, _kelasDummy.Max(Function(x) x.Id), 0L) + 1
+                _kelasDummy.Add(k)
+            Else
+                Dim exist = _kelasDummy.FirstOrDefault(Function(x) x.Id = k.Id)
+                If exist IsNot Nothing Then
+                    exist.ProgramStudiId = k.ProgramStudiId
+                    exist.NamaProdi = k.NamaProdi
+                    exist.NamaKelas = k.NamaKelas.Trim()
+                End If
+            End If
+            Return OperationResult.Ok("Data kelas berhasil disimpan (mode offline).")
+        End If
+
+        Try
+            ' Cek duplikasi nama di prodi yang sama
+            Dim sqlCek As String = "SELECT COUNT(*) FROM kelas WHERE program_studi_id = @pId AND LOWER(nama) = LOWER(@nama) AND id <> @id;"
+            Dim jml = Convert.ToInt32(DBConnection.ExecuteScalar(sqlCek,
+                                                                New MySqlParameter("@pId", k.ProgramStudiId),
+                                                                New MySqlParameter("@nama", k.NamaKelas.Trim()),
+                                                                New MySqlParameter("@id", k.Id)))
+            If jml > 0 Then Return OperationResult.Fail("Kelas dengan nama '" & k.NamaKelas & "' sudah terdaftar pada program studi ini.")
+
+            If isNew Then
+                DBConnection.ExecuteNonQuery("INSERT INTO kelas (program_studi_id, nama) VALUES (@pId, @nama);",
+                                             New MySqlParameter("@pId", k.ProgramStudiId),
+                                             New MySqlParameter("@nama", k.NamaKelas.Trim()))
+            Else
+                DBConnection.ExecuteNonQuery("UPDATE kelas SET program_studi_id = @pId, nama = @nama WHERE id = @id;",
+                                             New MySqlParameter("@pId", k.ProgramStudiId),
+                                             New MySqlParameter("@nama", k.NamaKelas.Trim()),
+                                             New MySqlParameter("@id", k.Id))
+            End If
+
+            Return OperationResult.Ok("Data kelas berhasil disimpan.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Simpan data kelas"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Menghapus kelas. Ditolak bila kelas masih dipakai oleh mahasiswa atau jadwal pengampuan.
+    ''' </summary>
+    Public Shared Function HapusKelas(kelasId As Long) As OperationResult
+        If kelasId <= 0 Then Return OperationResult.Fail("Kelas tidak valid.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            Dim exist = _kelasDummy.FirstOrDefault(Function(x) x.Id = kelasId)
+            If exist Is Nothing Then Return OperationResult.Fail("Kelas tidak ditemukan.")
+            If _mhsDummy.Any(Function(m) m.KelasId = kelasId) Then
+                Return OperationResult.Fail("Kelas '" & exist.NamaKelas & "' tidak dapat dihapus karena masih digunakan oleh data mahasiswa.")
+            End If
+            If _pengampuanDummy.Any(Function(p) p.KelasId = kelasId) Then
+                Return OperationResult.Fail("Kelas '" & exist.NamaKelas & "' tidak dapat dihapus karena masih digunakan dalam pengampuan dosen.")
+            End If
+            _kelasDummy.Remove(exist)
+            Return OperationResult.Ok("Kelas berhasil dihapus (mode offline).")
+        End If
+
+        Try
+            ' Cek relasi mahasiswa
+            Dim jmlMhs = Convert.ToInt32(DBConnection.ExecuteScalar("SELECT COUNT(*) FROM mahasiswa WHERE kelas_id = @id;", New MySqlParameter("@id", kelasId)))
+            If jmlMhs > 0 Then Return OperationResult.Fail("Kelas tidak dapat dihapus karena masih terdaftar " & jmlMhs & " mahasiswa di dalamnya.")
+
+            ' Cek relasi pengampuan
+            Dim jmlPeng = Convert.ToInt32(DBConnection.ExecuteScalar("SELECT COUNT(*) FROM pengampuan WHERE kelas_id = @id;", New MySqlParameter("@id", kelasId)))
+            If jmlPeng > 0 Then Return OperationResult.Fail("Kelas tidak dapat dihapus karena masih digunakan dalam " & jmlPeng & " data pengampuan dosen.")
+
+            DBConnection.ExecuteNonQuery("DELETE FROM kelas WHERE id = @id;", New MySqlParameter("@id", kelasId))
+            Return OperationResult.Ok("Kelas berhasil dihapus.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Hapus data kelas"))
+        End Try
+    End Function
+
+#End Region
+
+#Region "CRUD Master Mata Kuliah"
+
+    ''' <summary>
+    ''' Mengambil daftar master mata kuliah.
+    ''' </summary>
+    Public Shared Function GetDaftarMataKuliah(Optional keyword As String = "") As List(Of MataKuliahDetailModel)
+        Dim list As New List(Of MataKuliahDetailModel)()
+
+        Try
+            Dim dt = DBConnection.ExecuteQuery("SELECT id, kode, nama, sks FROM mata_kuliah ORDER BY kode;")
+            For Each r As DataRow In dt.Rows
+                list.Add(New MataKuliahDetailModel With {
+                    .Id = Convert.ToInt64(r("id")),
+                    .Kode = r("kode").ToString(),
+                    .Nama = r("nama").ToString(),
+                    .Sks = Convert.ToInt32(r("sks"))
+                })
+            Next
+
+            If list.Count > 0 Then
+                If Not String.IsNullOrWhiteSpace(keyword) Then
+                    Dim kw = keyword.Trim().ToLower()
+                    list = list.Where(Function(x) x.Kode.ToLower().Contains(kw) OrElse
+                                                  x.Nama.ToLower().Contains(kw)).ToList()
+                End If
+                Return list
+            End If
+        Catch
+        End Try
+
+        Dim fallback = New List(Of MataKuliahDetailModel)(_matkulDummy)
+        If Not String.IsNullOrWhiteSpace(keyword) Then
+            Dim kw = keyword.Trim().ToLower()
+            fallback = fallback.Where(Function(x) x.Kode.ToLower().Contains(kw) OrElse
+                                                  x.Nama.ToLower().Contains(kw)).ToList()
+        End If
+        Return fallback
+    End Function
+
+    ''' <summary>
+    ''' Menyimpan (tambah atau edit) data mata kuliah.
+    ''' </summary>
+    Public Shared Function SimpanMataKuliah(mk As MataKuliahDetailModel, isNew As Boolean) As OperationResult
+        If mk Is Nothing Then Return OperationResult.Fail("Data mata kuliah tidak boleh kosong.")
+        If String.IsNullOrWhiteSpace(mk.Kode) Then Return OperationResult.Fail("Kode mata kuliah wajib diisi (contoh: TI301).")
+        If String.IsNullOrWhiteSpace(mk.Nama) Then Return OperationResult.Fail("Nama mata kuliah wajib diisi.")
+        If mk.Sks < 1 OrElse mk.Sks > 6 Then Return OperationResult.Fail("Bobot SKS harus antara 1 sampai 6.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            Dim ganda = _matkulDummy.Any(Function(x) x.Kode.Equals(mk.Kode.Trim(), StringComparison.OrdinalIgnoreCase) AndAlso (isNew OrElse x.Id <> mk.Id))
+            If ganda Then Return OperationResult.Fail("Kode mata kuliah '" & mk.Kode & "' sudah terdaftar.")
+
+            If isNew Then
+                mk.Id = If(_matkulDummy.Count > 0, _matkulDummy.Max(Function(x) x.Id), 0L) + 1
+                _matkulDummy.Add(mk)
+            Else
+                Dim exist = _matkulDummy.FirstOrDefault(Function(x) x.Id = mk.Id)
+                If exist IsNot Nothing Then
+                    exist.Kode = mk.Kode.Trim()
+                    exist.Nama = mk.Nama.Trim()
+                    exist.Sks = mk.Sks
+                End If
+            End If
+            Return OperationResult.Ok("Data mata kuliah berhasil disimpan (mode offline).")
+        End If
+
+        Try
+            ' Cek kode kembar
+            Dim jml = Convert.ToInt32(DBConnection.ExecuteScalar("SELECT COUNT(*) FROM mata_kuliah WHERE LOWER(kode) = LOWER(@k) AND id <> @id;",
+                                                                 New MySqlParameter("@k", mk.Kode.Trim()),
+                                                                 New MySqlParameter("@id", mk.Id)))
+            If jml > 0 Then Return OperationResult.Fail("Kode mata kuliah '" & mk.Kode & "' sudah terdaftar.")
+
+            If isNew Then
+                DBConnection.ExecuteNonQuery("INSERT INTO mata_kuliah (kode, nama, sks) VALUES (@k, @n, @s);",
+                                             New MySqlParameter("@k", mk.Kode.Trim().ToUpper()),
+                                             New MySqlParameter("@n", mk.Nama.Trim()),
+                                             New MySqlParameter("@s", mk.Sks))
+            Else
+                DBConnection.ExecuteNonQuery("UPDATE mata_kuliah SET kode = @k, nama = @n, sks = @s WHERE id = @id;",
+                                             New MySqlParameter("@k", mk.Kode.Trim().ToUpper()),
+                                             New MySqlParameter("@n", mk.Nama.Trim()),
+                                             New MySqlParameter("@s", mk.Sks),
+                                             New MySqlParameter("@id", mk.Id))
+            End If
+            Return OperationResult.Ok("Data mata kuliah berhasil disimpan.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Simpan mata kuliah"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Menghapus data mata kuliah. Ditolak bila sudah ada data pengampuan terkait.
+    ''' </summary>
+    Public Shared Function HapusMataKuliah(mkId As Long) As OperationResult
+        If mkId <= 0 Then Return OperationResult.Fail("Mata kuliah tidak valid.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            Dim exist = _matkulDummy.FirstOrDefault(Function(x) x.Id = mkId)
+            If exist Is Nothing Then Return OperationResult.Fail("Mata kuliah tidak ditemukan.")
+            If _pengampuanDummy.Any(Function(p) p.MataKuliahId = mkId) Then
+                Return OperationResult.Fail("Mata kuliah '" & exist.Nama & "' tidak dapat dihapus karena masih memiliki data pengampuan aktif.")
+            End If
+            _matkulDummy.Remove(exist)
+            Return OperationResult.Ok("Mata kuliah berhasil dihapus (mode offline).")
+        End If
+
+        Try
+            Dim jmlPeng = Convert.ToInt32(DBConnection.ExecuteScalar("SELECT COUNT(*) FROM pengampuan WHERE mata_kuliah_id = @id;", New MySqlParameter("@id", mkId)))
+            If jmlPeng > 0 Then Return OperationResult.Fail("Mata kuliah tidak dapat dihapus karena terdaftar pada " & jmlPeng & " pengampuan dosen.")
+
+            DBConnection.ExecuteNonQuery("DELETE FROM mata_kuliah WHERE id = @id;", New MySqlParameter("@id", mkId))
+            Return OperationResult.Ok("Mata kuliah berhasil dihapus.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Hapus mata kuliah"))
+        End Try
+    End Function
+
+#End Region
+
+#Region "CRUD Penetapan Pengampuan (Mendukung Team Teaching)"
+
+    ''' <summary>
+    ''' Mengambil daftar penetapan pengampuan dosen.
+    ''' Mendeteksi tim pengajar (team teaching): bila suatu mata kuliah di kelas dan periode yang sama
+    ''' diajar oleh lebih dari satu dosen, masing-masing dosen tercatat mandiri dan ditandai sebagai Team Teaching.
+    ''' </summary>
+    Public Shared Function GetDaftarPengampuan(Optional periodeId As Long = 0, Optional kelasId As Long = 0, Optional keyword As String = "") As List(Of PengampuanDetailModel)
+        Dim list As New List(Of PengampuanDetailModel)()
+
+        Try
+            Dim sql As String = "SELECT p.id, p.periode_akademik_id, " &
+                                "CONCAT(pa.tahun_ajaran, ' ', pa.semester) AS nama_periode, " &
+                                "p.kelas_id, kl.nama AS nama_kelas, kl.program_studi_id, ps.nama AS nama_prodi, " &
+                                "p.mata_kuliah_id, mk.kode AS kode_matkul, mk.nama AS nama_matkul, " &
+                                "p.dosen_id, d.nip AS nip_dosen, d.nama AS nama_dosen " &
+                                "FROM pengampuan p " &
+                                "JOIN periode_akademik pa ON p.periode_akademik_id = pa.id " &
+                                "JOIN kelas kl ON p.kelas_id = kl.id " &
+                                "JOIN program_studi ps ON kl.program_studi_id = ps.id " &
+                                "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
+                                "JOIN dosen d ON p.dosen_id = d.id " &
+                                "WHERE 1=1 "
+            If periodeId > 0 Then
+                sql &= "AND p.periode_akademik_id = " & periodeId & " "
+            End If
+            If kelasId > 0 Then
+                sql &= "AND p.kelas_id = " & kelasId & " "
+            End If
+            sql &= "ORDER BY pa.id DESC, kl.nama, mk.nama, d.nama;"
+
+            Dim dt = DBConnection.ExecuteQuery(sql)
+            For Each r As DataRow In dt.Rows
+                list.Add(New PengampuanDetailModel With {
+                    .Id = Convert.ToInt64(r("id")),
+                    .PeriodeAkademikId = Convert.ToInt64(r("periode_akademik_id")),
+                    .NamaPeriode = r("nama_periode").ToString(),
+                    .KelasId = Convert.ToInt64(r("kelas_id")),
+                    .NamaKelas = r("nama_kelas").ToString(),
+                    .ProgramStudiId = Convert.ToInt64(r("program_studi_id")),
+                    .NamaProdi = r("nama_prodi").ToString(),
+                    .MataKuliahId = Convert.ToInt64(r("mata_kuliah_id")),
+                    .KodeMataKuliah = r("kode_matkul").ToString(),
+                    .NamaMataKuliah = r("nama_matkul").ToString(),
+                    .DosenId = Convert.ToInt64(r("dosen_id")),
+                    .NipDosen = r("nip_dosen").ToString(),
+                    .NamaDosen = r("nama_dosen").ToString()
+                })
+            Next
+
+            If list.Count > 0 Then
+                TandaiTeamTeaching(list)
+                If Not String.IsNullOrWhiteSpace(keyword) Then
+                    Dim kw = keyword.Trim().ToLower()
+                    list = list.Where(Function(x) x.NamaDosen.ToLower().Contains(kw) OrElse
+                                                  x.NipDosen.ToLower().Contains(kw) OrElse
+                                                  x.NamaMataKuliah.ToLower().Contains(kw) OrElse
+                                                  x.KodeMataKuliah.ToLower().Contains(kw) OrElse
+                                                  x.NamaKelas.ToLower().Contains(kw)).ToList()
+                End If
+                Return list
+            End If
+        Catch
+        End Try
+
+        Dim fallback = _pengampuanDummy.Where(Function(x) (periodeId <= 0 OrElse x.PeriodeAkademikId = periodeId) AndAlso
+                                                          (kelasId <= 0 OrElse x.KelasId = kelasId)).ToList()
+        TandaiTeamTeaching(fallback)
+        If Not String.IsNullOrWhiteSpace(keyword) Then
+            Dim kw = keyword.Trim().ToLower()
+            fallback = fallback.Where(Function(x) x.NamaDosen.ToLower().Contains(kw) OrElse
+                                                  x.NipDosen.ToLower().Contains(kw) OrElse
+                                                  x.NamaMataKuliah.ToLower().Contains(kw) OrElse
+                                                  x.KodeMataKuliah.ToLower().Contains(kw) OrElse
+                                                  x.NamaKelas.ToLower().Contains(kw)).ToList()
+        End If
+        Return fallback
+    End Function
+
+    ''' <summary>Menandai status Team Teaching bila satu kelas & matkul diajar >1 dosen pada periode yang sama.</summary>
+    Private Shared Sub TandaiTeamTeaching(list As List(Of PengampuanDetailModel))
+        Dim groups = list.GroupBy(Function(p) p.PeriodeAkademikId & "_" & p.KelasId & "_" & p.MataKuliahId)
+        For Each g In groups
+            Dim count As Integer = g.Count()
+            Dim isTeam As Boolean = (count > 1)
+            For Each item In g
+                item.IsTeamTeaching = isTeam
+                item.JumlahDosenTeam = count
+            Next
+        Next
+    End Sub
+
+    ''' <summary>
+    ''' Menetapkan dosen mengajar mata kuliah tertentu di kelas tertentu pada suatu periode.
+    ''' Satu kelas dapat diajar lebih dari satu dosen (team teaching), di mana tiap dosen disimpan sebagai
+    ''' satu formulir evaluasi tersendiri (satu baris data di tabel pengampuan).
+    ''' </summary>
+    Public Shared Function SimpanPengampuan(p As PengampuanDetailModel, isNew As Boolean) As OperationResult
+        If p Is Nothing Then Return OperationResult.Fail("Data pengampuan tidak boleh kosong.")
+        If p.PeriodeAkademikId <= 0 Then Return OperationResult.Fail("Periode akademik wajib dipilih.")
+        If p.KelasId <= 0 Then Return OperationResult.Fail("Kelas wajib dipilih.")
+        If p.MataKuliahId <= 0 Then Return OperationResult.Fail("Mata kuliah wajib dipilih.")
+        If p.DosenId <= 0 Then Return OperationResult.Fail("Dosen pengampu wajib dipilih.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            ' Cek: dosen yang sama tidak boleh didaftarkan 2 kali pada kelas & matkul & periode yang sama
+            Dim ganda = _pengampuanDummy.Any(Function(x) x.PeriodeAkademikId = p.PeriodeAkademikId AndAlso
+                                                         x.KelasId = p.KelasId AndAlso
+                                                         x.MataKuliahId = p.MataKuliahId AndAlso
+                                                         x.DosenId = p.DosenId AndAlso
+                                                         (isNew OrElse x.Id <> p.Id))
+            If ganda Then
+                Return OperationResult.Fail("Dosen yang dipilih sudah mengampu mata kuliah dan kelas ini pada periode yang bersangkutan.")
+            End If
+
+            ' Lengkapi data teks
+            Dim per = _periodeDummy.FirstOrDefault(Function(x) x.Id = p.PeriodeAkademikId)
+            Dim kl = _kelasDummy.FirstOrDefault(Function(x) x.Id = p.KelasId)
+            Dim mk = _matkulDummy.FirstOrDefault(Function(x) x.Id = p.MataKuliahId)
+            Dim ds = _dosenDummy.FirstOrDefault(Function(x) x.DosenId = p.DosenId)
+
+            p.NamaPeriode = If(per IsNot Nothing, per.NamaPeriode, "2026/2027 Ganjil")
+            p.NamaKelas = If(kl IsNot Nothing, kl.NamaKelas, "-")
+            p.ProgramStudiId = If(kl IsNot Nothing, kl.ProgramStudiId, 1)
+            p.NamaProdi = If(kl IsNot Nothing, kl.NamaProdi, "-")
+            p.KodeMataKuliah = If(mk IsNot Nothing, mk.Kode, "-")
+            p.NamaMataKuliah = If(mk IsNot Nothing, mk.Nama, "-")
+            p.NipDosen = If(ds IsNot Nothing, ds.Nip, "-")
+            p.NamaDosen = If(ds IsNot Nothing, ds.Nama, "-")
+
+            If isNew Then
+                p.Id = If(_pengampuanDummy.Count > 0, _pengampuanDummy.Max(Function(x) x.Id), 0L) + 1
+                _pengampuanDummy.Add(p)
+            Else
+                Dim exist = _pengampuanDummy.FirstOrDefault(Function(x) x.Id = p.Id)
+                If exist IsNot Nothing Then
+                    exist.PeriodeAkademikId = p.PeriodeAkademikId
+                    exist.NamaPeriode = p.NamaPeriode
+                    exist.KelasId = p.KelasId
+                    exist.NamaKelas = p.NamaKelas
+                    exist.ProgramStudiId = p.ProgramStudiId
+                    exist.NamaProdi = p.NamaProdi
+                    exist.MataKuliahId = p.MataKuliahId
+                    exist.KodeMataKuliah = p.KodeMataKuliah
+                    exist.NamaMataKuliah = p.NamaMataKuliah
+                    exist.DosenId = p.DosenId
+                    exist.NipDosen = p.NipDosen
+                    exist.NamaDosen = p.NamaDosen
+                End If
+            End If
+
+            TandaiTeamTeaching(_pengampuanDummy)
+            Return OperationResult.Ok("Penetapan pengampuan dosen berhasil disimpan sebagai satu formulir evaluasi mandiri (mode offline).")
+        End If
+
+        Try
+            ' Cek apakah dosen yang sama sudah ditugaskan pada kelas & matkul & periode yang sama
+            Dim sqlCek As String = "SELECT COUNT(*) FROM pengampuan " &
+                                   "WHERE periode_akademik_id = @pId AND kelas_id = @kId AND mata_kuliah_id = @mkId AND dosen_id = @dId AND id <> @id;"
+            Dim jml = Convert.ToInt32(DBConnection.ExecuteScalar(sqlCek,
+                                                                New MySqlParameter("@pId", p.PeriodeAkademikId),
+                                                                New MySqlParameter("@kId", p.KelasId),
+                                                                New MySqlParameter("@mkId", p.MataKuliahId),
+                                                                New MySqlParameter("@dId", p.DosenId),
+                                                                New MySqlParameter("@id", p.Id)))
+            If jml > 0 Then
+                Return OperationResult.Fail("Dosen yang dipilih sudah terdaftar mengajar kelas dan mata kuliah tersebut pada periode ini.")
+            End If
+
+            If isNew Then
+                DBConnection.ExecuteNonQuery("INSERT INTO pengampuan (periode_akademik_id, kelas_id, mata_kuliah_id, dosen_id) " &
+                                             "VALUES (@pId, @kId, @mkId, @dId);",
+                                             New MySqlParameter("@pId", p.PeriodeAkademikId),
+                                             New MySqlParameter("@kId", p.KelasId),
+                                             New MySqlParameter("@mkId", p.MataKuliahId),
+                                             New MySqlParameter("@dId", p.DosenId))
+            Else
+                DBConnection.ExecuteNonQuery("UPDATE pengampuan SET periode_akademik_id = @pId, kelas_id = @kId, " &
+                                             "mata_kuliah_id = @mkId, dosen_id = @dId WHERE id = @id;",
+                                             New MySqlParameter("@pId", p.PeriodeAkademikId),
+                                             New MySqlParameter("@kId", p.KelasId),
+                                             New MySqlParameter("@mkId", p.MataKuliahId),
+                                             New MySqlParameter("@dId", p.DosenId),
+                                             New MySqlParameter("@id", p.Id))
+            End If
+
+            Return OperationResult.Ok("Penetapan pengampuan berhasil disimpan. Dosen bersangkutan menjadi satu formulir evaluasi tersendiri bagi mahasiswa.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Simpan penetapan pengampuan"))
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Menghapus penetapan pengampuan. Ditolak bila kuesioner mahasiswa sudah memiliki jawaban.
+    ''' </summary>
+    Public Shared Function HapusPengampuan(pengampuanId As Long) As OperationResult
+        If pengampuanId <= 0 Then Return OperationResult.Fail("Pengampuan tidak valid.")
+
+        ' Mode offline
+        If Not DatabaseTersedia() Then
+            Dim exist = _pengampuanDummy.FirstOrDefault(Function(x) x.Id = pengampuanId)
+            If exist Is Nothing Then Return OperationResult.Fail("Penetapan pengampuan tidak ditemukan.")
+            _pengampuanDummy.Remove(exist)
+            TandaiTeamTeaching(_pengampuanDummy)
+            Return OperationResult.Ok("Penetapan pengampuan berhasil dihapus (mode offline).")
+        End If
+
+        Try
+            Dim jmlJawaban = Convert.ToInt32(DBConnection.ExecuteScalar("SELECT COUNT(*) FROM evaluasi WHERE pengampuan_id = @id AND status = 'selesai';",
+                                                                        New MySqlParameter("@id", pengampuanId)))
+            If jmlJawaban > 0 Then
+                Return OperationResult.Fail("Pengampuan tidak dapat dihapus karena sudah memiliki " & jmlJawaban & " evaluasi mahasiswa yang telah diselesaikan.")
+            End If
+
+            DBConnection.ExecuteNonQuery("DELETE FROM pengampuan WHERE id = @id;", New MySqlParameter("@id", pengampuanId))
+            Return OperationResult.Ok("Penetapan pengampuan berhasil dihapus.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Hapus pengampuan"))
+        End Try
     End Function
 
 #End Region
@@ -882,12 +1970,12 @@ Public Class AdminController
         Return New AdminDashboardStatsModel With {
             .TotalMahasiswa = _mhsDummy.Count,
             .TotalDosen = _dosenDummy.Count,
-            .TotalMataKuliah = 4,
-            .TotalPengampuan = 6,
-            .JumlahEvaluasiSelesai = 15,
-            .JumlahEvaluasiDraft = 2,
-            .JumlahEvaluasiBelum = 7,
-            .PersenPartisipasi = 62.5,
+            .TotalMataKuliah = _matkulDummy.Count,
+            .TotalPengampuan = _pengampuanDummy.Count,
+            .JumlahEvaluasiSelesai = 5,
+            .JumlahEvaluasiDraft = 0,
+            .JumlahEvaluasiBelum = Math.Max(0, (_mhsDummy.Count * _pengampuanDummy.Count) - 5),
+            .PersenPartisipasi = Math.Round((5.0 * 100.0) / Math.Max(1, (_mhsDummy.Count * _pengampuanDummy.Count)), 1),
             .TahunAjaranAktif = "2026/2027",
             .SemesterAktif = "Ganjil",
             .StatusEdom = _periodeAktifDummy.StatusEdom
@@ -896,40 +1984,36 @@ Public Class AdminController
 
     Private Shared Function BuatRekapPengisianDummy() As List(Of RekapPengisianAdminModel)
         Return New List(Of RekapPengisianAdminModel) From {
-            New RekapPengisianAdminModel With {.PengampuanId = 1, .NamaDosen = "Dosen Contoh Satu", .MataKuliah = "Algoritma dan Struktur Data", .KodeMataKuliah = "TI301", .Kelas = "TI-3A", .JumlahPeserta = 4, .JumlahResponden = 3, .PersenTerisi = 75.0},
-            New RekapPengisianAdminModel With {.PengampuanId = 2, .NamaDosen = "Dosen Contoh Dua", .MataKuliah = "Pengolahan Citra Digital", .KodeMataKuliah = "TI302", .Kelas = "TI-3A", .JumlahPeserta = 4, .JumlahResponden = 3, .PersenTerisi = 75.0},
-            New RekapPengisianAdminModel With {.PengampuanId = 3, .NamaDosen = "Dosen Contoh Tiga", .MataKuliah = "Machine Learning", .KodeMataKuliah = "TI303", .Kelas = "TI-3A", .JumlahPeserta = 4, .JumlahResponden = 3, .PersenTerisi = 75.0},
-            New RekapPengisianAdminModel With {.PengampuanId = 4, .NamaDosen = "Dosen Contoh Satu", .MataKuliah = "Machine Learning", .KodeMataKuliah = "TI303", .Kelas = "TI-3A", .JumlahPeserta = 4, .JumlahResponden = 3, .PersenTerisi = 75.0},
-            New RekapPengisianAdminModel With {.PengampuanId = 5, .NamaDosen = "Dosen Contoh Satu", .MataKuliah = "Algoritma dan Struktur Data", .KodeMataKuliah = "TI301", .Kelas = "TI-3B", .JumlahPeserta = 2, .JumlahResponden = 1, .PersenTerisi = 50.0},
-            New RekapPengisianAdminModel With {.PengampuanId = 6, .NamaDosen = "Dosen Contoh Dua", .MataKuliah = "Natural Language Processing", .KodeMataKuliah = "TI304", .Kelas = "TI-3B", .JumlahPeserta = 2, .JumlahResponden = 0, .PersenTerisi = 0.0}
+            New RekapPengisianAdminModel With {.PengampuanId = 1, .NamaDosen = "Defi Triana, S.Pd., M.Kom.", .MataKuliah = "Pemrograman Visual", .KodeMataKuliah = "TIF3407", .Kelas = "TI-3A", .JumlahPeserta = 10, .JumlahResponden = 3, .PersenTerisi = 30.0},
+            New RekapPengisianAdminModel With {.PengampuanId = 2, .NamaDosen = "Muhammad Fikri, S.Kom., M.Kom.", .MataKuliah = "Pemrograman Berorientasi Objek", .KodeMataKuliah = "TIF3402", .Kelas = "TI-3A", .JumlahPeserta = 10, .JumlahResponden = 1, .PersenTerisi = 10.0},
+            New RekapPengisianAdminModel With {.PengampuanId = 3, .NamaDosen = "Dr. Maryono, S.Kom., M.T.", .MataKuliah = "Pemrograman Berorientasi Objek", .KodeMataKuliah = "TIF3402", .Kelas = "TI-3A", .JumlahPeserta = 10, .JumlahResponden = 1, .PersenTerisi = 10.0},
+            New RekapPengisianAdminModel With {.PengampuanId = 4, .NamaDosen = "Fitri Prasetyo, S.Kom., M.Sc.", .MataKuliah = "Basis Data 2", .KodeMataKuliah = "TIF3405", .Kelas = "TI-3A", .JumlahPeserta = 10, .JumlahResponden = 0, .PersenTerisi = 0.0},
+            New RekapPengisianAdminModel With {.PengampuanId = 5, .NamaDosen = "Rahmat Hidayat, S.Kom., M.T.", .MataKuliah = "Keamanan Komputer dan Pemulihan Bencana", .KodeMataKuliah = "TIF3406", .Kelas = "TI-3A", .JumlahPeserta = 10, .JumlahResponden = 0, .PersenTerisi = 0.0},
+            New RekapPengisianAdminModel With {.PengampuanId = 6, .NamaDosen = "Dr. Prihatin Oktivasari, S.Si., M.Si.", .MataKuliah = "Metode Numerik", .KodeMataKuliah = "TIF3401", .Kelas = "TI-3A", .JumlahPeserta = 10, .JumlahResponden = 0, .PersenTerisi = 0.0}
         }
     End Function
 
     Private Shared Function BuatAkademikDummy() As List(Of DataAkademikItemModel)
         Return New List(Of DataAkademikItemModel) From {
-            New DataAkademikItemModel With {.Kategori = "Jurusan", .Kode = "TIK", .Nama = "Teknik Informatika dan Komputer", .Keterangan = "Jurusan Induk"},
+            New DataAkademikItemModel With {.Kategori = "Jurusan", .Kode = "JTIK", .Nama = "Teknik Informatika dan Komputer", .Keterangan = "Jurusan Induk"},
             New DataAkademikItemModel With {.Kategori = "Program Studi", .Kode = "TI", .Nama = "Teknik Informatika", .Keterangan = "Jenjang D4"},
             New DataAkademikItemModel With {.Kategori = "Kelas", .Kode = "TI-3A", .Nama = "Kelas TI-3A", .Keterangan = "Angkatan 2024"},
             New DataAkademikItemModel With {.Kategori = "Kelas", .Kode = "TI-3B", .Nama = "Kelas TI-3B", .Keterangan = "Angkatan 2024"},
-            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TI301", .Nama = "Algoritma dan Struktur Data", .Keterangan = "3 SKS"},
-            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TI302", .Nama = "Pengolahan Citra Digital", .Keterangan = "3 SKS"},
-            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TI303", .Nama = "Machine Learning", .Keterangan = "3 SKS"},
-            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TI304", .Nama = "Natural Language Processing", .Keterangan = "3 SKS"},
-            New DataAkademikItemModel With {.Kategori = "Pengampuan", .Kode = "TI301", .Nama = "Dosen Contoh Satu - Algoritma dan Struktur Data", .Keterangan = "Kelas TI-3A & TI-3B"},
-            New DataAkademikItemModel With {.Kategori = "Pengampuan", .Kode = "TI302", .Nama = "Dosen Contoh Dua - Pengolahan Citra Digital", .Keterangan = "Kelas TI-3A"},
-            New DataAkademikItemModel With {.Kategori = "Pengampuan", .Kode = "TI303", .Nama = "Dosen Contoh Tiga & Satu - Machine Learning", .Keterangan = "Kelas TI-3A (Team Teaching)"},
-            New DataAkademikItemModel With {.Kategori = "Pengampuan", .Kode = "TI304", .Nama = "Dosen Contoh Dua - Natural Language Processing", .Keterangan = "Kelas TI-3B"}
+            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TIF3407", .Nama = "Pemrograman Visual", .Keterangan = "3 SKS"},
+            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TIF3402", .Nama = "Pemrograman Berorientasi Objek", .Keterangan = "3 SKS"},
+            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TIF3405", .Nama = "Basis Data 2", .Keterangan = "3 SKS"},
+            New DataAkademikItemModel With {.Kategori = "Mata Kuliah", .Kode = "TIF3406", .Nama = "Keamanan Komputer dan Pemulihan Bencana", .Keterangan = "3 SKS"},
+            New DataAkademikItemModel With {.Kategori = "Pengampuan", .Kode = "TIF3407", .Nama = "Defi Triana, S.Pd., M.Kom. - Pemrograman Visual", .Keterangan = "Kelas TI-3A"},
+            New DataAkademikItemModel With {.Kategori = "Pengampuan", .Kode = "TIF3402", .Nama = "Muhammad Fikri & Dr. Maryono - PBO", .Keterangan = "Kelas TI-3A (Team Teaching)"},
+            New DataAkademikItemModel With {.Kategori = "Pengampuan", .Kode = "TIF3405", .Nama = "Fitri Prasetyo, S.Kom., M.Sc. - Basis Data 2", .Keterangan = "Kelas TI-3A"}
         }
     End Function
 
     Private Shared Function BuatHasilEdomDummy() As List(Of HasilEdomDosenModel)
         Return New List(Of HasilEdomDosenModel) From {
-            New HasilEdomDosenModel With {.PengampuanId = 1, .NamaDosen = "Dosen Contoh Satu", .Nip = "198501012010011001", .MataKuliah = "Algoritma dan Struktur Data", .Kelas = "TI-3A", .JumlahResponden = 3, .SkorRataRata = 4.45, .Predikat = "Baik"},
-            New HasilEdomDosenModel With {.PengampuanId = 2, .NamaDosen = "Dosen Contoh Dua", .Nip = "198702022011012002", .MataKuliah = "Pengolahan Citra Digital", .Kelas = "TI-3A", .JumlahResponden = 3, .SkorRataRata = 4.65, .Predikat = "Sangat Baik"},
-            New HasilEdomDosenModel With {.PengampuanId = 3, .NamaDosen = "Dosen Contoh Tiga", .Nip = "199003032015011003", .MataKuliah = "Machine Learning", .Kelas = "TI-3A", .JumlahResponden = 3, .SkorRataRata = 4.25, .Predikat = "Baik"},
-            New HasilEdomDosenModel With {.PengampuanId = 4, .NamaDosen = "Dosen Contoh Satu", .Nip = "198501012010011001", .MataKuliah = "Machine Learning", .Kelas = "TI-3A", .JumlahResponden = 3, .SkorRataRata = 4.35, .Predikat = "Baik"},
-            New HasilEdomDosenModel With {.PengampuanId = 5, .NamaDosen = "Dosen Contoh Satu", .Nip = "198501012010011001", .MataKuliah = "Algoritma dan Struktur Data", .Kelas = "TI-3B", .JumlahResponden = 1, .SkorRataRata = 4.10, .Predikat = "Baik"},
-            New HasilEdomDosenModel With {.PengampuanId = 6, .NamaDosen = "Dosen Contoh Dua", .Nip = "198702022011012002", .MataKuliah = "Natural Language Processing", .Kelas = "TI-3B", .JumlahResponden = 0, .SkorRataRata = 0.0, .Predikat = "Belum Ada Nilai"}
+            New HasilEdomDosenModel With {.PengampuanId = 1, .NamaDosen = "Dr. Maryono, S.Kom., M.T.", .Nip = "52000000000000481", .MataKuliah = "Pemrograman Berorientasi Objek", .Kelas = "TI-3A", .JumlahResponden = 1, .SkorRataRata = 4.89, .Predikat = "Sangat Baik"},
+            New HasilEdomDosenModel With {.PengampuanId = 2, .NamaDosen = "Defi Triana, S.Pd., M.Kom.", .Nip = "199007252020122012", .MataKuliah = "Pemrograman Visual", .Kelas = "TI-3A", .JumlahResponden = 3, .SkorRataRata = 4.68, .Predikat = "Sangat Baik"},
+            New HasilEdomDosenModel With {.PengampuanId = 3, .NamaDosen = "Muhammad Fikri, S.Kom., M.Kom.", .Nip = "199108142025061008", .MataKuliah = "Pemrograman Berorientasi Objek", .Kelas = "TI-3A", .JumlahResponden = 1, .SkorRataRata = 4.56, .Predikat = "Sangat Baik"}
         }
     End Function
 
