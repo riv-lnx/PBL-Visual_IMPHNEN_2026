@@ -286,10 +286,17 @@ Public Class IsiEdomPage
     Private Sub btnDraft_Click(sender As Object, e As EventArgs) Handles btnDraft.Click
         If _current Is Nothing OrElse _locked Then Return
 
-        IsiEdomController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
-        RefreshTeksCombo()
-        PerbaruiStatus()
-        FormHelper.ShowInfo("Draft tersimpan. Anda bisa melanjutkan pengisian nanti.")
+        Try
+            IsiEdomController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
+            If _current.Status = "belum" AndAlso _pilihan.Count > 0 Then
+                _current.Status = "draft"
+            End If
+            RefreshTeksCombo()
+            PerbaruiStatus()
+            FormHelper.ShowInfo("Draft evaluasi berhasil disimpan ke database. Anda dapat melanjutkan pengisian nanti.", "Draft Disimpan")
+        Catch ex As Exception
+            FormHelper.ShowError("Gagal menyimpan draft ke database: " & ex.Message, "Kesalahan Penyimpanan")
+        End Try
     End Sub
 
     Private Sub btnKirim_Click(sender As Object, e As EventArgs) Handles btnKirim.Click
@@ -298,25 +305,30 @@ Public Class IsiEdomPage
         ' Semua butir wajib terisi
         If _pilihan.Count < _total Then
             Dim kosong As ButirEdomDetailModel = CariButirKosong()
+            Dim noKosong As Integer = If(kosong IsNot Nothing, kosong.Nomor, 1)
             FormHelper.ShowWarning("Masih ada " & (_total - _pilihan.Count) & " butir yang belum dijawab (mulai dari nomor " &
-                                   kosong.Nomor & ").", "Belum lengkap")
-            Dim row As Control = Nothing
-            If _rowByButir.TryGetValue(kosong.Id, row) Then pnlForm.ScrollControlIntoView(row)
+                                   noKosong & ").", "Belum Lengkap")
+            If kosong IsNot Nothing Then
+                Dim row As Control = Nothing
+                If _rowByButir.TryGetValue(kosong.Id, row) Then pnlForm.ScrollControlIntoView(row)
+            End If
             Return
         End If
 
         If Not FormHelper.Confirm("Kirim evaluasi untuk " & _current.NamaDosen & "?" & vbCrLf &
-                                  "Setelah dikirim, jawaban tidak dapat diubah.", "Kirim Evaluasi") Then Return
+                                  "Setelah dikirim, jawaban akan tersimpan permanen di database dan tidak dapat diubah.", "Kirim Evaluasi") Then Return
 
         Dim pesan As String = IsiEdomController.Kirim(_current.PengampuanId, _pilihan, KomentarSaatIni())
         If pesan <> "" Then
-            FormHelper.ShowWarning(pesan)
+            FormHelper.ShowWarning(pesan, "Gagal Mengirim")
             Return
         End If
 
+        _current.Status = "selesai"
+        _locked = True
         RefreshTeksCombo()
         TampilkanForm(_current)
-        FormHelper.ShowInfo("Evaluasi berhasil dikirim. Terima kasih!")
+        FormHelper.ShowInfo("Evaluasi berhasil dikirim dan tersimpan di database. Terima kasih atas partisipasi Anda!", "Berhasil")
     End Sub
 
 #End Region

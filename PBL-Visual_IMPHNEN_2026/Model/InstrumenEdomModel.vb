@@ -25,11 +25,29 @@ Public Class InstrumenEdomModel
     ''' <summary>Mengambil ID instrumen yang digunakan pada periode aktif saat ini.</summary>
     Public Shared Function GetActiveInstrumenId() As Long
         Dim sql As String =
-            "SELECT COALESCE((SELECT instrumen_edom_id FROM periode_akademik WHERE status = 'aktif' LIMIT 1), " &
+            "SELECT COALESCE((SELECT instrumen_edom_id FROM periode_akademik WHERE status = 'aktif' AND instrumen_edom_id IS NOT NULL LIMIT 1), " &
             "                (SELECT id FROM instrumen_edom ORDER BY id DESC LIMIT 1));"
         Dim res = DBConnection.ExecuteScalar(sql)
         If res IsNot Nothing AndAlso Not Convert.IsDBNull(res) Then Return Convert.ToInt64(res)
         Return 1
+    End Function
+
+    ''' <summary>Mengambil opsi label skala kuesioner dari tabel skala_edom.</summary>
+    Public Shared Function GetSkala(Optional instrumenId As Long = 0) As String()
+        Try
+            Dim iId As Long = If(instrumenId > 0, instrumenId, GetActiveInstrumenId())
+            Dim sql As String = "SELECT label FROM skala_edom WHERE instrumen_edom_id = @iId ORDER BY nilai ASC;"
+            Dim dt = DBConnection.ExecuteQuery(sql, New MySqlParameter("@iId", iId))
+            If dt.Rows.Count > 0 Then
+                Dim labels As New List(Of String)()
+                For Each r As DataRow In dt.Rows
+                    labels.Add(r("label").ToString())
+                Next
+                Return labels.ToArray()
+            End If
+        Catch
+        End Try
+        Return New String() {"Sangat Kurang", "Kurang", "Cukup", "Baik", "Sangat Baik"}
     End Function
 
     ''' <summary>Menambahkan instrumen EDOM baru.</summary>

@@ -33,8 +33,18 @@ Public Class FormPengampuan
             Dim pesanKurang As New List(Of String)()
             If cmbPeriode.Items.Count = 0 Then pesanKurang.Add("• Periode Akademik (buat di tab Periode)")
             If cmbJurusan.Items.Count = 0 Then pesanKurang.Add("• Jurusan")
-            If cmbProdi.Items.Count = 0 Then pesanKurang.Add("• Program Studi")
-            If cmbDosen.Items.Count = 0 Then pesanKurang.Add("• Dosen Pengampu (tambahkan di menu Akun Dosen)")
+
+            Dim totalDosenSistem As Integer = DataAkademikController.GetPilihanDosen(0).Count
+            If totalDosenSistem = 0 Then pesanKurang.Add("• Dosen Pengampu (tambahkan di menu Akun Dosen)")
+
+            Dim totalProdiSistem As Integer = DataAkademikController.GetPilihanProdi().Count
+            If totalProdiSistem = 0 Then pesanKurang.Add("• Program Studi")
+
+            Dim totalKelasSistem As Integer = DataAkademikController.GetPilihanKelas().Count
+            If totalKelasSistem = 0 Then pesanKurang.Add("• Kelas (buat di tab Kelas)")
+
+            Dim totalMatkulSistem As Integer = DataAkademikController.GetPilihanMataKuliah().Count
+            If totalMatkulSistem = 0 Then pesanKurang.Add("• Mata Kuliah (buat di tab Mata Kuliah)")
 
             If pesanKurang.Count > 0 Then
                 FormHelper.ShowWarning("Data master berikut belum tersedia di database:" & vbCrLf & vbCrLf &
@@ -54,8 +64,20 @@ Public Class FormPengampuan
                 cmbPeriode.SelectedValue = periodeAktif.Id
             End If
 
+            ' Cari jurusan yang sudah memiliki dosen atau kelas agar dropdown terisi dengan tepat
+            Dim defaultJurusanIdx As Integer = 0
+            For i As Integer = 0 To cmbJurusan.Items.Count - 1
+                Dim itemJ As DropdownItemModel = TryCast(cmbJurusan.Items(i), DropdownItemModel)
+                If itemJ IsNot Nothing AndAlso itemJ.Key > 0 Then
+                    If DataAkademikController.GetPilihanDosen(itemJ.Key).Count > 0 Then
+                        defaultJurusanIdx = i
+                        Exit For
+                    End If
+                End If
+            Next
+
             If cmbJurusan.Items.Count > 0 Then
-                cmbJurusan.SelectedIndex = 0
+                cmbJurusan.SelectedIndex = defaultJurusanIdx
                 PerbaruiPilihanProdiDanDosen()
             End If
         Else
@@ -192,7 +214,8 @@ Public Class FormPengampuan
         End If
 
         If dosenId <= 0 Then
-            FormHelper.ShowWarning("Dosen pengampu wajib dipilih.")
+            FormHelper.ShowWarning("Dosen pengampu wajib dipilih." & vbCrLf &
+                                   "Jika daftar dosen kosong, pastikan jurusan yang dipilih memiliki dosen terdaftar.", "Dosen Belum Dipilih")
             cmbDosen.Focus()
             Return
         End If

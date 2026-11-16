@@ -75,8 +75,8 @@ DEALLOCATE PREPARE exec_sql;
 -- Sinkronisasi awal dosen: jika ada dosen yang belum terpasang jurusan/prodi,
 -- kaitkan ke Jurusan TIK dan Prodi TI sebagai default
 UPDATE dosen
-SET jurusan_id = (SELECT id FROM jurusan WHERE kode = 'JTIK' LIMIT 1),
-    program_studi_id = (SELECT id FROM program_studi WHERE kode = 'TI' LIMIT 1)
+SET jurusan_id = (SELECT id FROM jurusan WHERE kode IN ('TIK', 'JTIK') OR nama LIKE '%Informatika%' ORDER BY id ASC LIMIT 1),
+    program_studi_id = (SELECT id FROM program_studi WHERE kode = 'TI' OR nama LIKE '%Informatika%' ORDER BY id ASC LIMIT 1)
 WHERE jurusan_id IS NULL OR program_studi_id IS NULL;
 
 SET FOREIGN_KEY_CHECKS = 1;

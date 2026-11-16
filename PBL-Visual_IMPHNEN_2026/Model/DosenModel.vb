@@ -24,7 +24,7 @@ Public Class DosenModel
                 "LEFT JOIN jurusan j ON d.jurusan_id = j.id " &
                 "LEFT JOIN program_studi ps ON d.program_studi_id = ps.id " &
                 "WHERE (@kw = '' OR d.nip LIKE @kwLike OR d.nama LIKE @kwLike OR a.email LIKE @kwLike) " &
-                "  AND (@jId = 0 OR d.jurusan_id = @jId) " &
+                "  AND (@jId = 0 OR d.jurusan_id = @jId OR d.jurusan_id IS NULL OR d.jurusan_id = 0) " &
                 "  AND (@pId = 0 OR d.program_studi_id = @pId) " &
                 "ORDER BY d.nama ASC;"
             Return DBConnection.ExecuteQuery(sql, pKw, pKwLike, pJurusan, pProdi)

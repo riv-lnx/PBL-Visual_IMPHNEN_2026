@@ -50,8 +50,8 @@ Public Class FormDosen
         txtNip.Select()
     End Sub
 
-    Private Sub PerbaruiPilihanProdi()
-        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+    Private Sub PerbaruiPilihanProdi(Optional customJurusanId As Long = 0)
+        Dim jurusanId As Long = If(customJurusanId > 0, customJurusanId, FormHelper.GetSelectedId(cmbJurusan))
         Dim listProdi = DataAkademikController.GetPilihanProdiByJurusan(jurusanId)
         cmbProdi.DisplayMember = "Value"
         cmbProdi.ValueMember = "Key"
@@ -92,12 +92,23 @@ Public Class FormDosen
         txtNama.Text = data.Nama
         txtEmail.Text = data.Email
 
-        ' Deteksi jurusan dari model atau inferensi domain email dosen (contoh: @tik.pnj.ac.id -> TIK)
+        ' Deteksi jurusan dari model atau inferensi kode/domain email dosen (contoh: @tik.pnj.ac.id -> TIK)
         Dim targetJurusanId As Long = data.JurusanId
+        If targetJurusanId <= 0 AndAlso Not String.IsNullOrEmpty(data.KodeJurusan) Then
+            For Each obj In cmbJurusan.Items
+                Dim item As DropdownItemModel = TryCast(obj, DropdownItemModel)
+                If item IsNot Nothing AndAlso item.Value.StartsWith(data.KodeJurusan & " -", StringComparison.OrdinalIgnoreCase) Then
+                    targetJurusanId = item.Key
+                    Exit For
+                End If
+            Next
+        End If
+
         If targetJurusanId <= 0 AndAlso Not String.IsNullOrEmpty(data.Email) Then
             Dim inferredCode = EmailHelper.CleanJurusanCode(data.Email)
-            For Each item As DropdownItemModel In cmbJurusan.Items
-                If EmailHelper.CleanJurusanCode(item.Value) = inferredCode Then
+            For Each obj In cmbJurusan.Items
+                Dim item As DropdownItemModel = TryCast(obj, DropdownItemModel)
+                If item IsNot Nothing AndAlso EmailHelper.CleanJurusanCode(item.Value) = inferredCode Then
                     targetJurusanId = item.Key
                     Exit For
                 End If
@@ -106,9 +117,11 @@ Public Class FormDosen
 
         If targetJurusanId > 0 Then
             cmbJurusan.SelectedValue = targetJurusanId
+            PerbaruiPilihanProdi(targetJurusanId)
+        Else
+            PerbaruiPilihanProdi()
         End If
 
-        PerbaruiPilihanProdi()
         If data.ProgramStudiId > 0 Then
             cmbProdi.SelectedValue = data.ProgramStudiId
         End If

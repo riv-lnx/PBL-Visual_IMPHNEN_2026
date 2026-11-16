@@ -347,7 +347,7 @@ SELECT m.id AS mahasiswa_id, m.nim,
        COALESCE(e.status, 'belum') AS status_pengisian
 FROM mahasiswa m
 JOIN pengampuan p        ON p.kelas_id = m.kelas_id
-JOIN periode_akademik pa ON pa.id = p.periode_akademik_id AND pa.status_edom = 'dibuka'
+JOIN periode_akademik pa ON pa.id = p.periode_akademik_id AND (pa.status_edom = 'dibuka' OR (pa.status = 'aktif' AND pa.status_edom IN ('dibuka', 'aktif')))
 JOIN dosen d             ON d.id = p.dosen_id
 JOIN mata_kuliah mk      ON mk.id = p.mata_kuliah_id
 JOIN kelas kl            ON kl.id = p.kelas_id
@@ -482,7 +482,7 @@ BEGIN
 
     SELECT kelas_id INTO v_kelas_mahasiswa FROM mahasiswa WHERE id = NEW.mahasiswa_id;
 
-    IF v_status_edom <> 'dibuka' THEN
+    IF v_status_edom NOT IN ('dibuka', 'aktif') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Pengisian EDOM belum dibuka atau sudah ditutup';
     END IF;
     IF v_kelas_mahasiswa IS NULL OR v_kelas_mahasiswa <> v_kelas_pengampuan THEN
@@ -510,7 +510,7 @@ BEGIN
     FROM pengampuan p JOIN periode_akademik pa ON pa.id = p.periode_akademik_id
     WHERE p.id = OLD.pengampuan_id;
 
-    IF v_status_edom <> 'dibuka' THEN
+    IF v_status_edom NOT IN ('dibuka', 'aktif') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Pengisian EDOM sudah ditutup';
     END IF;
 
@@ -546,9 +546,41 @@ DELIMITER ;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- =====================================================================
--- AKHIR DARI FILE SKEMA
--- Catatan:
--- File ini murni berisi DDL struktur skema tabel, view, dan trigger tanpa data dummy.
--- Untuk seeding akun administrator dan data master pengujian, silakan gunakan
--- script seed terpisah (misal: seed_data_login_edom.sql).
+-- SEED AKUN ADMINISTRATOR DEFAULT (WAJIB UNTUK AKSES AWAL SISTEM)
+-- =====================================================================
+-- Kredensial Login Administrator:
+-- Username : admin
+-- Password : adminEdomK4
+-- =====================================================================
+
+INSERT INTO akun (id, username, email, password, tipe_profil, status)
+VALUES (
+    1,
+    'admin',
+    'admin@pnj.ac.id',
+    '$2a$10$8RJ80W6Ou5H.Ve.H2cE3wOn2ZEbuoJTZIp20uW8sFzGfnfjS0GPzG',
+    'admin',
+    'aktif'
+)
+ON DUPLICATE KEY UPDATE
+    email       = VALUES(email),
+    password    = VALUES(password),
+    tipe_profil = VALUES(tipe_profil),
+    status      = VALUES(status);
+
+INSERT INTO admin (id, akun_id, tipe_profil, nip, nama)
+VALUES (
+    1,
+    1,
+    'admin',
+    '198501012010121001',
+    'Administrator Utama'
+)
+ON DUPLICATE KEY UPDATE
+    tipe_profil = VALUES(tipe_profil),
+    nip         = VALUES(nip),
+    nama        = VALUES(nama);
+
+-- =====================================================================
+-- AKHIR DARI FILE SKEMA MASTER
 -- =====================================================================
