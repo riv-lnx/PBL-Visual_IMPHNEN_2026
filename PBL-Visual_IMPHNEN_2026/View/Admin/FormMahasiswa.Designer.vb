@@ -20,18 +20,26 @@ Partial Class FormMahasiswa
         lblJudul = New Label()
         lblSubjudul = New Label()
         tblForm = New TableLayoutPanel()
-        lblNim = New Label()
-        txtNim = New TextBox()
-        lblNama = New Label()
-        txtNama = New TextBox()
-        lblEmail = New Label()
-        txtEmail = New TextBox()
+        lblJurusan = New Label()
+        cmbJurusan = New ComboBox()
         lblProdi = New Label()
         cmbProdi = New ComboBox()
         lblKelas = New Label()
         cmbKelas = New ComboBox()
         lblAngkatan = New Label()
         numAngkatan = New NumericUpDown()
+        lblJalur = New Label()
+        cmbJalur = New ComboBox()
+        lblNim = New Label()
+        pnlNim = New Panel()
+        txtNim = New TextBox()
+        btnGenerateNim = New RoundedButton()
+        lblNama = New Label()
+        txtNama = New TextBox()
+        lblEmail = New Label()
+        pnlEmail = New Panel()
+        txtEmail = New TextBox()
+        btnGenerateEmail = New RoundedButton()
         lblStatusMhs = New Label()
         cmbStatusMhs = New ComboBox()
         lblStatusAkun = New Label()
@@ -44,6 +52,8 @@ Partial Class FormMahasiswa
         btnSimpan = New RoundedButton()
         tblForm.SuspendLayout()
         CType(numAngkatan, ComponentModel.ISupportInitialize).BeginInit()
+        pnlNim.SuspendLayout()
+        pnlEmail.SuspendLayout()
         pnlTombol.SuspendLayout()
         SuspendLayout()
         ' 
@@ -73,93 +83,69 @@ Partial Class FormMahasiswa
         tblForm.ColumnCount = 2
         tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 130F))
         tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        tblForm.Controls.Add(lblNim, 0, 0)
-        tblForm.Controls.Add(txtNim, 1, 0)
-        tblForm.Controls.Add(lblNama, 0, 1)
-        tblForm.Controls.Add(txtNama, 1, 1)
-        tblForm.Controls.Add(lblEmail, 0, 2)
-        tblForm.Controls.Add(txtEmail, 1, 2)
-        tblForm.Controls.Add(lblProdi, 0, 3)
-        tblForm.Controls.Add(cmbProdi, 1, 3)
-        tblForm.Controls.Add(lblKelas, 0, 4)
-        tblForm.Controls.Add(cmbKelas, 1, 4)
-        tblForm.Controls.Add(lblAngkatan, 0, 5)
-        tblForm.Controls.Add(numAngkatan, 1, 5)
-        tblForm.Controls.Add(lblStatusMhs, 0, 6)
-        tblForm.Controls.Add(cmbStatusMhs, 1, 6)
-        tblForm.Controls.Add(lblStatusAkun, 0, 7)
-        tblForm.Controls.Add(cmbStatusAkun, 1, 7)
-        tblForm.Controls.Add(lblPassword, 0, 8)
-        tblForm.Controls.Add(txtPassword, 1, 8)
-        tblForm.Controls.Add(lblInfoPassword, 1, 9)
+        tblForm.Controls.Add(lblJurusan, 0, 0)
+        tblForm.Controls.Add(cmbJurusan, 1, 0)
+        tblForm.Controls.Add(lblProdi, 0, 1)
+        tblForm.Controls.Add(cmbProdi, 1, 1)
+        tblForm.Controls.Add(lblKelas, 0, 2)
+        tblForm.Controls.Add(cmbKelas, 1, 2)
+        tblForm.Controls.Add(lblAngkatan, 0, 3)
+        tblForm.Controls.Add(numAngkatan, 1, 3)
+        tblForm.Controls.Add(lblJalur, 0, 4)
+        tblForm.Controls.Add(cmbJalur, 1, 4)
+        tblForm.Controls.Add(lblNim, 0, 5)
+        tblForm.Controls.Add(pnlNim, 1, 5)
+        tblForm.Controls.Add(lblNama, 0, 6)
+        tblForm.Controls.Add(txtNama, 1, 6)
+        tblForm.Controls.Add(lblEmail, 0, 7)
+        tblForm.Controls.Add(pnlEmail, 1, 7)
+        tblForm.Controls.Add(lblStatusMhs, 0, 8)
+        tblForm.Controls.Add(cmbStatusMhs, 1, 8)
+        tblForm.Controls.Add(lblStatusAkun, 0, 9)
+        tblForm.Controls.Add(cmbStatusAkun, 1, 9)
+        tblForm.Controls.Add(lblPassword, 0, 10)
+        tblForm.Controls.Add(txtPassword, 1, 10)
+        tblForm.Controls.Add(lblInfoPassword, 1, 11)
         tblForm.Dock = DockStyle.Fill
         tblForm.Location = New Point(24, 80)
         tblForm.Name = "tblForm"
-        tblForm.RowCount = 10
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
+        tblForm.RowCount = 12
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
         tblForm.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblForm.Size = New Size(472, 410)
+        tblForm.Size = New Size(492, 470)
         tblForm.TabIndex = 2
         ' 
-        ' lblNim
+        ' lblJurusan
         ' 
-        lblNim.Anchor = AnchorStyles.Left
-        lblNim.AutoSize = True
-        lblNim.Name = "lblNim"
-        lblNim.TabIndex = 0
-        lblNim.Text = "NIM *"
+        lblJurusan.Anchor = AnchorStyles.Left
+        lblJurusan.AutoSize = True
+        lblJurusan.Name = "lblJurusan"
+        lblJurusan.TabIndex = 0
+        lblJurusan.Text = "Jurusan *"
         ' 
-        ' txtNim
+        ' cmbJurusan
         ' 
-        txtNim.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        txtNim.MaxLength = 20
-        txtNim.Name = "txtNim"
-        txtNim.TabIndex = 1
-        ' 
-        ' lblNama
-        ' 
-        lblNama.Anchor = AnchorStyles.Left
-        lblNama.AutoSize = True
-        lblNama.Name = "lblNama"
-        lblNama.TabIndex = 2
-        lblNama.Text = "Nama Lengkap *"
-        ' 
-        ' txtNama
-        ' 
-        txtNama.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        txtNama.MaxLength = 100
-        txtNama.Name = "txtNama"
-        txtNama.TabIndex = 3
-        ' 
-        ' lblEmail
-        ' 
-        lblEmail.Anchor = AnchorStyles.Left
-        lblEmail.AutoSize = True
-        lblEmail.Name = "lblEmail"
-        lblEmail.TabIndex = 4
-        lblEmail.Text = "Email"
-        ' 
-        ' txtEmail
-        ' 
-        txtEmail.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        txtEmail.MaxLength = 100
-        txtEmail.Name = "txtEmail"
-        txtEmail.TabIndex = 5
+        cmbJurusan.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        cmbJurusan.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbJurusan.Name = "cmbJurusan"
+        cmbJurusan.TabIndex = 1
         ' 
         ' lblProdi
         ' 
         lblProdi.Anchor = AnchorStyles.Left
         lblProdi.AutoSize = True
         lblProdi.Name = "lblProdi"
-        lblProdi.TabIndex = 6
+        lblProdi.TabIndex = 2
         lblProdi.Text = "Program Studi *"
         ' 
         ' cmbProdi
@@ -167,14 +153,14 @@ Partial Class FormMahasiswa
         cmbProdi.Anchor = AnchorStyles.Left Or AnchorStyles.Right
         cmbProdi.DropDownStyle = ComboBoxStyle.DropDownList
         cmbProdi.Name = "cmbProdi"
-        cmbProdi.TabIndex = 7
+        cmbProdi.TabIndex = 3
         ' 
         ' lblKelas
         ' 
         lblKelas.Anchor = AnchorStyles.Left
         lblKelas.AutoSize = True
         lblKelas.Name = "lblKelas"
-        lblKelas.TabIndex = 8
+        lblKelas.TabIndex = 4
         lblKelas.Text = "Kelas *"
         ' 
         ' cmbKelas
@@ -182,14 +168,14 @@ Partial Class FormMahasiswa
         cmbKelas.Anchor = AnchorStyles.Left Or AnchorStyles.Right
         cmbKelas.DropDownStyle = ComboBoxStyle.DropDownList
         cmbKelas.Name = "cmbKelas"
-        cmbKelas.TabIndex = 9
+        cmbKelas.TabIndex = 5
         ' 
         ' lblAngkatan
         ' 
         lblAngkatan.Anchor = AnchorStyles.Left
         lblAngkatan.AutoSize = True
         lblAngkatan.Name = "lblAngkatan"
-        lblAngkatan.TabIndex = 10
+        lblAngkatan.TabIndex = 6
         lblAngkatan.Text = "Angkatan *"
         ' 
         ' numAngkatan
@@ -199,15 +185,125 @@ Partial Class FormMahasiswa
         numAngkatan.Minimum = New Decimal(New Integer() {2000, 0, 0, 0})
         numAngkatan.Name = "numAngkatan"
         numAngkatan.Size = New Size(120, 22)
-        numAngkatan.TabIndex = 11
+        numAngkatan.TabIndex = 7
         numAngkatan.Value = New Decimal(New Integer() {2024, 0, 0, 0})
+        ' 
+        ' lblJalur
+        ' 
+        lblJalur.Anchor = AnchorStyles.Left
+        lblJalur.AutoSize = True
+        lblJalur.Name = "lblJalur"
+        lblJalur.TabIndex = 8
+        lblJalur.Text = "Jalur Masuk *"
+        ' 
+        ' cmbJalur
+        ' 
+        cmbJalur.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        cmbJalur.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbJalur.Name = "cmbJalur"
+        cmbJalur.TabIndex = 9
+        ' 
+        ' lblNim
+        ' 
+        lblNim.Anchor = AnchorStyles.Left
+        lblNim.AutoSize = True
+        lblNim.Name = "lblNim"
+        lblNim.TabIndex = 10
+        lblNim.Text = "NIM *"
+        ' 
+        ' pnlNim
+        ' 
+        pnlNim.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        pnlNim.Controls.Add(btnGenerateNim)
+        pnlNim.Controls.Add(txtNim)
+        pnlNim.Location = New Point(133, 183)
+        pnlNim.Name = "pnlNim"
+        pnlNim.Size = New Size(356, 30)
+        pnlNim.TabIndex = 11
+        ' 
+        ' txtNim
+        ' 
+        txtNim.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        txtNim.Location = New Point(0, 4)
+        txtNim.MaxLength = 20
+        txtNim.Name = "txtNim"
+        txtNim.Size = New Size(230, 22)
+        txtNim.TabIndex = 0
+        ' 
+        ' btnGenerateNim
+        ' 
+        btnGenerateNim.Anchor = AnchorStyles.Right
+        btnGenerateNim.BackColor = Color.FromArgb(0, 70, 132)
+        btnGenerateNim.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+        btnGenerateNim.ForeColor = Color.White
+        btnGenerateNim.Icon = IconKind.Refresh
+        btnGenerateNim.Location = New Point(236, 1)
+        btnGenerateNim.Name = "btnGenerateNim"
+        btnGenerateNim.Size = New Size(120, 28)
+        btnGenerateNim.TabIndex = 1
+        btnGenerateNim.Text = "Auto NIM"
+        ' 
+        ' lblNama
+        ' 
+        lblNama.Anchor = AnchorStyles.Left
+        lblNama.AutoSize = True
+        lblNama.Name = "lblNama"
+        lblNama.TabIndex = 12
+        lblNama.Text = "Nama Lengkap *"
+        ' 
+        ' txtNama
+        ' 
+        txtNama.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        txtNama.MaxLength = 100
+        txtNama.Name = "txtNama"
+        txtNama.TabIndex = 13
+        ' 
+        ' lblEmail
+        ' 
+        lblEmail.Anchor = AnchorStyles.Left
+        lblEmail.AutoSize = True
+        lblEmail.Name = "lblEmail"
+        lblEmail.TabIndex = 14
+        lblEmail.Text = "Email"
+        ' 
+        ' pnlEmail
+        ' 
+        pnlEmail.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        pnlEmail.Controls.Add(btnGenerateEmail)
+        pnlEmail.Controls.Add(txtEmail)
+        pnlEmail.Location = New Point(133, 255)
+        pnlEmail.Name = "pnlEmail"
+        pnlEmail.Size = New Size(356, 30)
+        pnlEmail.TabIndex = 15
+        ' 
+        ' txtEmail
+        ' 
+        txtEmail.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        txtEmail.Location = New Point(0, 4)
+        txtEmail.MaxLength = 100
+        txtEmail.Name = "txtEmail"
+        txtEmail.Size = New Size(230, 22)
+        txtEmail.TabIndex = 0
+        ' 
+        ' btnGenerateEmail
+        ' 
+        btnGenerateEmail.Anchor = AnchorStyles.Right
+        btnGenerateEmail.BackColor = Color.FromArgb(0, 70, 132)
+        btnGenerateEmail.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+        btnGenerateEmail.ForeColor = Color.White
+        btnGenerateEmail.Icon = IconKind.Refresh
+        btnGenerateEmail.Location = New Point(236, 1)
+        btnGenerateEmail.Name = "btnGenerateEmail"
+        btnGenerateEmail.Size = New Size(120, 28)
+        btnGenerateEmail.TabIndex = 1
+        btnGenerateEmail.Text = "Auto Email"
         ' 
         ' lblStatusMhs
         ' 
         lblStatusMhs.Anchor = AnchorStyles.Left
         lblStatusMhs.AutoSize = True
         lblStatusMhs.Name = "lblStatusMhs"
-        lblStatusMhs.TabIndex = 12
+        lblStatusMhs.TabIndex = 16
         lblStatusMhs.Text = "Status Studi"
         ' 
         ' cmbStatusMhs
@@ -217,14 +313,14 @@ Partial Class FormMahasiswa
         cmbStatusMhs.Items.AddRange(New Object() {"Aktif", "Cuti", "Lulus", "Nonaktif"})
         cmbStatusMhs.Name = "cmbStatusMhs"
         cmbStatusMhs.Size = New Size(160, 24)
-        cmbStatusMhs.TabIndex = 13
+        cmbStatusMhs.TabIndex = 17
         ' 
         ' lblStatusAkun
         ' 
         lblStatusAkun.Anchor = AnchorStyles.Left
         lblStatusAkun.AutoSize = True
         lblStatusAkun.Name = "lblStatusAkun"
-        lblStatusAkun.TabIndex = 14
+        lblStatusAkun.TabIndex = 18
         lblStatusAkun.Text = "Status Akun"
         ' 
         ' cmbStatusAkun
@@ -234,14 +330,14 @@ Partial Class FormMahasiswa
         cmbStatusAkun.Items.AddRange(New Object() {"Aktif", "Nonaktif"})
         cmbStatusAkun.Name = "cmbStatusAkun"
         cmbStatusAkun.Size = New Size(160, 24)
-        cmbStatusAkun.TabIndex = 15
+        cmbStatusAkun.TabIndex = 19
         ' 
         ' lblPassword
         ' 
         lblPassword.Anchor = AnchorStyles.Left
         lblPassword.AutoSize = True
         lblPassword.Name = "lblPassword"
-        lblPassword.TabIndex = 16
+        lblPassword.TabIndex = 20
         lblPassword.Text = "Password"
         ' 
         ' txtPassword
@@ -249,7 +345,7 @@ Partial Class FormMahasiswa
         txtPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Right
         txtPassword.MaxLength = 50
         txtPassword.Name = "txtPassword"
-        txtPassword.TabIndex = 17
+        txtPassword.TabIndex = 21
         txtPassword.UseSystemPasswordChar = True
         ' 
         ' lblInfoPassword
@@ -258,7 +354,7 @@ Partial Class FormMahasiswa
         lblInfoPassword.Font = New Font("Arial", 8.25F, FontStyle.Italic)
         lblInfoPassword.ForeColor = Color.FromArgb(110, 110, 110)
         lblInfoPassword.Name = "lblInfoPassword"
-        lblInfoPassword.TabIndex = 18
+        lblInfoPassword.TabIndex = 22
         lblInfoPassword.Text = "Kosongkan untuk memakai password bawaan: password123"
         ' 
         ' pnlTombol
@@ -266,7 +362,7 @@ Partial Class FormMahasiswa
         pnlTombol.Controls.Add(btnBatal)
         pnlTombol.Controls.Add(btnSimpan)
         pnlTombol.Dock = DockStyle.Bottom
-        pnlTombol.Location = New Point(24, 490)
+        pnlTombol.Location = New Point(24, 550)
         pnlTombol.Name = "pnlTombol"
         pnlTombol.Size = New Size(472, 46)
         pnlTombol.TabIndex = 3
@@ -282,6 +378,7 @@ Partial Class FormMahasiswa
         btnBatal.Name = "btnBatal"
         btnBatal.Size = New Size(110, 36)
         btnBatal.TabIndex = 1
+        btnBatal.Icon = IconKind.Cancel
         btnBatal.Text = "Batal"
         ' 
         ' btnSimpan
@@ -294,6 +391,7 @@ Partial Class FormMahasiswa
         btnSimpan.Name = "btnSimpan"
         btnSimpan.Size = New Size(120, 36)
         btnSimpan.TabIndex = 0
+        btnSimpan.Icon = IconKind.Save
         btnSimpan.Text = "Simpan"
         ' 
         ' FormMahasiswa
@@ -303,7 +401,7 @@ Partial Class FormMahasiswa
         AutoScaleMode = AutoScaleMode.Font
         BackColor = Color.White
         CancelButton = btnBatal
-        ClientSize = New Size(520, 556)
+        ClientSize = New Size(540, 630)
         Controls.Add(tblForm)
         Controls.Add(pnlTombol)
         Controls.Add(lblSubjudul)
@@ -320,6 +418,10 @@ Partial Class FormMahasiswa
         tblForm.ResumeLayout(False)
         tblForm.PerformLayout()
         CType(numAngkatan, ComponentModel.ISupportInitialize).EndInit()
+        pnlNim.ResumeLayout(False)
+        pnlNim.PerformLayout()
+        pnlEmail.ResumeLayout(False)
+        pnlEmail.PerformLayout()
         pnlTombol.ResumeLayout(False)
         ResumeLayout(False)
     End Sub
@@ -327,18 +429,26 @@ Partial Class FormMahasiswa
     Friend WithEvents lblJudul As Label
     Friend WithEvents lblSubjudul As Label
     Friend WithEvents tblForm As TableLayoutPanel
-    Friend WithEvents lblNim As Label
-    Friend WithEvents txtNim As TextBox
-    Friend WithEvents lblNama As Label
-    Friend WithEvents txtNama As TextBox
-    Friend WithEvents lblEmail As Label
-    Friend WithEvents txtEmail As TextBox
+    Friend WithEvents lblJurusan As Label
+    Friend WithEvents cmbJurusan As ComboBox
     Friend WithEvents lblProdi As Label
     Friend WithEvents cmbProdi As ComboBox
     Friend WithEvents lblKelas As Label
     Friend WithEvents cmbKelas As ComboBox
     Friend WithEvents lblAngkatan As Label
     Friend WithEvents numAngkatan As NumericUpDown
+    Friend WithEvents lblJalur As Label
+    Friend WithEvents cmbJalur As ComboBox
+    Friend WithEvents lblNim As Label
+    Friend WithEvents pnlNim As Panel
+    Friend WithEvents txtNim As TextBox
+    Friend WithEvents btnGenerateNim As RoundedButton
+    Friend WithEvents lblNama As Label
+    Friend WithEvents txtNama As TextBox
+    Friend WithEvents lblEmail As Label
+    Friend WithEvents pnlEmail As Panel
+    Friend WithEvents txtEmail As TextBox
+    Friend WithEvents btnGenerateEmail As RoundedButton
     Friend WithEvents lblStatusMhs As Label
     Friend WithEvents cmbStatusMhs As ComboBox
     Friend WithEvents lblStatusAkun As Label

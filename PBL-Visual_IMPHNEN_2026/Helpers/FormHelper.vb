@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Fungsi umum untuk Form: dialog pesan seragam dan fullscreen.
 ''' Gunakan ini, bukan MessageBox.Show(...) langsung, agar judul dan ikon konsisten.
 ''' </summary>
@@ -64,6 +64,42 @@ Public Module FormHelper
 
         host.ResumeLayout()
     End Sub
+
+#End Region
+
+#Region "Helper Dropdown / ComboBox"
+
+    ''' <summary>
+    ''' Mengambil ID numerik (Long) dari ComboBox secara aman tanpa risiko InvalidCastException.
+    ''' </summary>
+    Public Function GetSelectedId(cmb As ComboBox) As Long
+        If cmb Is Nothing Then Return 0L
+        If cmb.SelectedValue Is Nothing AndAlso cmb.SelectedItem Is Nothing Then Return 0L
+
+        If TypeOf cmb.SelectedValue Is Long Then
+            Return CLng(cmb.SelectedValue)
+        ElseIf TypeOf cmb.SelectedValue Is Integer Then
+            Return CLng(CInt(cmb.SelectedValue))
+        ElseIf TypeOf cmb.SelectedValue Is DropdownItemModel Then
+            Return DirectCast(cmb.SelectedValue, DropdownItemModel).Key
+        ElseIf TypeOf cmb.SelectedValue Is KeyValuePair(Of Long, String) Then
+            Return DirectCast(cmb.SelectedValue, KeyValuePair(Of Long, String)).Key
+        End If
+
+        If TypeOf cmb.SelectedItem Is DropdownItemModel Then
+            Return DirectCast(cmb.SelectedItem, DropdownItemModel).Key
+        ElseIf TypeOf cmb.SelectedItem Is KeyValuePair(Of Long, String) Then
+            Return DirectCast(cmb.SelectedItem, KeyValuePair(Of Long, String)).Key
+        End If
+
+        If cmb.SelectedValue IsNot Nothing Then
+            Dim strVal As String = cmb.SelectedValue.ToString()
+            Dim parsed As Long = 0
+            If Long.TryParse(strVal, parsed) Then Return parsed
+        End If
+
+        Return 0L
+    End Function
 
 #End Region
 

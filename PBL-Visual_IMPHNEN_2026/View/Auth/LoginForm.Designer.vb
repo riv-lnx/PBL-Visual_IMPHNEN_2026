@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class LoginForm
     Inherits System.Windows.Forms.Form
 
@@ -96,7 +96,7 @@ Partial Class LoginForm
         lblUsername.Name = "lblUsername"
         lblUsername.Size = New Size(61, 13)
         lblUsername.TabIndex = 15
-        lblUsername.Text = "NIM / NIP"
+        lblUsername.Text = "NIM / Email / NIP"
         ' 
         ' txtUsername
         ' 
@@ -104,7 +104,7 @@ Partial Class LoginForm
         txtUsername.Font = New Font("Microsoft Sans Serif", 11F)
         txtUsername.Location = New Point(600, 304)
         txtUsername.Name = "txtUsername"
-        txtUsername.PlaceholderText = "Masukkan NIM atau NIP"
+        txtUsername.PlaceholderText = "Masukkan NIM, Email, atau NIP"
         txtUsername.Size = New Size(320, 17)
         txtUsername.TabIndex = 0
         ' 

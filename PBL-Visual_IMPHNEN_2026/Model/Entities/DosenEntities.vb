@@ -1,12 +1,10 @@
 ''' <summary>
-''' Kumpulan model data untuk kebutuhan halaman Dosen.
+''' Kumpulan entitas data (POCO / View Model) untuk kebutuhan halaman Dosen.
+''' Berisi struktur data murni tanpa sintaks query database.
 ''' </summary>
 
-#Region "Model Dasbor Dosen"
+#Region "Entitas Dasbor Dosen"
 
-''' <summary>
-''' Ringkasan data statistik untuk halaman Dasbor Dosen.
-''' </summary>
 Public Class DosenDashboardStatsModel
 
     Public Property TotalMataKuliah As Integer = 0
@@ -25,9 +23,6 @@ Public Class DosenDashboardStatsModel
 
 End Class
 
-''' <summary>
-''' Ringkasan pengampuan dosen dan progres EDOM per kelas.
-''' </summary>
 Public Class DosenPengampuanItemModel
 
     Public Property PengampuanId As Long
@@ -51,11 +46,8 @@ End Class
 
 #End Region
 
-#Region "Model Hasil EDOM Per Butir & Kompetensi"
+#Region "Entitas Hasil EDOM Per Butir Dosen"
 
-''' <summary>
-''' Rekapitulasi penilaian per butir kuesioner untuk dosen yang login.
-''' </summary>
 Public Class DosenHasilButirModel
 
     Public Property NomorButir As Integer

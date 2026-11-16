@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Halaman login (hanya tampilan, belum terhubung ke database).
 '''
 ''' Alur:  klik MASUK -> ValidateInput -> HandleLogin -> [Controller] -> buka dashboard
@@ -229,7 +229,7 @@ Public Class LoginForm
     ''' <summary>True bila input valid. Jika tidak, errorMessage berisi alasannya dan fokus dipindah.</summary>
     Private Function ValidateInput(ByRef errorMessage As String) As Boolean
         If String.IsNullOrWhiteSpace(txtUsername.Text) Then
-            errorMessage = "NIM/NIP wajib diisi."
+            errorMessage = "NIM, Email, atau NIP wajib diisi."
             txtUsername.Focus()
             Return False
         End If

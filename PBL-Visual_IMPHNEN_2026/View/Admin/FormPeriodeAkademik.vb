@@ -7,7 +7,7 @@ Public Class FormPeriodeAkademik
 
 #Region "Fields / State"
 
-    Private ReadOnly _dataLama As PeriodeAkademikModel
+    Private ReadOnly _dataLama As PeriodeAkademikDetailModel
     Private ReadOnly _isNew As Boolean
 
     Private ReadOnly _statusEdomKeys As String() = {"belum_dibuka", "dibuka", "ditutup", "dipublikasi"}
@@ -20,7 +20,7 @@ Public Class FormPeriodeAkademik
         Me.New(Nothing)
     End Sub
 
-    Public Sub New(data As PeriodeAkademikModel)
+    Public Sub New(data As PeriodeAkademikDetailModel)
         InitializeComponent()
 
         _dataLama = data
@@ -40,9 +40,9 @@ Public Class FormPeriodeAkademik
     End Sub
 
     Private Sub MuatPilihanInstrumen()
-        Dim list = AdminController.GetPilihanInstrumenEdom()
-        cmbInstrumen.DisplayMember = "Nama"
-        cmbInstrumen.ValueMember = "Id"
+        Dim list = DataAkademikController.GetPilihanInstrumenEdom()
+        cmbInstrumen.DisplayMember = "Value"
+        cmbInstrumen.ValueMember = "Key"
         cmbInstrumen.DataSource = list
     End Sub
 
@@ -63,7 +63,7 @@ Public Class FormPeriodeAkademik
         dtpTutupEdom.Value = New Date(Date.Today.Year, 12, 20)
     End Sub
 
-    Private Sub SiapkanModeEdit(data As PeriodeAkademikModel)
+    Private Sub SiapkanModeEdit(data As PeriodeAkademikDetailModel)
         Text = "Edit Periode Akademik"
         lblJudul.Text = "Edit Periode Akademik"
         lblSubjudul.Text = "Mengubah data periode " & data.NamaPeriode
@@ -119,9 +119,8 @@ Public Class FormPeriodeAkademik
         Dim stEdom As String = _statusEdomKeys(Math.Max(0, cmbStatusEdom.SelectedIndex))
 
         Dim instrumenId As Long? = Nothing
-        If cmbInstrumen.SelectedValue IsNot Nothing Then
-            instrumenId = Convert.ToInt64(cmbInstrumen.SelectedValue)
-        End If
+        Dim selectedInstId As Long = FormHelper.GetSelectedId(cmbInstrumen)
+        If selectedInstId > 0 Then instrumenId = selectedInstId
 
         ' Konfirmasi jika mengaktifkan periode
         If isAktif Then
@@ -130,7 +129,7 @@ Public Class FormPeriodeAkademik
             If Not FormHelper.Confirm(pesanAktif, "Konfirmasi Periode Aktif") Then Return
         End If
 
-        Dim model As New PeriodeAkademikModel With {
+        Dim model As New PeriodeAkademikDetailModel With {
             .Id = If(_isNew, 0, _dataLama.Id),
             .TahunAjaran = ta,
             .Semester = sem,
@@ -144,7 +143,7 @@ Public Class FormPeriodeAkademik
             .NamaInstrumenEdom = cmbInstrumen.Text
         }
 
-        Dim hasil = AdminController.SimpanPeriodeAkademik(model, _isNew)
+        Dim hasil = DataAkademikController.SimpanPeriodeAkademik(model, _isNew)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             DialogResult = DialogResult.OK

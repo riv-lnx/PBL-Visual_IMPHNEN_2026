@@ -1,7 +1,7 @@
 ''' <summary>
 ''' Dialog Tambah / Edit penetapan pengampuan dosen.
-''' Mendukung team teaching: satu kelas & mata kuliah dapat diajar lebih dari satu dosen,
-''' di mana masing-masing dosen tersimpan sebagai satu formulir evaluasi tersendiri.
+''' Mengikuti hierarki akademik: Periode -> Jurusan -> Prodi -> Kelas -> Mata Kuliah -> Dosen.
+''' Aturan Bisnis: Dosen dapat mengajar di lintas program studi asalkan masih dalam satu jurusan yang sama.
 ''' </summary>
 Public Class FormPengampuan
 
@@ -30,23 +30,58 @@ Public Class FormPengampuan
         MuatPilihanDropdown()
 
         If _isNew Then
+            Dim pesanKurang As New List(Of String)()
+            If cmbPeriode.Items.Count = 0 Then pesanKurang.Add("• Periode Akademik (buat di tab Periode)")
+            If cmbJurusan.Items.Count = 0 Then pesanKurang.Add("• Jurusan")
+            If cmbProdi.Items.Count = 0 Then pesanKurang.Add("• Program Studi")
+            If cmbDosen.Items.Count = 0 Then pesanKurang.Add("• Dosen Pengampu (tambahkan di menu Akun Dosen)")
+
+            If pesanKurang.Count > 0 Then
+                FormHelper.ShowWarning("Data master berikut belum tersedia di database:" & vbCrLf & vbCrLf &
+                                       String.Join(vbCrLf, pesanKurang) & vbCrLf & vbCrLf &
+                                       "Silakan lengkapi data master tersebut sebelum menetapkan jadwal pengampuan.", "Data Master Belum Lengkap")
+                BeginInvoke(New Action(Sub() Me.Close()))
+                Return
+            End If
+
             Text = "Tetapkan Pengampuan Dosen"
             lblJudul.Text = "Tetapkan Pengampuan Dosen"
-            lblSubjudul.Text = "Menetapkan dosen yang mengajar mata kuliah tertentu di kelas tertentu."
+            lblSubjudul.Text = "Dosen dapat mengajar di prodi berbeda asalkan masih dalam satu jurusan yang sama."
 
             ' Pilih periode aktif secara default
-            Dim periodeAktif = AdminController.GetPeriodeAktif()
+            Dim periodeAktif = DataAkademikController.GetPeriodeAktif()
             If periodeAktif IsNot Nothing Then
                 cmbPeriode.SelectedValue = periodeAktif.Id
+            End If
+
+            If cmbJurusan.Items.Count > 0 Then
+                cmbJurusan.SelectedIndex = 0
+                PerbaruiPilihanProdiDanDosen()
             End If
         Else
             Text = "Edit Pengampuan Dosen"
             lblJudul.Text = "Edit Pengampuan Dosen"
             lblSubjudul.Text = "Mengubah data pengampuan " & _dataLama.NamaDosen & " - " & _dataLama.NamaMataKuliah
 
-            cmbPeriode.SelectedValue = _dataLama.PeriodeAkademikId
+            ' Cari JurusanId dari kelas / prodi
+            Dim targetJurusanId As Long = 0
+            Try
+                Dim dtKelas = KelasModel.GetById(_dataLama.KelasId)
+                If dtKelas.Rows.Count > 0 AndAlso dtKelas.Columns.Contains("jurusan_id") AndAlso dtKelas.Rows(0)("jurusan_id") IsNot DBNull.Value Then
+                    targetJurusanId = Convert.ToInt64(dtKelas.Rows(0)("jurusan_id"))
+                End If
+            Catch
+            End Try
+
+            If targetJurusanId > 0 Then
+                cmbJurusan.SelectedValue = targetJurusanId
+            End If
+
+            PerbaruiPilihanProdiDanDosen()
             cmbProdi.SelectedValue = _dataLama.ProgramStudiId
-            PerbaruiPilihanKelas()
+            PerbaruiPilihanKelasDanMataKuliah()
+
+            cmbPeriode.SelectedValue = _dataLama.PeriodeAkademikId
             cmbKelas.SelectedValue = _dataLama.KelasId
             cmbMataKuliah.SelectedValue = _dataLama.MataKuliahId
             cmbDosen.SelectedValue = _dataLama.DosenId
@@ -61,42 +96,56 @@ Public Class FormPengampuan
         ' Periode
         cmbPeriode.DisplayMember = "Value"
         cmbPeriode.ValueMember = "Key"
-        cmbPeriode.DataSource = AdminController.GetPilihanPeriode()
+        cmbPeriode.DataSource = DataAkademikController.GetPilihanPeriode()
 
-        ' Prodi
-        cmbProdi.DisplayMember = "Value"
-        cmbProdi.ValueMember = "Key"
-        cmbProdi.DataSource = AdminController.GetPilihanProdi()
+        ' Jurusan
+        cmbJurusan.DisplayMember = "Value"
+        cmbJurusan.ValueMember = "Key"
+        cmbJurusan.DataSource = DataAkademikController.GetPilihanJurusan()
 
-        ' Kelas
-        PerbaruiPilihanKelas()
-
-        ' Mata Kuliah
-        cmbMataKuliah.DisplayMember = "Value"
-        cmbMataKuliah.ValueMember = "Key"
-        cmbMataKuliah.DataSource = AdminController.GetPilihanMataKuliah()
-
-        ' Dosen
-        cmbDosen.DisplayMember = "Value"
-        cmbDosen.ValueMember = "Key"
-        cmbDosen.DataSource = AdminController.GetPilihanDosen()
+        PerbaruiPilihanProdiDanDosen()
     End Sub
 
-    Private Sub PerbaruiPilihanKelas()
-        Dim prodiId As Long = 0
-        If cmbProdi.SelectedValue IsNot Nothing AndAlso TypeOf cmbProdi.SelectedValue Is Long Then
-            prodiId = CLng(cmbProdi.SelectedValue)
-        End If
+    Private Sub PerbaruiPilihanProdiDanDosen()
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
 
-        Dim listKelas = AdminController.GetPilihanKelasByProdi(prodiId)
+        ' Prodi di bawah jurusan terpilih
+        cmbProdi.DisplayMember = "Value"
+        cmbProdi.ValueMember = "Key"
+        cmbProdi.DataSource = DataAkademikController.GetPilihanProdiByJurusan(jurusanId)
+
+        ' Dosen di bawah jurusan yang sama (lintas prodi dalam 1 jurusan diizinkan)
+        cmbDosen.DisplayMember = "Value"
+        cmbDosen.ValueMember = "Key"
+        cmbDosen.DataSource = DataAkademikController.GetPilihanDosen(jurusanId)
+
+        PerbaruiPilihanKelasDanMataKuliah()
+    End Sub
+
+    Private Sub PerbaruiPilihanKelasDanMataKuliah()
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+        Dim prodiId As Long = FormHelper.GetSelectedId(cmbProdi)
+
+        ' Kelas rombel per prodi
         cmbKelas.DisplayMember = "Value"
         cmbKelas.ValueMember = "Key"
-        cmbKelas.DataSource = listKelas
+        cmbKelas.DataSource = DataAkademikController.GetPilihanKelasByProdi(prodiId)
+
+        ' Mata Kuliah per prodi / jurusan
+        cmbMataKuliah.DisplayMember = "Value"
+        cmbMataKuliah.ValueMember = "Key"
+        cmbMataKuliah.DataSource = DataAkademikController.GetPilihanMataKuliah(prodiId, jurusanId)
+    End Sub
+
+    Private Sub cmbJurusan_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbJurusan.SelectedIndexChanged
+        If Not _isInitializing Then
+            PerbaruiPilihanProdiDanDosen()
+        End If
     End Sub
 
     Private Sub cmbProdi_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbProdi.SelectedIndexChanged
         If Not _isInitializing Then
-            PerbaruiPilihanKelas()
+            PerbaruiPilihanKelasDanMataKuliah()
         End If
     End Sub
 
@@ -105,39 +154,55 @@ Public Class FormPengampuan
 #Region "Simpan"
 
     Private Sub Simpan()
-        If cmbPeriode.SelectedValue Is Nothing Then
+        Dim periodeId As Long = FormHelper.GetSelectedId(cmbPeriode)
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+        Dim prodiId As Long = FormHelper.GetSelectedId(cmbProdi)
+        Dim kelasId As Long = FormHelper.GetSelectedId(cmbKelas)
+        Dim matkulId As Long = FormHelper.GetSelectedId(cmbMataKuliah)
+        Dim dosenId As Long = FormHelper.GetSelectedId(cmbDosen)
+
+        If periodeId <= 0 Then
             FormHelper.ShowWarning("Periode akademik wajib dipilih.")
             cmbPeriode.Focus()
             Return
         End If
 
-        If cmbKelas.SelectedValue Is Nothing Then
+        If jurusanId <= 0 Then
+            FormHelper.ShowWarning("Jurusan wajib dipilih.")
+            cmbJurusan.Focus()
+            Return
+        End If
+
+        If prodiId <= 0 Then
+            FormHelper.ShowWarning("Program studi wajib dipilih.")
+            cmbProdi.Focus()
+            Return
+        End If
+
+        If kelasId <= 0 Then
             FormHelper.ShowWarning("Kelas wajib dipilih.")
             cmbKelas.Focus()
             Return
         End If
 
-        If cmbMataKuliah.SelectedValue Is Nothing Then
+        If matkulId <= 0 Then
             FormHelper.ShowWarning("Mata kuliah wajib dipilih.")
             cmbMataKuliah.Focus()
             Return
         End If
 
-        If cmbDosen.SelectedValue Is Nothing Then
+        If dosenId <= 0 Then
             FormHelper.ShowWarning("Dosen pengampu wajib dipilih.")
             cmbDosen.Focus()
             Return
         End If
 
-        Dim periodeId As Long = CLng(cmbPeriode.SelectedValue)
-        Dim kelasId As Long = CLng(cmbKelas.SelectedValue)
-        Dim matkulId As Long = CLng(cmbMataKuliah.SelectedValue)
-        Dim dosenId As Long = CLng(cmbDosen.SelectedValue)
-
         Dim model As New PengampuanDetailModel With {
             .Id = If(_isNew, 0, _dataLama.Id),
             .PeriodeAkademikId = periodeId,
             .NamaPeriode = cmbPeriode.Text,
+            .ProgramStudiId = prodiId,
+            .NamaProdi = cmbProdi.Text,
             .KelasId = kelasId,
             .NamaKelas = cmbKelas.Text,
             .MataKuliahId = matkulId,
@@ -146,7 +211,7 @@ Public Class FormPengampuan
             .NamaDosen = cmbDosen.Text
         }
 
-        Dim hasil = AdminController.SimpanPengampuan(model, _isNew)
+        Dim hasil = DataAkademikController.SimpanPengampuan(model, _isNew)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             DialogResult = DialogResult.OK

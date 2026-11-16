@@ -24,7 +24,6 @@ Partial Class AkunMahasiswaPage
         btnHapus = New RoundedButton()
         btnToggleStatus = New RoundedButton()
         btnEdit = New RoundedButton()
-        btnPerbaruiKelas = New RoundedButton()
         btnTambah = New RoundedButton()
         txtCari = New TextBox()
         lblCari = New Label()
@@ -71,7 +70,6 @@ Partial Class AkunMahasiswaPage
         pnlFilterControls.Controls.Add(btnHapus)
         pnlFilterControls.Controls.Add(btnToggleStatus)
         pnlFilterControls.Controls.Add(btnEdit)
-        pnlFilterControls.Controls.Add(btnPerbaruiKelas)
         pnlFilterControls.Controls.Add(btnTambah)
         pnlFilterControls.Controls.Add(txtCari)
         pnlFilterControls.Controls.Add(lblCari)
@@ -88,11 +86,12 @@ Partial Class AkunMahasiswaPage
         btnRefresh.FlatStyle = FlatStyle.Flat
         btnRefresh.Font = New Font("Arial", 9F, FontStyle.Bold)
         btnRefresh.ForeColor = Color.White
+        btnRefresh.Icon = IconKind.Refresh
         btnRefresh.Location = New Point(982, 0)
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(100, 32)
         btnRefresh.TabIndex = 7
-        btnRefresh.Text = "Segarkan"
+        btnRefresh.Text = "Refresh"
         btnRefresh.UseVisualStyleBackColor = False
         ' 
         ' btnHapus
@@ -102,9 +101,10 @@ Partial Class AkunMahasiswaPage
         btnHapus.FlatStyle = FlatStyle.Flat
         btnHapus.Font = New Font("Arial", 9F, FontStyle.Bold)
         btnHapus.ForeColor = Color.White
-        btnHapus.Location = New Point(887, 0)
+        btnHapus.Icon = IconKind.Delete
+        btnHapus.Location = New Point(877, 0)
         btnHapus.Name = "btnHapus"
-        btnHapus.Size = New Size(90, 32)
+        btnHapus.Size = New Size(100, 32)
         btnHapus.TabIndex = 6
         btnHapus.Text = "Hapus"
         btnHapus.UseVisualStyleBackColor = False
@@ -116,9 +116,10 @@ Partial Class AkunMahasiswaPage
         btnToggleStatus.FlatStyle = FlatStyle.Flat
         btnToggleStatus.Font = New Font("Arial", 9F, FontStyle.Bold)
         btnToggleStatus.ForeColor = Color.White
-        btnToggleStatus.Location = New Point(757, 0)
+        btnToggleStatus.Icon = IconKind.Lock
+        btnToggleStatus.Location = New Point(732, 0)
         btnToggleStatus.Name = "btnToggleStatus"
-        btnToggleStatus.Size = New Size(125, 32)
+        btnToggleStatus.Size = New Size(140, 32)
         btnToggleStatus.TabIndex = 5
         btnToggleStatus.Text = "Nonaktifkan"
         btnToggleStatus.UseVisualStyleBackColor = False
@@ -130,27 +131,14 @@ Partial Class AkunMahasiswaPage
         btnEdit.FlatStyle = FlatStyle.Flat
         btnEdit.Font = New Font("Arial", 9F, FontStyle.Bold)
         btnEdit.ForeColor = Color.White
-        btnEdit.Location = New Point(662, 0)
+        btnEdit.Icon = IconKind.Edit
+        btnEdit.Location = New Point(627, 0)
         btnEdit.Name = "btnEdit"
-        btnEdit.Size = New Size(90, 32)
+        btnEdit.Size = New Size(100, 32)
         btnEdit.TabIndex = 4
         btnEdit.Text = "Edit"
         btnEdit.UseVisualStyleBackColor = False
-        ' 
-        ' btnPerbaruiKelas
-        ' 
-        btnPerbaruiKelas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnPerbaruiKelas.BackColor = Color.FromArgb(CByte(0), CByte(120), CByte(212))
-        btnPerbaruiKelas.FlatStyle = FlatStyle.Flat
-        btnPerbaruiKelas.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnPerbaruiKelas.ForeColor = Color.White
-        btnPerbaruiKelas.Location = New Point(507, 0)
-        btnPerbaruiKelas.Name = "btnPerbaruiKelas"
-        btnPerbaruiKelas.Size = New Size(150, 32)
-        btnPerbaruiKelas.TabIndex = 3
-        btnPerbaruiKelas.Text = "Perbarui Kelas"
-        btnPerbaruiKelas.UseVisualStyleBackColor = False
-        ' 
+        ' 
         ' btnTambah
         ' 
         btnTambah.Anchor = AnchorStyles.Top Or AnchorStyles.Right
@@ -158,11 +146,12 @@ Partial Class AkunMahasiswaPage
         btnTambah.FlatStyle = FlatStyle.Flat
         btnTambah.Font = New Font("Arial", 9F, FontStyle.Bold)
         btnTambah.ForeColor = Color.White
-        btnTambah.Location = New Point(382, 0)
+        btnTambah.Icon = IconKind.Add
+        btnTambah.Location = New Point(517, 0)
         btnTambah.Name = "btnTambah"
-        btnTambah.Size = New Size(120, 32)
+        btnTambah.Size = New Size(105, 32)
         btnTambah.TabIndex = 2
-        btnTambah.Text = "+ Tambah"
+        btnTambah.Text = "Tambah"
         btnTambah.UseVisualStyleBackColor = False
         ' 
         ' txtCari
@@ -171,7 +160,7 @@ Partial Class AkunMahasiswaPage
         txtCari.Location = New Point(74, 3)
         txtCari.Name = "txtCari"
         txtCari.PlaceholderText = "Ketik NIM, nama, email, prodi, atau kelas..."
-        txtCari.Size = New Size(300, 22)
+        txtCari.Size = New Size(430, 24)
         txtCari.TabIndex = 1
         ' 
         ' lblCari
@@ -237,7 +226,6 @@ Partial Class AkunMahasiswaPage
     Friend WithEvents lblCari As Label
     Friend WithEvents txtCari As TextBox
     Friend WithEvents btnTambah As RoundedButton
-    Friend WithEvents btnPerbaruiKelas As RoundedButton
     Friend WithEvents btnEdit As RoundedButton
     Friend WithEvents btnToggleStatus As RoundedButton
     Friend WithEvents btnHapus As RoundedButton

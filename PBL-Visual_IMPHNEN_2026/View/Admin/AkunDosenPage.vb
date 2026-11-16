@@ -12,13 +12,20 @@ Public Class AkunDosenPage
         ' Setup kolom DataGridView (data lengkap baris disimpan di Row.Tag)
         gridDosen.Columns.Add("colNip", "NIP")
         gridDosen.Columns.Add("colNama", "Nama Lengkap")
+        gridDosen.Columns.Add("colJurusan", "Jurusan")
+        gridDosen.Columns.Add("colProdi", "Program Studi")
         gridDosen.Columns.Add("colEmail", "Email")
         gridDosen.Columns.Add("colStatusAkun", "Status Akun")
 
-        gridDosen.Columns("colNip").FillWeight = 22
-        gridDosen.Columns("colNama").FillWeight = 34
-        gridDosen.Columns("colEmail").FillWeight = 30
-        gridDosen.Columns("colStatusAkun").FillWeight = 14
+        gridDosen.Columns("colNip").FillWeight = 16
+        gridDosen.Columns("colNama").FillWeight = 24
+        gridDosen.Columns("colJurusan").FillWeight = 20
+        gridDosen.Columns("colProdi").FillWeight = 20
+        gridDosen.Columns("colEmail").FillWeight = 20
+        gridDosen.Columns("colStatusAkun").FillWeight = 12
+
+        GridHelper.StyleGrid(gridDosen)
+        GridHelper.AttachStatusPills(gridDosen, "colStatusAkun")
     End Sub
 
 #End Region
@@ -33,12 +40,11 @@ Public Class AkunDosenPage
 
     Public Overrides ReadOnly Property PageSubtitle As String
         Get
-            Return "Tambah, ubah, dan hapus akun dosen"
+            Return "Tambah, ubah, dan kelola akun dosen"
         End Get
     End Property
 
     Public Overrides Sub OnPageShown()
-        GridHelper.StyleGrid(gridDosen)
         LoadData()
     End Sub
 
@@ -47,22 +53,19 @@ Public Class AkunDosenPage
 #Region "Muat Data"
 
     Private Sub LoadData()
-        Dim daftar As List(Of DosenDetailModel) = AdminController.GetDaftarDosen(txtCari.Text.Trim())
+        Dim daftar As List(Of DosenDetailModel) = AkunDosenController.GetDaftarDosen(txtCari.Text.Trim())
 
         gridDosen.Rows.Clear()
         For Each d As DosenDetailModel In daftar
             Dim rowIndex As Integer = gridDosen.Rows.Add(
                 d.Nip,
                 d.Nama,
+                If(String.IsNullOrEmpty(d.NamaJurusan), "-", d.NamaJurusan),
+                If(String.IsNullOrEmpty(d.NamaProdi), "-", d.NamaProdi),
                 If(String.IsNullOrEmpty(d.Email), "-", d.Email),
                 d.StatusText
             )
             gridDosen.Rows(rowIndex).Tag = d
-
-            ' Akun nonaktif ditandai merah
-            If d.StatusAkun.ToLower() <> "aktif" Then
-                gridDosen.Rows(rowIndex).DefaultCellStyle.ForeColor = AppTheme.Danger
-            End If
         Next
 
         gridDosen.ClearSelection()
@@ -97,7 +100,7 @@ Public Class AkunDosenPage
                               "Akun login dosen ini juga akan dihapus dan tidak dapat dikembalikan."
         If Not FormHelper.Confirm(pesan, "Hapus Akun Dosen") Then Return
 
-        Dim hasil As OperationResult = AdminController.HapusDosen(terpilih.DosenId, terpilih.AkunId)
+        Dim hasil As OperationResult = AkunDosenController.HapusDosen(terpilih.DosenId, terpilih.AkunId)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             LoadData()

@@ -1,5 +1,5 @@
-﻿''' <summary>
-''' Model data pengguna yang sedang login.
+''' <summary>
+''' Model data entitas pengguna yang sedang login.
 ''' </summary>
 Public Class UserModel
 

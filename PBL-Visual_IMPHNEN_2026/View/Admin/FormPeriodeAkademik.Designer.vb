@@ -353,6 +353,7 @@ Partial Class FormPeriodeAkademik
         btnBatal.Name = "btnBatal"
         btnBatal.Size = New Size(110, 36)
         btnBatal.TabIndex = 1
+        btnBatal.Icon = IconKind.Cancel
         btnBatal.Text = "Batal"
         ' 
         ' btnSimpan
@@ -365,6 +366,7 @@ Partial Class FormPeriodeAkademik
         btnSimpan.Name = "btnSimpan"
         btnSimpan.Size = New Size(130, 36)
         btnSimpan.TabIndex = 0
+        btnSimpan.Icon = IconKind.Save
         btnSimpan.Text = "Simpan"
         ' 
         ' FormPeriodeAkademik

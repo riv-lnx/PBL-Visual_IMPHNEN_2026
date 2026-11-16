@@ -1,4 +1,4 @@
-﻿''' <summary>Riwayat evaluasi yang sudah dikirim mahasiswa (semua periode).</summary>
+''' <summary>Riwayat evaluasi yang sudah dikirim mahasiswa (semua periode).</summary>
 Public Class RiwayatPage
 
     Public Sub New()
@@ -32,7 +32,7 @@ Public Class RiwayatPage
     Public Overrides Sub OnPageShown()
         GridHelper.StyleGrid(gridRiwayat)   ' di sini (bukan di konstruktor) agar ukuran mengikuti DPI yang benar
 
-        Dim data As List(Of RiwayatEvaluasiModel) = EvaluasiController.GetRiwayat()
+        Dim data As List(Of RiwayatEvaluasiModel) = RiwayatEdomController.GetRiwayat()
 
         gridRiwayat.Rows.Clear()
         For Each r As RiwayatEvaluasiModel In data

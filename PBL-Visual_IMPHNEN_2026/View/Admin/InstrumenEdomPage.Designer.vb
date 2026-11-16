@@ -87,7 +87,8 @@ Partial Class InstrumenEdomPage
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(110, 30)
         btnRefresh.TabIndex = 5
-        btnRefresh.Text = "Segarkan"
+        btnRefresh.Icon = IconKind.Refresh
+        btnRefresh.Text = "Refresh"
         ' 
         ' btnHapus
         ' 
@@ -99,6 +100,7 @@ Partial Class InstrumenEdomPage
         btnHapus.Name = "btnHapus"
         btnHapus.Size = New Size(110, 30)
         btnHapus.TabIndex = 4
+        btnHapus.Icon = IconKind.Delete
         btnHapus.Text = "Hapus"
         ' 
         ' btnEdit
@@ -111,6 +113,7 @@ Partial Class InstrumenEdomPage
         btnEdit.Name = "btnEdit"
         btnEdit.Size = New Size(110, 30)
         btnEdit.TabIndex = 3
+        btnEdit.Icon = IconKind.Edit
         btnEdit.Text = "Edit"
         ' 
         ' btnTambah
@@ -123,7 +126,8 @@ Partial Class InstrumenEdomPage
         btnTambah.Name = "btnTambah"
         btnTambah.Size = New Size(130, 30)
         btnTambah.TabIndex = 2
-        btnTambah.Text = "+ Tambah Butir"
+        btnTambah.Icon = IconKind.Add
+        btnTambah.Text = "Tambah Butir"
         ' 
         ' cmbKompetensi
         ' 

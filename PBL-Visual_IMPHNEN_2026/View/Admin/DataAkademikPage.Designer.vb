@@ -41,6 +41,8 @@ Partial Class DataAkademikPage
         lblCariKelas = New Label()
         cmbFilterProdiKelas = New ComboBox()
         lblFilterProdiKelas = New Label()
+        cmbFilterJurusanKelas = New ComboBox()
+        lblFilterJurusanKelas = New Label()
         pnlFilterMatkul = New Panel()
         btnRefreshMatkul = New RoundedButton()
         btnHapusMatkul = New RoundedButton()
@@ -197,7 +199,8 @@ Partial Class DataAkademikPage
         btnRefreshPeriode.Name = "btnRefreshPeriode"
         btnRefreshPeriode.Size = New Size(95, 30)
         btnRefreshPeriode.TabIndex = 6
-        btnRefreshPeriode.Text = "Segarkan"
+        btnRefreshPeriode.Icon = IconKind.Refresh
+        btnRefreshPeriode.Text = "Refresh"
         ' 
         ' btnHapusPeriode
         ' 
@@ -209,6 +212,7 @@ Partial Class DataAkademikPage
         btnHapusPeriode.Name = "btnHapusPeriode"
         btnHapusPeriode.Size = New Size(85, 30)
         btnHapusPeriode.TabIndex = 5
+        btnHapusPeriode.Icon = IconKind.Delete
         btnHapusPeriode.Text = "Hapus"
         ' 
         ' btnSetAktifPeriode
@@ -221,6 +225,7 @@ Partial Class DataAkademikPage
         btnSetAktifPeriode.Name = "btnSetAktifPeriode"
         btnSetAktifPeriode.Size = New Size(125, 30)
         btnSetAktifPeriode.TabIndex = 4
+        btnSetAktifPeriode.Icon = IconKind.Star
         btnSetAktifPeriode.Text = "Jadikan Aktif"
         ' 
         ' btnEditPeriode
@@ -233,6 +238,7 @@ Partial Class DataAkademikPage
         btnEditPeriode.Name = "btnEditPeriode"
         btnEditPeriode.Size = New Size(85, 30)
         btnEditPeriode.TabIndex = 3
+        btnEditPeriode.Icon = IconKind.Edit
         btnEditPeriode.Text = "Edit"
         ' 
         ' btnTambahPeriode
@@ -245,7 +251,8 @@ Partial Class DataAkademikPage
         btnTambahPeriode.Name = "btnTambahPeriode"
         btnTambahPeriode.Size = New Size(145, 30)
         btnTambahPeriode.TabIndex = 2
-        btnTambahPeriode.Text = "+ Tambah Periode"
+        btnTambahPeriode.Icon = IconKind.Add
+        btnTambahPeriode.Text = "Tambah"
         ' 
         ' txtCariPeriode
         ' 
@@ -277,6 +284,8 @@ Partial Class DataAkademikPage
         pnlFilterKelas.Controls.Add(lblCariKelas)
         pnlFilterKelas.Controls.Add(cmbFilterProdiKelas)
         pnlFilterKelas.Controls.Add(lblFilterProdiKelas)
+        pnlFilterKelas.Controls.Add(cmbFilterJurusanKelas)
+        pnlFilterKelas.Controls.Add(lblFilterJurusanKelas)
         pnlFilterKelas.Dock = DockStyle.Fill
         pnlFilterKelas.Location = New Point(20, 48)
         pnlFilterKelas.Name = "pnlFilterKelas"
@@ -294,7 +303,8 @@ Partial Class DataAkademikPage
         btnRefreshKelas.Name = "btnRefreshKelas"
         btnRefreshKelas.Size = New Size(95, 30)
         btnRefreshKelas.TabIndex = 7
-        btnRefreshKelas.Text = "Segarkan"
+        btnRefreshKelas.Icon = IconKind.Refresh
+        btnRefreshKelas.Text = "Refresh"
         ' 
         ' btnHapusKelas
         ' 
@@ -306,6 +316,7 @@ Partial Class DataAkademikPage
         btnHapusKelas.Name = "btnHapusKelas"
         btnHapusKelas.Size = New Size(85, 30)
         btnHapusKelas.TabIndex = 6
+        btnHapusKelas.Icon = IconKind.Delete
         btnHapusKelas.Text = "Hapus"
         ' 
         ' btnEditKelas
@@ -318,6 +329,7 @@ Partial Class DataAkademikPage
         btnEditKelas.Name = "btnEditKelas"
         btnEditKelas.Size = New Size(85, 30)
         btnEditKelas.TabIndex = 5
+        btnEditKelas.Icon = IconKind.Edit
         btnEditKelas.Text = "Edit"
         ' 
         ' btnTambahKelas
@@ -330,48 +342,70 @@ Partial Class DataAkademikPage
         btnTambahKelas.Name = "btnTambahKelas"
         btnTambahKelas.Size = New Size(135, 30)
         btnTambahKelas.TabIndex = 4
-        btnTambahKelas.Text = "+ Tambah Kelas"
+        btnTambahKelas.Icon = IconKind.Add
+        btnTambahKelas.Text = "Tambah"
         ' 
-        ' txtCariKelas
+        ' lblFilterJurusanKelas
         ' 
-        txtCariKelas.Font = New Font("Arial", 9.75F)
-        txtCariKelas.Location = New Point(430, 4)
-        txtCariKelas.Name = "txtCariKelas"
-        txtCariKelas.PlaceholderText = "Cari nama kelas..."
-        txtCariKelas.Size = New Size(200, 22)
-        txtCariKelas.TabIndex = 3
+        lblFilterJurusanKelas.AutoSize = True
+        lblFilterJurusanKelas.Font = New Font("Arial", 9.75F)
+        lblFilterJurusanKelas.ForeColor = Color.FromArgb(96, 106, 119)
+        lblFilterJurusanKelas.Location = New Point(0, 7)
+        lblFilterJurusanKelas.Name = "lblFilterJurusanKelas"
+        lblFilterJurusanKelas.Size = New Size(57, 16)
+        lblFilterJurusanKelas.TabIndex = 0
+        lblFilterJurusanKelas.Text = "Jurusan:"
         ' 
-        ' lblCariKelas
+        ' cmbFilterJurusanKelas
         ' 
-        lblCariKelas.AutoSize = True
-        lblCariKelas.Font = New Font("Arial", 9.75F)
-        lblCariKelas.ForeColor = Color.FromArgb(96, 106, 119)
-        lblCariKelas.Location = New Point(356, 7)
-        lblCariKelas.Name = "lblCariKelas"
-        lblCariKelas.Size = New Size(68, 16)
-        lblCariKelas.TabIndex = 2
-        lblCariKelas.Text = "Pencarian:"
-        ' 
-        ' cmbFilterProdiKelas
-        ' 
-        cmbFilterProdiKelas.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbFilterProdiKelas.Font = New Font("Arial", 9.75F)
-        cmbFilterProdiKelas.FormattingEnabled = True
-        cmbFilterProdiKelas.Location = New Point(98, 3)
-        cmbFilterProdiKelas.Name = "cmbFilterProdiKelas"
-        cmbFilterProdiKelas.Size = New Size(240, 24)
-        cmbFilterProdiKelas.TabIndex = 1
+        cmbFilterJurusanKelas.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbFilterJurusanKelas.Font = New Font("Arial", 9.75F)
+        cmbFilterJurusanKelas.FormattingEnabled = True
+        cmbFilterJurusanKelas.Location = New Point(60, 3)
+        cmbFilterJurusanKelas.Name = "cmbFilterJurusanKelas"
+        cmbFilterJurusanKelas.Size = New Size(180, 24)
+        cmbFilterJurusanKelas.TabIndex = 1
         ' 
         ' lblFilterProdiKelas
         ' 
         lblFilterProdiKelas.AutoSize = True
         lblFilterProdiKelas.Font = New Font("Arial", 9.75F)
         lblFilterProdiKelas.ForeColor = Color.FromArgb(96, 106, 119)
-        lblFilterProdiKelas.Location = New Point(0, 7)
+        lblFilterProdiKelas.Location = New Point(248, 7)
         lblFilterProdiKelas.Name = "lblFilterProdiKelas"
-        lblFilterProdiKelas.Size = New Size(93, 16)
-        lblFilterProdiKelas.TabIndex = 0
-        lblFilterProdiKelas.Text = "Program Studi:"
+        lblFilterProdiKelas.Size = New Size(42, 16)
+        lblFilterProdiKelas.TabIndex = 2
+        lblFilterProdiKelas.Text = "Prodi:"
+        ' 
+        ' cmbFilterProdiKelas
+        ' 
+        cmbFilterProdiKelas.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbFilterProdiKelas.Font = New Font("Arial", 9.75F)
+        cmbFilterProdiKelas.FormattingEnabled = True
+        cmbFilterProdiKelas.Location = New Point(294, 3)
+        cmbFilterProdiKelas.Name = "cmbFilterProdiKelas"
+        cmbFilterProdiKelas.Size = New Size(190, 24)
+        cmbFilterProdiKelas.TabIndex = 3
+        ' 
+        ' lblCariKelas
+        ' 
+        lblCariKelas.AutoSize = True
+        lblCariKelas.Font = New Font("Arial", 9.75F)
+        lblCariKelas.ForeColor = Color.FromArgb(96, 106, 119)
+        lblCariKelas.Location = New Point(492, 7)
+        lblCariKelas.Name = "lblCariKelas"
+        lblCariKelas.Size = New Size(34, 16)
+        lblCariKelas.TabIndex = 4
+        lblCariKelas.Text = "Cari:"
+        ' 
+        ' txtCariKelas
+        ' 
+        txtCariKelas.Font = New Font("Arial", 9.75F)
+        txtCariKelas.Location = New Point(530, 4)
+        txtCariKelas.Name = "txtCariKelas"
+        txtCariKelas.PlaceholderText = "Cari nama kelas..."
+        txtCariKelas.Size = New Size(160, 22)
+        txtCariKelas.TabIndex = 5
         ' 
         ' pnlFilterMatkul
         ' 
@@ -398,7 +432,8 @@ Partial Class DataAkademikPage
         btnRefreshMatkul.Name = "btnRefreshMatkul"
         btnRefreshMatkul.Size = New Size(95, 30)
         btnRefreshMatkul.TabIndex = 5
-        btnRefreshMatkul.Text = "Segarkan"
+        btnRefreshMatkul.Icon = IconKind.Refresh
+        btnRefreshMatkul.Text = "Refresh"
         ' 
         ' btnHapusMatkul
         ' 
@@ -410,6 +445,7 @@ Partial Class DataAkademikPage
         btnHapusMatkul.Name = "btnHapusMatkul"
         btnHapusMatkul.Size = New Size(85, 30)
         btnHapusMatkul.TabIndex = 4
+        btnHapusMatkul.Icon = IconKind.Delete
         btnHapusMatkul.Text = "Hapus"
         ' 
         ' btnEditMatkul
@@ -422,6 +458,7 @@ Partial Class DataAkademikPage
         btnEditMatkul.Name = "btnEditMatkul"
         btnEditMatkul.Size = New Size(85, 30)
         btnEditMatkul.TabIndex = 3
+        btnEditMatkul.Icon = IconKind.Edit
         btnEditMatkul.Text = "Edit"
         ' 
         ' btnTambahMatkul
@@ -434,7 +471,8 @@ Partial Class DataAkademikPage
         btnTambahMatkul.Name = "btnTambahMatkul"
         btnTambahMatkul.Size = New Size(135, 30)
         btnTambahMatkul.TabIndex = 2
-        btnTambahMatkul.Text = "+ Tambah MK"
+        btnTambahMatkul.Icon = IconKind.Add
+        btnTambahMatkul.Text = "Tambah MK"
         ' 
         ' txtCariMatkul
         ' 
@@ -485,7 +523,8 @@ Partial Class DataAkademikPage
         btnRefreshPeng.Name = "btnRefreshPeng"
         btnRefreshPeng.Size = New Size(95, 30)
         btnRefreshPeng.TabIndex = 9
-        btnRefreshPeng.Text = "Segarkan"
+        btnRefreshPeng.Icon = IconKind.Refresh
+        btnRefreshPeng.Text = "Refresh"
         ' 
         ' btnHapusPeng
         ' 
@@ -497,6 +536,7 @@ Partial Class DataAkademikPage
         btnHapusPeng.Name = "btnHapusPeng"
         btnHapusPeng.Size = New Size(85, 30)
         btnHapusPeng.TabIndex = 8
+        btnHapusPeng.Icon = IconKind.Delete
         btnHapusPeng.Text = "Hapus"
         ' 
         ' btnEditPeng
@@ -509,6 +549,7 @@ Partial Class DataAkademikPage
         btnEditPeng.Name = "btnEditPeng"
         btnEditPeng.Size = New Size(85, 30)
         btnEditPeng.TabIndex = 7
+        btnEditPeng.Icon = IconKind.Edit
         btnEditPeng.Text = "Edit"
         ' 
         ' btnTambahPeng
@@ -521,7 +562,8 @@ Partial Class DataAkademikPage
         btnTambahPeng.Name = "btnTambahPeng"
         btnTambahPeng.Size = New Size(175, 30)
         btnTambahPeng.TabIndex = 6
-        btnTambahPeng.Text = "+ Tetapkan Pengampuan"
+        btnTambahPeng.Icon = IconKind.Add
+        btnTambahPeng.Text = "Tetapkan"
         ' 
         ' txtCariPeng
         ' 
@@ -688,6 +730,8 @@ Partial Class DataAkademikPage
     Friend WithEvents btnHapusPeriode As RoundedButton
     Friend WithEvents btnRefreshPeriode As RoundedButton
     Friend WithEvents pnlFilterKelas As Panel
+    Friend WithEvents lblFilterJurusanKelas As Label
+    Friend WithEvents cmbFilterJurusanKelas As ComboBox
     Friend WithEvents lblFilterProdiKelas As Label
     Friend WithEvents cmbFilterProdiKelas As ComboBox
     Friend WithEvents lblCariKelas As Label

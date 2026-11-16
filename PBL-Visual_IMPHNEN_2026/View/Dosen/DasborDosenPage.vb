@@ -40,7 +40,7 @@ Public Class DasborDosenPage
             dosenId = AppSession.CurrentUser.DosenId.Value
         End If
 
-        Dim stats = DosenController.GetDashboardStats(dosenId)
+        Dim stats = DashboardDosenController.GetDashboardStats(dosenId)
 
         ' 1. Kartu Statistik Utama
         statMatkul.Value = stats.TotalMataKuliah.ToString()
@@ -58,7 +58,7 @@ Public Class DasborDosenPage
         hdrProgress.SideText = stats.PersenResponden.ToString("0.#") & "% partisipasi terkumpul"
 
         ' 3. Baris Pengampuan Kelas
-        Dim pengampuanList = DosenController.GetDaftarPengampuan(dosenId)
+        Dim pengampuanList = DashboardDosenController.GetDaftarPengampuan(dosenId)
         Dim rows As New List(Of ListRow)()
 
         If pengampuanList.Count = 0 Then

@@ -61,7 +61,7 @@ Public Class InstrumenEdomPage
 #Region "Muat Data"
 
     Private Sub LoadData()
-        Dim instrumen As List(Of KompetensiEdomModel) = AdminController.GetInstrumen()
+        Dim instrumen As List(Of KompetensiEdomDetailModel) = InstrumenEdomController.GetInstrumen()
         Dim filterIdx As Integer = cmbKompetensi.SelectedIndex
 
         gridInstrumen.Rows.Clear()
@@ -123,7 +123,7 @@ Public Class InstrumenEdomPage
                               """" & terpilih.Pertanyaan & """"
         If Not FormHelper.Confirm(pesan, "Hapus Butir Instrumen") Then Return
 
-        Dim hasil = AdminController.HapusButirEdom(terpilih.ButirId)
+        Dim hasil = InstrumenEdomController.HapusButirEdom(terpilih.ButirId)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             LoadData()

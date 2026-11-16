@@ -160,6 +160,7 @@ Partial Class FormPerbaruiKelasMahasiswa
         btnPilihSemua.Name = "btnPilihSemua"
         btnPilihSemua.Size = New Size(110, 26)
         btnPilihSemua.TabIndex = 1
+        btnPilihSemua.Icon = IconKind.Check
         btnPilihSemua.Text = "Pilih Semua"
         ' 
         ' btnBatalPilih
@@ -172,7 +173,8 @@ Partial Class FormPerbaruiKelasMahasiswa
         btnBatalPilih.Name = "btnBatalPilih"
         btnBatalPilih.Size = New Size(110, 26)
         btnBatalPilih.TabIndex = 2
-        btnBatalPilih.Text = "Batalkan Pilihan"
+        btnBatalPilih.Icon = IconKind.Cancel
+        btnBatalPilih.Text = "Batal Pilih"
         ' 
         ' lblRingkasan
         ' 
@@ -215,6 +217,7 @@ Partial Class FormPerbaruiKelasMahasiswa
         btnBatal.Name = "btnBatal"
         btnBatal.Size = New Size(110, 36)
         btnBatal.TabIndex = 1
+        btnBatal.Icon = IconKind.Cancel
         btnBatal.Text = "Batal"
         ' 
         ' btnTerapkan
@@ -227,6 +230,7 @@ Partial Class FormPerbaruiKelasMahasiswa
         btnTerapkan.Name = "btnTerapkan"
         btnTerapkan.Size = New Size(160, 36)
         btnTerapkan.TabIndex = 0
+        btnTerapkan.Icon = IconKind.Save
         btnTerapkan.Text = "Perbarui Kelas"
         ' 
         ' FormPerbaruiKelasMahasiswa

@@ -41,7 +41,7 @@ Public Class DasborAdminPage
 #Region "Muat Data"
 
     Private Sub LoadData()
-        _stats = AdminController.GetDashboardStats()
+        _stats = DashboardAdminController.GetDashboardStats()
 
         ' 1. Kartu Statistik Utama
         statMahasiswa.Value = _stats.TotalMahasiswa.ToString()
@@ -64,7 +64,7 @@ Public Class DasborAdminPage
         hdrProgress.SideText = selesai & " dari " & totalEvaluasi & " evaluasi terkumpul"
 
         ' 3. Daftar Rekapitulasi per Pengampuan Dosen
-        Dim rekapList As List(Of RekapPengisianAdminModel) = AdminController.GetRekapPengisian()
+        Dim rekapList As List(Of RekapPengisianAdminModel) = DashboardAdminController.GetRekapPengisian()
         Dim rows As New List(Of ListRow)
 
         If rekapList.Count = 0 Then
@@ -85,9 +85,10 @@ Public Class DasborAdminPage
                     statusKet = "Berlangsung (" & r.PersenText & ")"
                 End If
 
+                Dim matkulInfo As String = If(Not String.IsNullOrEmpty(r.KodeMataKuliah), r.KodeMataKuliah & " - ", "") & r.MataKuliah & " (" & r.Kelas & ") • " & r.RasioText
                 Dim row As New ListRow With {
                     .Title = r.NamaDosen,
-                    .Subtitle = r.KodeMataKuliah & "  -  " & r.MataKuliah & "  -  " & r.Kelas & "  (" & r.RasioText & ")",
+                    .Subtitle = matkulInfo,
                     .BadgeText = statusKet,
                     .BadgeStyle = badgeStyle,
                     .Cursor = Cursors.Hand,

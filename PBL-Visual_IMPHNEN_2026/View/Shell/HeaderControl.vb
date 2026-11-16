@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Header kerangka: judul + subjudul halaman di kiri, periode dan identitas pengguna di kanan.
 ''' </summary>
 Public Class HeaderControl

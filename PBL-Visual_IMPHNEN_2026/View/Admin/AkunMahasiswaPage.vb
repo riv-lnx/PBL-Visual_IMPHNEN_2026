@@ -13,20 +13,25 @@ Public Class AkunMahasiswaPage
         gridMahasiswa.Columns.Add("colNim", "NIM")
         gridMahasiswa.Columns.Add("colNama", "Nama Lengkap")
         gridMahasiswa.Columns.Add("colEmail", "Email")
+        gridMahasiswa.Columns.Add("colJurusan", "Jurusan")
         gridMahasiswa.Columns.Add("colProdi", "Program Studi")
         gridMahasiswa.Columns.Add("colKelas", "Kelas")
         gridMahasiswa.Columns.Add("colAngkatan", "Angkatan")
         gridMahasiswa.Columns.Add("colStatusMhs", "Status Studi")
         gridMahasiswa.Columns.Add("colStatusAkun", "Status Akun")
 
-        gridMahasiswa.Columns("colNim").FillWeight = 13
-        gridMahasiswa.Columns("colNama").FillWeight = 22
-        gridMahasiswa.Columns("colEmail").FillWeight = 20
+        gridMahasiswa.Columns("colNim").FillWeight = 11
+        gridMahasiswa.Columns("colNama").FillWeight = 18
+        gridMahasiswa.Columns("colEmail").FillWeight = 16
+        gridMahasiswa.Columns("colJurusan").FillWeight = 14
         gridMahasiswa.Columns("colProdi").FillWeight = 15
         gridMahasiswa.Columns("colKelas").FillWeight = 8
-        gridMahasiswa.Columns("colAngkatan").FillWeight = 8
-        gridMahasiswa.Columns("colStatusMhs").FillWeight = 8
-        gridMahasiswa.Columns("colStatusAkun").FillWeight = 8
+        gridMahasiswa.Columns("colAngkatan").FillWeight = 6
+        gridMahasiswa.Columns("colStatusMhs").FillWeight = 6
+        gridMahasiswa.Columns("colStatusAkun").FillWeight = 6
+
+        GridHelper.StyleGrid(gridMahasiswa)
+        GridHelper.AttachStatusPills(gridMahasiswa, "colStatusAkun", "colStatusMhs")
     End Sub
 
 #End Region
@@ -41,12 +46,11 @@ Public Class AkunMahasiswaPage
 
     Public Overrides ReadOnly Property PageSubtitle As String
         Get
-            Return "Tambah, ubah, dan hapus akun mahasiswa"
+            Return "Tambah, ubah, dan nonaktifkan akun mahasiswa"
         End Get
     End Property
 
     Public Overrides Sub OnPageShown()
-        GridHelper.StyleGrid(gridMahasiswa)
         LoadData()
     End Sub
 
@@ -55,7 +59,7 @@ Public Class AkunMahasiswaPage
 #Region "Muat Data"
 
     Private Sub LoadData()
-        Dim daftar As List(Of MahasiswaDetailModel) = AdminController.GetDaftarMahasiswa(txtCari.Text.Trim())
+        Dim daftar As List(Of MahasiswaDetailModel) = AkunMahasiswaController.GetDaftarMahasiswa(txtCari.Text.Trim())
 
         gridMahasiswa.Rows.Clear()
         For Each m As MahasiswaDetailModel In daftar
@@ -63,6 +67,7 @@ Public Class AkunMahasiswaPage
                 m.Nim,
                 m.Nama,
                 If(String.IsNullOrEmpty(m.Email), "-", m.Email),
+                If(String.IsNullOrEmpty(m.NamaJurusan), "-", m.NamaJurusan),
                 m.NamaProdi,
                 m.NamaKelas,
                 m.Angkatan.ToString(),
@@ -70,11 +75,6 @@ Public Class AkunMahasiswaPage
                 m.StatusText
             )
             gridMahasiswa.Rows(rowIndex).Tag = m
-
-            ' Akun nonaktif ditandai merah
-            If m.StatusAkun.ToLower() <> "aktif" Then
-                gridMahasiswa.Rows(rowIndex).DefaultCellStyle.ForeColor = AppTheme.Danger
-            End If
         Next
 
         gridMahasiswa.ClearSelection()
@@ -109,7 +109,7 @@ Public Class AkunMahasiswaPage
                               "Akun login mahasiswa ini juga akan dihapus dan tidak dapat dikembalikan."
         If Not FormHelper.Confirm(pesan, "Hapus Akun Mahasiswa") Then Return
 
-        Dim hasil As OperationResult = AdminController.HapusMahasiswa(terpilih.MahasiswaId, terpilih.AkunId)
+        Dim hasil As OperationResult = AkunMahasiswaController.HapusMahasiswa(terpilih.MahasiswaId, terpilih.AkunId)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             LoadData()
@@ -138,7 +138,7 @@ Public Class AkunMahasiswaPage
 
         If Not FormHelper.Confirm(pesan, If(isAktif, "Nonaktifkan Akun", "Aktifkan Akun")) Then Return
 
-        Dim hasil As OperationResult = AdminController.ToggleStatusMahasiswa(terpilih.MahasiswaId, terpilih.AkunId, statusBaru)
+        Dim hasil As OperationResult = AkunMahasiswaController.ToggleStatusMahasiswa(terpilih.MahasiswaId, terpilih.AkunId, statusBaru)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Status Akun Diperbarui")
             LoadData()
@@ -147,28 +147,12 @@ Public Class AkunMahasiswaPage
         End If
     End Sub
 
-    Private Sub BukaPerbaruiKelas()
-        Dim kelasAsalId As Long = 0
-        If gridMahasiswa.CurrentRow IsNot Nothing AndAlso gridMahasiswa.CurrentRow.Tag IsNot Nothing Then
-            Dim m = TryCast(gridMahasiswa.CurrentRow.Tag, MahasiswaDetailModel)
-            If m IsNot Nothing Then kelasAsalId = m.KelasId
-        End If
-
-        Using dlg As New FormPerbaruiKelasMahasiswa(kelasAsalId)
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then LoadData()
-        End Using
-    End Sub
-
 #End Region
 
 #Region "Event Handlers"
 
     Private Sub btnTambah_Click(sender As Object, e As EventArgs) Handles btnTambah.Click
         TambahMahasiswa()
-    End Sub
-
-    Private Sub btnPerbaruiKelas_Click(sender As Object, e As EventArgs) Handles btnPerbaruiKelas.Click
-        BukaPerbaruiKelas()
     End Sub
 
     Private Sub btnEdit_Click(sender As Object, e As EventArgs) Handles btnEdit.Click
@@ -201,15 +185,18 @@ Public Class AkunMahasiswaPage
             Dim m = TryCast(gridMahasiswa.CurrentRow.Tag, MahasiswaDetailModel)
             If m IsNot Nothing Then
                 If m.StatusAkun.ToLower() = "aktif" Then
+                    btnToggleStatus.Icon = IconKind.Lock
                     btnToggleStatus.Text = "Nonaktifkan"
                     btnToggleStatus.BackColor = Color.FromArgb(217, 119, 6)
                 Else
+                    btnToggleStatus.Icon = IconKind.Unlock
                     btnToggleStatus.Text = "Aktifkan"
                     btnToggleStatus.BackColor = AppTheme.Success
                 End If
                 Return
             End If
         End If
+        btnToggleStatus.Icon = IconKind.Lock
         btnToggleStatus.Text = "Nonaktifkan"
         btnToggleStatus.BackColor = Color.FromArgb(217, 119, 6)
     End Sub

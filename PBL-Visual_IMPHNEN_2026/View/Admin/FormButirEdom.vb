@@ -32,10 +32,17 @@ Public Class FormButirEdom
     Private Sub FormButirEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         MuatDaftarKompetensi()
 
+        If cmbKompetensi.Items.Count = 0 Then
+            FormHelper.ShowWarning("Belum ada kelompok kompetensi EDOM di database." & vbCrLf &
+                                   "Silakan jalankan script kuesioner 'seed_instrumen_edom.sql' terlebih dahulu.", "Kompetensi Belum Ada")
+            BeginInvoke(New Action(Sub() Me.Close()))
+            Return
+        End If
+
         If _isNew Then
             Text = "Tambah Butir Instrumen"
             lblJudul.Text = "Tambah Butir Instrumen"
-            numNomor.Value = AdminController.GetNomorButirBerikutnya()
+            numNomor.Value = InstrumenEdomController.GetNomorButirBerikutnya()
             If cmbKompetensi.Items.Count > 0 Then cmbKompetensi.SelectedIndex = 0
         Else
             Text = "Edit Butir Instrumen"
@@ -50,11 +57,11 @@ Public Class FormButirEdom
     End Sub
 
     Private Sub MuatDaftarKompetensi()
-        Dim listKomp = AdminController.GetInstrumen()
-        Dim items As New List(Of KeyValuePair(Of Long, String))()
+        Dim listKomp = InstrumenEdomController.GetInstrumen()
+        Dim items As New List(Of DropdownItemModel)()
 
         For Each k In listKomp
-            items.Add(New KeyValuePair(Of Long, String)(k.Id, k.Kode & " - " & k.Nama))
+            items.Add(New DropdownItemModel(k.Id, k.Kode & " - " & k.Nama))
         Next
 
         cmbKompetensi.DisplayMember = "Value"
@@ -67,16 +74,15 @@ Public Class FormButirEdom
 #Region "Simpan"
 
     Private Sub Simpan()
-        If cmbKompetensi.SelectedValue Is Nothing Then
+        Dim kompId As Long = FormHelper.GetSelectedId(cmbKompetensi)
+        If kompId <= 0 Then
             FormHelper.ShowWarning("Pilih kompetensi terlebih dahulu.")
             Return
         End If
-
-        Dim kompId As Long = CLng(cmbKompetensi.SelectedValue)
         Dim nomor As Integer = CInt(numNomor.Value)
         Dim pertanyaan As String = txtPertanyaan.Text.Trim()
 
-        Dim hasil = AdminController.SimpanButirEdom(_butirId, kompId, nomor, pertanyaan, _isNew)
+        Dim hasil = InstrumenEdomController.SimpanButirEdom(_butirId, kompId, nomor, pertanyaan, _isNew)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             DialogResult = DialogResult.OK

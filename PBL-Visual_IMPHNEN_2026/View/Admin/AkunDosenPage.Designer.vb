@@ -88,7 +88,8 @@ Partial Class AkunDosenPage
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(110, 32)
         btnRefresh.TabIndex = 5
-        btnRefresh.Text = "Segarkan"
+        btnRefresh.Icon = IconKind.Refresh
+        btnRefresh.Text = "Refresh"
         btnRefresh.UseVisualStyleBackColor = False
         ' 
         ' btnHapus
@@ -102,6 +103,7 @@ Partial Class AkunDosenPage
         btnHapus.Name = "btnHapus"
         btnHapus.Size = New Size(110, 32)
         btnHapus.TabIndex = 4
+        btnHapus.Icon = IconKind.Delete
         btnHapus.Text = "Hapus"
         btnHapus.UseVisualStyleBackColor = False
         ' 
@@ -116,6 +118,7 @@ Partial Class AkunDosenPage
         btnEdit.Name = "btnEdit"
         btnEdit.Size = New Size(110, 32)
         btnEdit.TabIndex = 3
+        btnEdit.Icon = IconKind.Edit
         btnEdit.Text = "Edit"
         btnEdit.UseVisualStyleBackColor = False
         ' 
@@ -130,7 +133,8 @@ Partial Class AkunDosenPage
         btnTambah.Name = "btnTambah"
         btnTambah.Size = New Size(130, 32)
         btnTambah.TabIndex = 2
-        btnTambah.Text = "+ Tambah"
+        btnTambah.Icon = IconKind.Add
+        btnTambah.Text = "Tambah Dosen"
         btnTambah.UseVisualStyleBackColor = False
         ' 
         ' txtCari

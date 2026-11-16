@@ -10,6 +10,9 @@ Public Class FormMahasiswa
 
     Private ReadOnly _dataLama As MahasiswaDetailModel
     Private ReadOnly _isNew As Boolean
+    Private _isInitializing As Boolean = True
+    Private _isAutoNim As Boolean = True
+    Private _isAutoEmail As Boolean = True
 
     ' Urutan item ComboBox status = urutan nilai di database
     Private ReadOnly _statusMhsDb As String() = {"aktif", "cuti", "lulus", "nonaktif"}
@@ -32,32 +35,95 @@ Public Class FormMahasiswa
 
     ''' <summary>Isi form saat Load (ComboBox ber-DataSource baru bisa dipilih setelah form siap).</summary>
     Private Sub FormMahasiswa_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        _isInitializing = True
         IsiPilihanDropdown()
+
+        If _isNew AndAlso cmbProdi.Items.Count = 0 Then
+            FormHelper.ShowWarning("Data Program Studi belum ada di database." & vbCrLf &
+                                   "Silakan pastikan data Jurusan dan Program Studi sudah tersedia pada Data Akademik.", "Data Belum Lengkap")
+            BeginInvoke(New Action(Sub() Me.Close()))
+            Return
+        End If
+
         If _isNew Then
             SiapkanModeTambah()
         Else
             SiapkanModeEdit(_dataLama)
         End If
-        txtNim.Select()
+
+        _isInitializing = False
+        txtNama.Select()
     End Sub
 
     Private Sub IsiPilihanDropdown()
+        ' Jurusan
+        cmbJurusan.DisplayMember = "Value"
+        cmbJurusan.ValueMember = "Key"
+        cmbJurusan.DataSource = DataAkademikController.GetPilihanJurusan()
+
+        ' Jalur Masuk (Digit 6 NIM)
+        cmbJalur.Items.Clear()
+        cmbJalur.Items.Add("1 - Reguler (SNBP / SNBT)")
+        cmbJalur.Items.Add("2 - Mandiri (SIMAK PNJ)")
+        cmbJalur.Items.Add("3 - Kerjasama / Lainnya")
+        cmbJalur.Items.Add("4 - Alih Jenjang / Fast Track")
+        cmbJalur.SelectedIndex = 0
+
+        PerbaruiPilihanProdi()
+        PerbaruiPilihanKelas()
+    End Sub
+
+    Private Sub PerbaruiPilihanProdi()
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+        Dim listProdi = If(jurusanId > 0, DataAkademikController.GetPilihanProdiByJurusan(jurusanId), DataAkademikController.GetPilihanProdi())
         cmbProdi.DisplayMember = "Value"
         cmbProdi.ValueMember = "Key"
-        cmbProdi.DataSource = AdminController.GetPilihanProdi()
+        cmbProdi.DataSource = listProdi
+    End Sub
 
+    Private Sub PerbaruiPilihanKelas()
+        Dim prodiId As Long = FormHelper.GetSelectedId(cmbProdi)
+        Dim listKelas = DataAkademikController.GetPilihanKelasByProdi(prodiId)
         cmbKelas.DisplayMember = "Value"
         cmbKelas.ValueMember = "Key"
-        cmbKelas.DataSource = AdminController.GetPilihanKelas()
+        cmbKelas.DataSource = listKelas
+    End Sub
+
+    Private Sub GenerateNimOtomatis()
+        Dim prodiId As Long = FormHelper.GetSelectedId(cmbProdi)
+        Dim angkatan As Integer = CInt(numAngkatan.Value)
+        Dim jalurKode As String = (cmbJalur.SelectedIndex + 1).ToString()
+
+        If prodiId > 0 Then
+            Dim nimBaru As String = AkunMahasiswaController.GenerateNimMahasiswa(prodiId, angkatan, jalurKode)
+            txtNim.Text = nimBaru
+        End If
+    End Sub
+
+    Private Sub GenerateEmailOtomatis()
+        Dim nama As String = txtNama.Text.Trim()
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+        Dim angkatan As Integer = CInt(numAngkatan.Value)
+        If nama.Length > 0 Then
+            Dim emailBaru As String = AkunMahasiswaController.GenerateEmailMahasiswa(nama, jurusanId, angkatan, cmbJurusan.Text)
+            If Not String.IsNullOrEmpty(emailBaru) Then
+                txtEmail.Text = emailBaru
+            End If
+        End If
     End Sub
 
     Private Sub SiapkanModeTambah()
         Text = "Tambah Mahasiswa"
         lblJudul.Text = "Tambah Mahasiswa"
+        lblSubjudul.Text = "NIM dan Email dibuat otomatis berdasarkan Nama, Jurusan, Prodi, dan Angkatan."
         numAngkatan.Value = Math.Min(numAngkatan.Maximum, Date.Today.Year)
         cmbStatusMhs.SelectedIndex = 0
         cmbStatusAkun.SelectedIndex = 0
         lblInfoPassword.Text = "Kosongkan untuk memakai password bawaan: password123"
+
+        _isAutoNim = True
+        _isAutoEmail = True
+        GenerateNimOtomatis()
     End Sub
 
     Private Sub SiapkanModeEdit(data As MahasiswaDetailModel)
@@ -65,15 +131,46 @@ Public Class FormMahasiswa
         lblJudul.Text = "Edit Mahasiswa"
         lblSubjudul.Text = "Mengubah data " & data.Nim & " - " & data.Nama
 
+        ' Cari JurusanId jika belum terisi di model
+        Dim targetJurusanId As Long = data.JurusanId
+        If targetJurusanId <= 0 AndAlso data.ProgramStudiId > 0 Then
+            Try
+                Dim dtProdi = ProgramStudiModel.GetById(data.ProgramStudiId)
+                If dtProdi.Rows.Count > 0 Then
+                    targetJurusanId = Convert.ToInt64(dtProdi.Rows(0)("jurusan_id"))
+                End If
+            Catch
+            End Try
+        End If
+
+        If targetJurusanId > 0 Then cmbJurusan.SelectedValue = targetJurusanId
+        PerbaruiPilihanProdi()
+        cmbProdi.SelectedValue = data.ProgramStudiId
+        PerbaruiPilihanKelas()
+        cmbKelas.SelectedValue = data.KelasId
+        numAngkatan.Value = Math.Max(numAngkatan.Minimum, Math.Min(numAngkatan.Maximum, data.Angkatan))
+
+        ' Deteksi jalur dari digit ke-6 NIM
+        If data.Nim.Length >= 6 Then
+            Dim c As Char = data.Nim(5)
+            Select Case c
+                Case "1"c : cmbJalur.SelectedIndex = 0
+                Case "2"c : cmbJalur.SelectedIndex = 1
+                Case "3"c : cmbJalur.SelectedIndex = 2
+                Case "4"c : cmbJalur.SelectedIndex = 3
+                Case Else : cmbJalur.SelectedIndex = 0
+            End Select
+        End If
+
         txtNim.Text = data.Nim
         txtNama.Text = data.Nama
         txtEmail.Text = data.Email
-        cmbProdi.SelectedValue = data.ProgramStudiId
-        cmbKelas.SelectedValue = data.KelasId
-        numAngkatan.Value = Math.Max(numAngkatan.Minimum, Math.Min(numAngkatan.Maximum, data.Angkatan))
         cmbStatusMhs.SelectedIndex = Math.Max(0, Array.IndexOf(_statusMhsDb, data.StatusMahasiswa.ToLower()))
         cmbStatusAkun.SelectedIndex = Math.Max(0, Array.IndexOf(_statusAkunDb, data.StatusAkun.ToLower()))
         lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah."
+
+        _isAutoNim = False
+        _isAutoEmail = False
     End Sub
 
 #End Region
@@ -89,8 +186,12 @@ Public Class FormMahasiswa
             .Nama = txtNama.Text.Trim(),
             .Email = txtEmail.Text.Trim(),
             .Password = txtPassword.Text,
-            .ProgramStudiId = If(cmbProdi.SelectedValue Is Nothing, 0L, CLng(cmbProdi.SelectedValue)),
-            .KelasId = If(cmbKelas.SelectedValue Is Nothing, 0L, CLng(cmbKelas.SelectedValue)),
+            .JurusanId = FormHelper.GetSelectedId(cmbJurusan),
+            .NamaJurusan = cmbJurusan.Text,
+            .ProgramStudiId = FormHelper.GetSelectedId(cmbProdi),
+            .NamaProdi = cmbProdi.Text,
+            .KelasId = FormHelper.GetSelectedId(cmbKelas),
+            .NamaKelas = cmbKelas.Text,
             .Angkatan = CInt(numAngkatan.Value),
             .StatusMahasiswa = _statusMhsDb(Math.Max(0, cmbStatusMhs.SelectedIndex)),
             .StatusAkun = _statusAkunDb(Math.Max(0, cmbStatusAkun.SelectedIndex))
@@ -98,7 +199,7 @@ Public Class FormMahasiswa
     End Function
 
     Private Sub Simpan()
-        Dim hasil As OperationResult = AdminController.SimpanMahasiswa(BacaIsianForm(), _isNew)
+        Dim hasil As OperationResult = AkunMahasiswaController.SimpanMahasiswa(BacaIsianForm(), _isNew)
 
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
@@ -112,6 +213,63 @@ Public Class FormMahasiswa
 #End Region
 
 #Region "Event Handlers"
+
+    Private Sub cmbJurusan_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbJurusan.SelectedIndexChanged
+        If Not _isInitializing Then
+            PerbaruiPilihanProdi()
+            PerbaruiPilihanKelas()
+            If _isNew AndAlso _isAutoNim Then GenerateNimOtomatis()
+            If _isNew AndAlso _isAutoEmail Then GenerateEmailOtomatis()
+        End If
+    End Sub
+
+    Private Sub cmbProdi_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbProdi.SelectedIndexChanged
+        If Not _isInitializing Then
+            PerbaruiPilihanKelas()
+            If _isNew AndAlso _isAutoNim Then GenerateNimOtomatis()
+        End If
+    End Sub
+
+    Private Sub numAngkatan_ValueChanged(sender As Object, e As EventArgs) Handles numAngkatan.ValueChanged
+        If Not _isInitializing AndAlso _isNew Then
+            If _isAutoNim Then GenerateNimOtomatis()
+            If _isAutoEmail Then GenerateEmailOtomatis()
+        End If
+    End Sub
+
+    Private Sub cmbJalur_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbJalur.SelectedIndexChanged
+        If Not _isInitializing AndAlso _isNew AndAlso _isAutoNim Then
+            GenerateNimOtomatis()
+        End If
+    End Sub
+
+    Private Sub txtNama_TextChanged(sender As Object, e As EventArgs) Handles txtNama.TextChanged
+        If Not _isInitializing AndAlso _isNew AndAlso _isAutoEmail Then
+            GenerateEmailOtomatis()
+        End If
+    End Sub
+
+    Private Sub btnGenerateNim_Click(sender As Object, e As EventArgs) Handles btnGenerateNim.Click
+        GenerateNimOtomatis()
+        _isAutoNim = True
+    End Sub
+
+    Private Sub txtNim_TextChanged(sender As Object, e As EventArgs) Handles txtNim.TextChanged
+        If ActiveControl Is txtNim Then
+            _isAutoNim = False
+        End If
+    End Sub
+
+    Private Sub btnGenerateEmail_Click(sender As Object, e As EventArgs) Handles btnGenerateEmail.Click
+        GenerateEmailOtomatis()
+        _isAutoEmail = True
+    End Sub
+
+    Private Sub txtEmail_TextChanged(sender As Object, e As EventArgs) Handles txtEmail.TextChanged
+        If ActiveControl Is txtEmail Then
+            _isAutoEmail = False
+        End If
+    End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
         Simpan()

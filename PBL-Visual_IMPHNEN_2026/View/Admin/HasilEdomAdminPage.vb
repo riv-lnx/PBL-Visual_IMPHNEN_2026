@@ -53,7 +53,7 @@ Public Class HasilEdomAdminPage
 
     Private Sub LoadData()
         Dim keyword As String = txtCari.Text.Trim().ToLower()
-        Dim listHasil As List(Of HasilEdomDosenModel) = AdminController.GetHasilEdom()
+        Dim listHasil As List(Of HasilEdomDosenModel) = HasilEdomAdminController.GetHasilEdom()
 
         If Not String.IsNullOrWhiteSpace(keyword) Then
             listHasil = listHasil.Where(Function(x) x.NamaDosen.ToLower().Contains(keyword) OrElse

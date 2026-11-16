@@ -91,18 +91,24 @@ Public Class FormPerbaruiKelasMahasiswa
         ' Program Studi
         cmbProdi.DisplayMember = "Value"
         cmbProdi.ValueMember = "Key"
-        cmbProdi.DataSource = AdminController.GetPilihanProdi()
+        cmbProdi.DataSource = DataAkademikController.GetPilihanProdi()
 
         ' Kelas Asal
         cmbKelasAsal.DisplayMember = "Value"
         cmbKelasAsal.ValueMember = "Key"
-        cmbKelasAsal.DataSource = AdminController.GetPilihanKelas()
+        cmbKelasAsal.DataSource = DataAkademikController.GetPilihanKelas()
 
         ' Kelas Tujuan (Semester Baru)
-        Dim listTujuan = AdminController.GetPilihanKelas()
+        Dim listTujuan = DataAkademikController.GetPilihanKelas()
+        If listTujuan.Count = 0 Then
+            FormHelper.ShowWarning("Belum ada data Kelas di database." & vbCrLf &
+                                   "Silakan tambahkan data Kelas pada menu Data Akademik terlebih dahulu.", "Data Kelas Belum Ada")
+            BeginInvoke(New Action(Sub() Me.Close()))
+            Return
+        End If
         cmbKelasTujuan.DisplayMember = "Value"
         cmbKelasTujuan.ValueMember = "Key"
-        cmbKelasTujuan.DataSource = New List(Of KeyValuePair(Of Long, String))(listTujuan)
+        cmbKelasTujuan.DataSource = New List(Of DropdownItemModel)(listTujuan)
 
         If Tag IsNot Nothing AndAlso TypeOf Tag Is Long Then
             Dim targetId As Long = CLng(Tag)
@@ -121,10 +127,9 @@ Public Class FormPerbaruiKelasMahasiswa
 
     Private Sub MuatMahasiswaKelasAsal()
         If _isInitializing Then Return
-        If cmbKelasAsal.SelectedValue Is Nothing Then Return
-
-        Dim kelasId As Long = CLng(cmbKelasAsal.SelectedValue)
-        Dim semuaMhs = AdminController.GetDaftarMahasiswa()
+        Dim kelasId As Long = FormHelper.GetSelectedId(cmbKelasAsal)
+        If kelasId <= 0 Then Return
+        Dim semuaMhs = AkunMahasiswaController.GetDaftarMahasiswa()
 
         _daftarMahasiswaKelas = semuaMhs.Where(Function(m) m.KelasId = kelasId).ToList()
 
@@ -209,13 +214,13 @@ Public Class FormPerbaruiKelasMahasiswa
 #Region "Simpan / Terapkan"
 
     Private Sub btnTerapkan_Click(sender As Object, e As EventArgs) Handles btnTerapkan.Click
-        If cmbKelasAsal.SelectedValue Is Nothing OrElse cmbKelasTujuan.SelectedValue Is Nothing Then
+        Dim kelasAsalId As Long = FormHelper.GetSelectedId(cmbKelasAsal)
+        Dim kelasTujuanId As Long = FormHelper.GetSelectedId(cmbKelasTujuan)
+
+        If kelasAsalId <= 0 OrElse kelasTujuanId <= 0 Then
             FormHelper.ShowWarning("Pilih kelas asal dan kelas semester baru tujuan.")
             Return
         End If
-
-        Dim kelasAsalId As Long = CLng(cmbKelasAsal.SelectedValue)
-        Dim kelasTujuanId As Long = CLng(cmbKelasTujuan.SelectedValue)
 
         If kelasAsalId = kelasTujuanId Then
             FormHelper.ShowWarning("Kelas semester baru tujuan tidak boleh sama dengan kelas asal.")
@@ -245,7 +250,7 @@ Public Class FormPerbaruiKelasMahasiswa
 
         If Not FormHelper.Confirm(pesan, "Konfirmasi Pergantian Semester") Then Return
 
-        Dim hasil = AdminController.PerbaruiKelasMahasiswa(idsTerpilih, kelasTujuanId)
+        Dim hasil = AkunMahasiswaController.PerbaruiKelasMahasiswa(idsTerpilih, kelasTujuanId)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             DialogResult = DialogResult.OK

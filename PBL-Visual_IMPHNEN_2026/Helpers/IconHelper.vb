@@ -1,6 +1,6 @@
-﻿Imports System.Drawing.Text
+Imports System.Drawing.Text
 
-''' <summary>Daftar ikon yang tersedia. Dipakai sebagai properti di Designer (SidebarButton.Icon).</summary>
+''' <summary>Daftar ikon yang tersedia. Dipakai sebagai properti di Designer (SidebarButton.Icon, RoundedButton.Icon).</summary>
 Public Enum IconKind
     None
     Dashboard
@@ -13,6 +13,18 @@ Public Enum IconKind
     Edit
     History
     Power
+    Add
+    Delete
+    Refresh
+    Save
+    Cancel
+    Lock
+    Unlock
+    Star
+    Check
+    Export
+    Filter
+    Search
 End Enum
 
 ''' <summary>
@@ -62,6 +74,18 @@ Public Module IconHelper
             Case IconKind.Edit : Return ChrW(&HE70F)
             Case IconKind.History : Return ChrW(&HE81C)
             Case IconKind.Power : Return ChrW(&HE7E8)
+            Case IconKind.Add : Return ChrW(&HE710)
+            Case IconKind.Delete : Return ChrW(&HE74D)
+            Case IconKind.Refresh : Return ChrW(&HE72C)
+            Case IconKind.Save : Return ChrW(&HE74E)
+            Case IconKind.Cancel : Return ChrW(&HE711)
+            Case IconKind.Lock : Return ChrW(&HE72E)
+            Case IconKind.Unlock : Return ChrW(&HE785)
+            Case IconKind.Star : Return ChrW(&HE735)
+            Case IconKind.Check : Return ChrW(&HE73E)
+            Case IconKind.Export : Return ChrW(&HEDE1)
+            Case IconKind.Filter : Return ChrW(&HE71C)
+            Case IconKind.Search : Return ChrW(&HE721)
             Case Else : Return ""
         End Select
     End Function

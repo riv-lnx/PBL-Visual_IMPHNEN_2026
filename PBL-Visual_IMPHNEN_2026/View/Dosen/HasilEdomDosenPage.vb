@@ -67,7 +67,7 @@ Public Class HasilEdomDosenPage
             dosenId = AppSession.CurrentUser.DosenId.Value
         End If
 
-        _pengampuanList = DosenController.GetDaftarPengampuan(dosenId)
+        _pengampuanList = HasilEdomDosenController.GetDaftarPengampuan(dosenId)
 
         cmbPengampuan.Items.Clear()
         If _pengampuanList.Count = 0 Then
@@ -96,7 +96,7 @@ Public Class HasilEdomDosenPage
         If _pengampuanList.Count = 0 OrElse cmbPengampuan.SelectedIndex < 0 Then Return
 
         Dim terpilih = _pengampuanList(cmbPengampuan.SelectedIndex)
-        Dim listButir = DosenController.GetDetailHasilButir(terpilih.PengampuanId)
+        Dim listButir = HasilEdomDosenController.GetDetailHasilButir(terpilih.PengampuanId)
 
         gridHasil.Rows.Clear()
         For Each b In listButir

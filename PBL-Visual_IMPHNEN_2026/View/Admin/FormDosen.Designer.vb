@@ -24,8 +24,14 @@ Partial Class FormDosen
         txtNip = New TextBox()
         lblNama = New Label()
         txtNama = New TextBox()
+        lblJurusan = New Label()
+        cmbJurusan = New ComboBox()
+        lblProdi = New Label()
+        cmbProdi = New ComboBox()
         lblEmail = New Label()
+        pnlEmail = New Panel()
         txtEmail = New TextBox()
+        btnGenerateEmail = New RoundedButton()
         lblStatusAkun = New Label()
         cmbStatusAkun = New ComboBox()
         lblPassword = New Label()
@@ -35,6 +41,7 @@ Partial Class FormDosen
         btnBatal = New RoundedButton()
         btnSimpan = New RoundedButton()
         tblForm.SuspendLayout()
+        pnlEmail.SuspendLayout()
         pnlTombol.SuspendLayout()
         SuspendLayout()
         ' 
@@ -68,24 +75,30 @@ Partial Class FormDosen
         tblForm.Controls.Add(txtNip, 1, 0)
         tblForm.Controls.Add(lblNama, 0, 1)
         tblForm.Controls.Add(txtNama, 1, 1)
-        tblForm.Controls.Add(lblEmail, 0, 2)
-        tblForm.Controls.Add(txtEmail, 1, 2)
-        tblForm.Controls.Add(lblStatusAkun, 0, 3)
-        tblForm.Controls.Add(cmbStatusAkun, 1, 3)
-        tblForm.Controls.Add(lblPassword, 0, 4)
-        tblForm.Controls.Add(txtPassword, 1, 4)
-        tblForm.Controls.Add(lblInfoPassword, 1, 5)
+        tblForm.Controls.Add(lblJurusan, 0, 2)
+        tblForm.Controls.Add(cmbJurusan, 1, 2)
+        tblForm.Controls.Add(lblProdi, 0, 3)
+        tblForm.Controls.Add(cmbProdi, 1, 3)
+        tblForm.Controls.Add(lblEmail, 0, 4)
+        tblForm.Controls.Add(pnlEmail, 1, 4)
+        tblForm.Controls.Add(lblStatusAkun, 0, 5)
+        tblForm.Controls.Add(cmbStatusAkun, 1, 5)
+        tblForm.Controls.Add(lblPassword, 0, 6)
+        tblForm.Controls.Add(txtPassword, 1, 6)
+        tblForm.Controls.Add(lblInfoPassword, 1, 7)
         tblForm.Dock = DockStyle.Fill
         tblForm.Location = New Point(24, 80)
         tblForm.Name = "tblForm"
-        tblForm.RowCount = 6
+        tblForm.RowCount = 8
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
+        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
         tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
         tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
         tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
         tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
         tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38F))
         tblForm.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblForm.Size = New Size(472, 250)
+        tblForm.Size = New Size(472, 318)
         tblForm.TabIndex = 2
         ' 
         ' lblNip
@@ -118,27 +131,82 @@ Partial Class FormDosen
         txtNama.Name = "txtNama"
         txtNama.TabIndex = 3
         ' 
+        ' lblJurusan
+        ' 
+        lblJurusan.Anchor = AnchorStyles.Left
+        lblJurusan.AutoSize = True
+        lblJurusan.Name = "lblJurusan"
+        lblJurusan.TabIndex = 4
+        lblJurusan.Text = "Jurusan *"
+        ' 
+        ' cmbJurusan
+        ' 
+        cmbJurusan.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        cmbJurusan.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbJurusan.Name = "cmbJurusan"
+        cmbJurusan.TabIndex = 5
+        ' 
+        ' lblProdi
+        ' 
+        lblProdi.Anchor = AnchorStyles.Left
+        lblProdi.AutoSize = True
+        lblProdi.Name = "lblProdi"
+        lblProdi.TabIndex = 6
+        lblProdi.Text = "Program Studi *"
+        ' 
+        ' cmbProdi
+        ' 
+        cmbProdi.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        cmbProdi.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbProdi.Name = "cmbProdi"
+        cmbProdi.TabIndex = 7
+        ' 
         ' lblEmail
         ' 
         lblEmail.Anchor = AnchorStyles.Left
         lblEmail.AutoSize = True
         lblEmail.Name = "lblEmail"
-        lblEmail.TabIndex = 4
+        lblEmail.TabIndex = 8
         lblEmail.Text = "Email"
+        ' 
+        ' pnlEmail
+        ' 
+        pnlEmail.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        pnlEmail.Controls.Add(btnGenerateEmail)
+        pnlEmail.Controls.Add(txtEmail)
+        pnlEmail.Location = New Point(133, 156)
+        pnlEmail.Name = "pnlEmail"
+        pnlEmail.Size = New Size(336, 30)
+        pnlEmail.TabIndex = 9
         ' 
         ' txtEmail
         ' 
         txtEmail.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        txtEmail.Location = New Point(0, 4)
         txtEmail.MaxLength = 100
         txtEmail.Name = "txtEmail"
-        txtEmail.TabIndex = 5
+        txtEmail.Size = New Size(210, 22)
+        txtEmail.TabIndex = 0
+        ' 
+        ' btnGenerateEmail
+        ' 
+        btnGenerateEmail.Anchor = AnchorStyles.Right
+        btnGenerateEmail.BackColor = Color.FromArgb(0, 70, 132)
+        btnGenerateEmail.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+        btnGenerateEmail.ForeColor = Color.White
+        btnGenerateEmail.Icon = IconKind.Refresh
+        btnGenerateEmail.Location = New Point(216, 1)
+        btnGenerateEmail.Name = "btnGenerateEmail"
+        btnGenerateEmail.Size = New Size(120, 28)
+        btnGenerateEmail.TabIndex = 1
+        btnGenerateEmail.Text = "Auto Email"
         ' 
         ' lblStatusAkun
         ' 
         lblStatusAkun.Anchor = AnchorStyles.Left
         lblStatusAkun.AutoSize = True
         lblStatusAkun.Name = "lblStatusAkun"
-        lblStatusAkun.TabIndex = 6
+        lblStatusAkun.TabIndex = 10
         lblStatusAkun.Text = "Status Akun"
         ' 
         ' cmbStatusAkun
@@ -148,14 +216,14 @@ Partial Class FormDosen
         cmbStatusAkun.Items.AddRange(New Object() {"Aktif", "Nonaktif"})
         cmbStatusAkun.Name = "cmbStatusAkun"
         cmbStatusAkun.Size = New Size(160, 24)
-        cmbStatusAkun.TabIndex = 7
+        cmbStatusAkun.TabIndex = 11
         ' 
         ' lblPassword
         ' 
         lblPassword.Anchor = AnchorStyles.Left
         lblPassword.AutoSize = True
         lblPassword.Name = "lblPassword"
-        lblPassword.TabIndex = 8
+        lblPassword.TabIndex = 12
         lblPassword.Text = "Password"
         ' 
         ' txtPassword
@@ -163,7 +231,7 @@ Partial Class FormDosen
         txtPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Right
         txtPassword.MaxLength = 50
         txtPassword.Name = "txtPassword"
-        txtPassword.TabIndex = 9
+        txtPassword.TabIndex = 13
         txtPassword.UseSystemPasswordChar = True
         ' 
         ' lblInfoPassword
@@ -172,7 +240,7 @@ Partial Class FormDosen
         lblInfoPassword.Font = New Font("Arial", 8.25F, FontStyle.Italic)
         lblInfoPassword.ForeColor = Color.FromArgb(110, 110, 110)
         lblInfoPassword.Name = "lblInfoPassword"
-        lblInfoPassword.TabIndex = 10
+        lblInfoPassword.TabIndex = 14
         lblInfoPassword.Text = "Kosongkan untuk memakai password bawaan: password123"
         ' 
         ' pnlTombol
@@ -180,7 +248,7 @@ Partial Class FormDosen
         pnlTombol.Controls.Add(btnBatal)
         pnlTombol.Controls.Add(btnSimpan)
         pnlTombol.Dock = DockStyle.Bottom
-        pnlTombol.Location = New Point(24, 330)
+        pnlTombol.Location = New Point(24, 408)
         pnlTombol.Name = "pnlTombol"
         pnlTombol.Size = New Size(472, 46)
         pnlTombol.TabIndex = 3
@@ -196,6 +264,7 @@ Partial Class FormDosen
         btnBatal.Name = "btnBatal"
         btnBatal.Size = New Size(110, 36)
         btnBatal.TabIndex = 1
+        btnBatal.Icon = IconKind.Cancel
         btnBatal.Text = "Batal"
         ' 
         ' btnSimpan
@@ -208,6 +277,7 @@ Partial Class FormDosen
         btnSimpan.Name = "btnSimpan"
         btnSimpan.Size = New Size(120, 36)
         btnSimpan.TabIndex = 0
+        btnSimpan.Icon = IconKind.Save
         btnSimpan.Text = "Simpan"
         ' 
         ' FormDosen
@@ -217,7 +287,7 @@ Partial Class FormDosen
         AutoScaleMode = AutoScaleMode.Font
         BackColor = Color.White
         CancelButton = btnBatal
-        ClientSize = New Size(520, 396)
+        ClientSize = New Size(520, 474)
         Controls.Add(tblForm)
         Controls.Add(pnlTombol)
         Controls.Add(lblSubjudul)
@@ -233,6 +303,8 @@ Partial Class FormDosen
         Text = "Akun Dosen"
         tblForm.ResumeLayout(False)
         tblForm.PerformLayout()
+        pnlEmail.ResumeLayout(False)
+        pnlEmail.PerformLayout()
         pnlTombol.ResumeLayout(False)
         ResumeLayout(False)
     End Sub
@@ -244,8 +316,14 @@ Partial Class FormDosen
     Friend WithEvents txtNip As TextBox
     Friend WithEvents lblNama As Label
     Friend WithEvents txtNama As TextBox
+    Friend WithEvents lblJurusan As Label
+    Friend WithEvents cmbJurusan As ComboBox
+    Friend WithEvents lblProdi As Label
+    Friend WithEvents cmbProdi As ComboBox
     Friend WithEvents lblEmail As Label
+    Friend WithEvents pnlEmail As Panel
     Friend WithEvents txtEmail As TextBox
+    Friend WithEvents btnGenerateEmail As RoundedButton
     Friend WithEvents lblStatusAkun As Label
     Friend WithEvents cmbStatusAkun As ComboBox
     Friend WithEvents lblPassword As Label

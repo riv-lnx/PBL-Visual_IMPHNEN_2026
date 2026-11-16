@@ -3,6 +3,7 @@
 '''   New FormDosen()          -> mode Tambah
 '''   New FormDosen(data)      -> mode Edit (data tidak diubah langsung; perubahan dikirim lewat model baru)
 ''' Mengembalikan DialogResult.OK bila data berhasil disimpan.
+''' Mendukung pemetaan Jurusan dan Program Studi untuk setiap Dosen.
 ''' </summary>
 Public Class FormDosen
 
@@ -10,6 +11,8 @@ Public Class FormDosen
 
     Private ReadOnly _dataLama As DosenDetailModel
     Private ReadOnly _isNew As Boolean
+    Private _isInitializing As Boolean = True
+    Private _isAutoEmail As Boolean = True
 
     ' Urutan item ComboBox status = urutan nilai di database
     Private ReadOnly _statusAkunDb As String() = {"aktif", "nonaktif"}
@@ -30,19 +33,54 @@ Public Class FormDosen
     End Sub
 
     Private Sub FormDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        _isInitializing = True
+
+        ' Muat daftar Jurusan resmi PNJ
+        cmbJurusan.DisplayMember = "Value"
+        cmbJurusan.ValueMember = "Key"
+        cmbJurusan.DataSource = DataAkademikController.GetPilihanJurusan()
+
         If _isNew Then
             SiapkanModeTambah()
         Else
             SiapkanModeEdit(_dataLama)
         End If
+
+        _isInitializing = False
         txtNip.Select()
+    End Sub
+
+    Private Sub PerbaruiPilihanProdi()
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+        Dim listProdi = DataAkademikController.GetPilihanProdiByJurusan(jurusanId)
+        cmbProdi.DisplayMember = "Value"
+        cmbProdi.ValueMember = "Key"
+        cmbProdi.DataSource = listProdi
+    End Sub
+
+    Private Sub GenerateEmailOtomatis()
+        Dim nama As String = txtNama.Text.Trim()
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+        If nama.Length > 0 Then
+            Dim emailBaru As String = AkunDosenController.GenerateEmailDosen(nama, jurusanId, cmbJurusan.Text)
+            If Not String.IsNullOrEmpty(emailBaru) Then
+                txtEmail.Text = emailBaru
+            End If
+        End If
     End Sub
 
     Private Sub SiapkanModeTambah()
         Text = "Tambah Dosen"
         lblJudul.Text = "Tambah Dosen"
+        lblSubjudul.Text = "NIP dipakai sebagai username, email resmi PNJ dibuat otomatis."
         cmbStatusAkun.SelectedIndex = 0
         lblInfoPassword.Text = "Kosongkan untuk memakai password bawaan: password123"
+
+        _isAutoEmail = True
+        If cmbJurusan.Items.Count > 0 Then
+            cmbJurusan.SelectedIndex = 0
+            PerbaruiPilihanProdi()
+        End If
     End Sub
 
     Private Sub SiapkanModeEdit(data As DosenDetailModel)
@@ -53,8 +91,32 @@ Public Class FormDosen
         txtNip.Text = data.Nip
         txtNama.Text = data.Nama
         txtEmail.Text = data.Email
+
+        ' Deteksi jurusan dari model atau inferensi domain email dosen (contoh: @tik.pnj.ac.id -> TIK)
+        Dim targetJurusanId As Long = data.JurusanId
+        If targetJurusanId <= 0 AndAlso Not String.IsNullOrEmpty(data.Email) Then
+            Dim inferredCode = EmailHelper.CleanJurusanCode(data.Email)
+            For Each item As DropdownItemModel In cmbJurusan.Items
+                If EmailHelper.CleanJurusanCode(item.Value) = inferredCode Then
+                    targetJurusanId = item.Key
+                    Exit For
+                End If
+            Next
+        End If
+
+        If targetJurusanId > 0 Then
+            cmbJurusan.SelectedValue = targetJurusanId
+        End If
+
+        PerbaruiPilihanProdi()
+        If data.ProgramStudiId > 0 Then
+            cmbProdi.SelectedValue = data.ProgramStudiId
+        End If
+
         cmbStatusAkun.SelectedIndex = Math.Max(0, Array.IndexOf(_statusAkunDb, data.StatusAkun.ToLower()))
         lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah."
+
+        _isAutoEmail = False
     End Sub
 
 #End Region
@@ -68,6 +130,11 @@ Public Class FormDosen
             .AkunId = If(_isNew, 0, _dataLama.AkunId),
             .Nip = txtNip.Text.Trim(),
             .Nama = txtNama.Text.Trim(),
+            .JurusanId = FormHelper.GetSelectedId(cmbJurusan),
+            .NamaJurusan = cmbJurusan.Text,
+            .KodeJurusan = EmailHelper.CleanJurusanCode(cmbJurusan.Text).ToUpperInvariant(),
+            .ProgramStudiId = FormHelper.GetSelectedId(cmbProdi),
+            .NamaProdi = cmbProdi.Text,
             .Email = txtEmail.Text.Trim(),
             .Password = txtPassword.Text,
             .StatusAkun = _statusAkunDb(Math.Max(0, cmbStatusAkun.SelectedIndex))
@@ -75,7 +142,21 @@ Public Class FormDosen
     End Function
 
     Private Sub Simpan()
-        Dim hasil As OperationResult = AdminController.SimpanDosen(BacaIsianForm(), _isNew)
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbJurusan)
+        If jurusanId <= 0 Then
+            FormHelper.ShowWarning("Jurusan dosen wajib dipilih.")
+            cmbJurusan.Focus()
+            Return
+        End If
+
+        Dim prodiId As Long = FormHelper.GetSelectedId(cmbProdi)
+        If prodiId <= 0 Then
+            FormHelper.ShowWarning("Program studi asal dosen wajib dipilih.")
+            cmbProdi.Focus()
+            Return
+        End If
+
+        Dim hasil As OperationResult = AkunDosenController.SimpanDosen(BacaIsianForm(), _isNew)
 
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
@@ -89,6 +170,32 @@ Public Class FormDosen
 #End Region
 
 #Region "Event Handlers"
+
+    Private Sub txtNama_TextChanged(sender As Object, e As EventArgs) Handles txtNama.TextChanged
+        If Not _isInitializing AndAlso _isNew AndAlso _isAutoEmail Then
+            GenerateEmailOtomatis()
+        End If
+    End Sub
+
+    Private Sub cmbJurusan_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbJurusan.SelectedIndexChanged
+        If Not _isInitializing Then
+            PerbaruiPilihanProdi()
+            If _isNew AndAlso _isAutoEmail Then
+                GenerateEmailOtomatis()
+            End If
+        End If
+    End Sub
+
+    Private Sub btnGenerateEmail_Click(sender As Object, e As EventArgs) Handles btnGenerateEmail.Click
+        GenerateEmailOtomatis()
+        _isAutoEmail = True
+    End Sub
+
+    Private Sub txtEmail_TextChanged(sender As Object, e As EventArgs) Handles txtEmail.TextChanged
+        If ActiveControl Is txtEmail Then
+            _isAutoEmail = False
+        End If
+    End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
         Simpan()

@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Dasbor mahasiswa: ringkasan pengisian + daftar dosen yang perlu dievaluasi.
 ''' Mengklik sebuah dosen membuka halaman Isi EDOM untuk dosen itu.
 ''' </summary>
@@ -25,7 +25,7 @@ Public Class DasborMahasiswaPage
     End Sub
 
     Private Sub LoadData()
-        Dim tugas As List(Of TugasEvaluasiModel) = EvaluasiController.GetTugas()
+        Dim tugas As List(Of TugasEvaluasiModel) = DashboardMahasiswaController.GetTugas()
         Dim belum As Integer = tugas.Where(Function(t) t.Status = "belum").Count()
         Dim draft As Integer = tugas.Where(Function(t) t.Status = "draft").Count()
         Dim selesai As Integer = tugas.Where(Function(t) t.Status = "selesai").Count()
@@ -67,7 +67,7 @@ Public Class DasborMahasiswaPage
 
     ' Kartu "belum dievaluasi": buka dosen pertama yang belum diisi
     Private Sub statBelum_Click(sender As Object, e As EventArgs) Handles statBelum.Click
-        Dim pertama As TugasEvaluasiModel = EvaluasiController.GetTugas().FirstOrDefault(Function(t) t.Status <> "selesai")
+        Dim pertama As TugasEvaluasiModel = DashboardMahasiswaController.GetTugas().FirstOrDefault(Function(t) t.Status <> "selesai")
         If pertama IsNot Nothing Then
             RequestNavigate("isi", pertama.PengampuanId)
         Else

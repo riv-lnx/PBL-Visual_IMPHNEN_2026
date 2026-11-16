@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Form pengisian EDOM untuk SATU dosen (27 butir, skala 1-5) + kolom saran.
 '''   - Pilih dosen di ComboBox atas (atau datang dari Dasbor dengan dosen sudah terpilih).
 '''   - Pindah dosen / pindah halaman = jawaban yang belum dikirim disimpan otomatis sebagai draft.
@@ -8,7 +8,7 @@
 Public Class IsiEdomPage
 
     Private _tugas As New List(Of TugasEvaluasiModel)
-    Private _instrumen As New List(Of KompetensiEdomModel)
+    Private _instrumen As New List(Of KompetensiEdomDetailModel)
     Private _current As TugasEvaluasiModel
     Private _pilihan As New Dictionary(Of Long, Integer)          ' butirId -> nilai yang dipilih di layar
     Private ReadOnly _rowByButir As New Dictionary(Of Long, Control)
@@ -41,9 +41,9 @@ Public Class IsiEdomPage
     End Sub
 
     Public Overrides Sub OnPageShown()
-        _instrumen = EvaluasiController.GetInstrumen()
-        _total = EvaluasiController.TotalButir()
-        _tugas = EvaluasiController.GetTugas()
+        _instrumen = IsiEdomController.GetInstrumen()
+        _total = IsiEdomController.TotalButir()
+        _tugas = IsiEdomController.GetTugas()
         lblSkala.Text = BuatTeksSkala()
 
         ' Isi ComboBox, lalu pilih dosen yang diminta (atau yang pertama belum selesai)
@@ -82,7 +82,7 @@ Public Class IsiEdomPage
         _loading = True
         _current = t
         _locked = (t.Status = "selesai")
-        _pilihan = EvaluasiController.GetJawaban(t.PengampuanId)
+        _pilihan = IsiEdomController.GetJawaban(t.PengampuanId)
         _rowByButir.Clear()
 
         pnlForm.SuspendLayout()
@@ -93,17 +93,17 @@ Public Class IsiEdomPage
         items.Add(BuatSpacer(12))
 
         Dim pertama As Boolean = True
-        For Each k As KompetensiEdomModel In _instrumen
+        For Each k As KompetensiEdomDetailModel In _instrumen
             If Not pertama Then items.Add(BuatSpacer(14))
             pertama = False
             items.Add(BuatHeaderKompetensi(k))
-            For Each b As ButirEdomModel In k.Butir
+            For Each b As ButirEdomDetailModel In k.Butir
                 items.Add(BuatBarisButir(b))
             Next
         Next
 
         items.Add(BuatSpacer(14))
-        items.Add(BuatBlokKomentar(EvaluasiController.GetKomentar(t.PengampuanId)))
+        items.Add(BuatBlokKomentar(IsiEdomController.GetKomentar(t.PengampuanId)))
 
         TumpukDariAtas(pnlForm, items)
         pnlForm.ResumeLayout()
@@ -167,7 +167,7 @@ Public Class IsiEdomPage
         }
     End Function
 
-    Private Function BuatHeaderKompetensi(k As KompetensiEdomModel) As Control
+    Private Function BuatHeaderKompetensi(k As KompetensiEdomDetailModel) As Control
         Return New Label With {
             .Text = k.Kode & ".  " & k.Nama & "   (" & k.Butir.Count & " butir)",
             .Dock = DockStyle.Top,
@@ -181,7 +181,7 @@ Public Class IsiEdomPage
     End Function
 
     ''' <summary>Satu baris: pertanyaan di kiri, lima tombol 1-5 di kanan.</summary>
-    Private Function BuatBarisButir(b As ButirEdomModel) As Control
+    Private Function BuatBarisButir(b As ButirEdomDetailModel) As Control
         Dim tinggiBaris As Integer = Dp(60)
         Dim tinggiTombol As Integer = Dp(36)
 
@@ -254,7 +254,7 @@ Public Class IsiEdomPage
     End Function
 
     Private Function BuatTeksSkala() As String
-        Dim label As String() = EvaluasiController.GetSkala()
+        Dim label As String() = IsiEdomController.GetSkala()
         Dim bagian As New List(Of String)
         For i As Integer = 0 To label.Length - 1
             bagian.Add((i + 1) & " = " & label(i))
@@ -286,7 +286,7 @@ Public Class IsiEdomPage
     Private Sub btnDraft_Click(sender As Object, e As EventArgs) Handles btnDraft.Click
         If _current Is Nothing OrElse _locked Then Return
 
-        EvaluasiController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
+        IsiEdomController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
         RefreshTeksCombo()
         PerbaruiStatus()
         FormHelper.ShowInfo("Draft tersimpan. Anda bisa melanjutkan pengisian nanti.")
@@ -297,7 +297,7 @@ Public Class IsiEdomPage
 
         ' Semua butir wajib terisi
         If _pilihan.Count < _total Then
-            Dim kosong As ButirEdomModel = CariButirKosong()
+            Dim kosong As ButirEdomDetailModel = CariButirKosong()
             FormHelper.ShowWarning("Masih ada " & (_total - _pilihan.Count) & " butir yang belum dijawab (mulai dari nomor " &
                                    kosong.Nomor & ").", "Belum lengkap")
             Dim row As Control = Nothing
@@ -308,7 +308,7 @@ Public Class IsiEdomPage
         If Not FormHelper.Confirm("Kirim evaluasi untuk " & _current.NamaDosen & "?" & vbCrLf &
                                   "Setelah dikirim, jawaban tidak dapat diubah.", "Kirim Evaluasi") Then Return
 
-        Dim pesan As String = EvaluasiController.Kirim(_current.PengampuanId, _pilihan, KomentarSaatIni())
+        Dim pesan As String = IsiEdomController.Kirim(_current.PengampuanId, _pilihan, KomentarSaatIni())
         If pesan <> "" Then
             FormHelper.ShowWarning(pesan)
             Return
@@ -325,7 +325,7 @@ Public Class IsiEdomPage
 
     Private Sub SimpanOtomatis()
         If _current IsNot Nothing AndAlso Not _locked Then
-            EvaluasiController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
+            IsiEdomController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
             RefreshTeksCombo()
         End If
     End Sub
@@ -335,9 +335,9 @@ Public Class IsiEdomPage
         Return _txtKomentar.Text
     End Function
 
-    Private Function CariButirKosong() As ButirEdomModel
-        For Each k As KompetensiEdomModel In _instrumen
-            For Each b As ButirEdomModel In k.Butir
+    Private Function CariButirKosong() As ButirEdomDetailModel
+        For Each k As KompetensiEdomDetailModel In _instrumen
+            For Each b As ButirEdomDetailModel In k.Butir
                 If Not _pilihan.ContainsKey(b.Id) Then Return b
             Next
         Next

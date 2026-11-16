@@ -81,7 +81,8 @@ Partial Class HasilEdomAdminPage
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(110, 30)
         btnRefresh.TabIndex = 2
-        btnRefresh.Text = "Segarkan"
+        btnRefresh.Icon = IconKind.Refresh
+        btnRefresh.Text = "Refresh"
         ' 
         ' txtCari
         ' 

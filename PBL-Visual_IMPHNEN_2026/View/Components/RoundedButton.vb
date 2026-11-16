@@ -1,4 +1,9 @@
-﻿Imports System.ComponentModel
+Imports System.ComponentModel
+
+''' <summary>
+''' Tombol rounded modern dengan dukungan ikon bawaan Windows (Segoe Fluent / MDL2 Assets)
+''' yang anti-bug/tofu di Windows Forms, efek hover, klik, dan bayangan lembut.
+''' </summary>
 Public Class RoundedButton
 
     Inherits Button
@@ -7,6 +12,30 @@ Public Class RoundedButton
     Private _showShadow As Boolean = True
     Private _hover As Boolean = False
     Private _pressed As Boolean = False
+    Private _icon As IconKind = IconKind.None
+    Private _iconSpacing As Integer = 6
+
+    <Category("Rounded"), DefaultValue(GetType(IconKind), "None"), Description("Ikon bawaan Windows (Segoe Fluent / MDL2 Assets)")>
+    Public Property Icon As IconKind
+        Get
+            Return _icon
+        End Get
+        Set(value As IconKind)
+            _icon = value
+            Invalidate()
+        End Set
+    End Property
+
+    <Category("Rounded"), DefaultValue(6), Description("Jarak pixel antara ikon dan teks")>
+    Public Property IconSpacing As Integer
+        Get
+            Return _iconSpacing
+        End Get
+        Set(value As Integer)
+            _iconSpacing = value
+            Invalidate()
+        End Set
+    End Property
 
     <Category("Rounded"), DefaultValue(-1), Description("-1 = pil, 0 = persegi, lainnya = radius sudut (px)")>
     Public Property CornerRadius As Integer
@@ -64,11 +93,33 @@ Public Class RoundedButton
             RoundedHelper.FillRounded(g, br, body, radius)
         End Using
 
-        Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-            Using br As New SolidBrush(ForeColor)
-                g.DrawString(Text, Font, br, New RectangleF(body.X, body.Y, body.Width, body.Height), sf)
+        If _icon <> IconKind.None Then
+            Dim iconGlyph As String = IconHelper.GetGlyph(_icon)
+            Dim iconFont As Font = IconHelper.GetFont(Math.Max(9.0F, Me.Font.Size))
+            Dim iconSize As Size = TextRenderer.MeasureText(g, iconGlyph, iconFont, New Size(body.Width, body.Height), TextFormatFlags.NoPadding)
+
+            Dim hasText As Boolean = Not String.IsNullOrEmpty(Text)
+            Dim textSize As Size = If(hasText, TextRenderer.MeasureText(g, Text, Font, New Size(body.Width, body.Height), TextFormatFlags.NoPadding), Size.Empty)
+
+            Dim totalWidth As Integer = iconSize.Width + If(hasText, _iconSpacing + textSize.Width, 0)
+            Dim startX As Integer = body.X + Math.Max(0, (body.Width - totalWidth) \ 2)
+
+            Dim iconRect As New Rectangle(startX, body.Y, iconSize.Width, body.Height)
+            TextRenderer.DrawText(g, iconGlyph, iconFont, iconRect, ForeColor,
+                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+
+            If hasText Then
+                Dim textRect As New Rectangle(startX + iconSize.Width + _iconSpacing, body.Y, textSize.Width + 4, body.Height)
+                TextRenderer.DrawText(g, Text, Font, textRect, ForeColor,
+                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End If
+        Else
+            Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+                Using br As New SolidBrush(ForeColor)
+                    g.DrawString(Text, Font, br, New RectangleF(body.X, body.Y, body.Width, body.Height), sf)
+                End Using
             End Using
-        End Using
+        End If
     End Sub
 
     Protected Overrides Sub OnMouseEnter(e As EventArgs)

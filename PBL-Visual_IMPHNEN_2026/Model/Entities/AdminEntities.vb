@@ -1,13 +1,10 @@
 ''' <summary>
-''' Kumpulan model data untuk kebutuhan halaman Admin.
-''' Mengikuti arsitektur model aplikasi (POCO tanpa ketergantungan UI).
+''' Kumpulan entitas data (POCO / View Model) untuk kebutuhan halaman Admin.
+''' Berisi struktur data murni tanpa sintaks query database.
 ''' </summary>
 
-#Region "Model Dasbor Admin"
+#Region "Entitas Dasbor Admin"
 
-''' <summary>
-''' Ringkasan data statistik untuk halaman Dasbor Admin.
-''' </summary>
 Public Class AdminDashboardStatsModel
 
     Public Property TotalMahasiswa As Integer = 0
@@ -27,7 +24,6 @@ Public Class AdminDashboardStatsModel
     Public Property TanggalBukaEdom As Date? = New Date(2026, 11, 1)
     Public Property TanggalTutupEdom As Date? = New Date(2026, 12, 20)
 
-    ''' <summary>Label status EDOM untuk ditampilkan di layar.</summary>
     Public ReadOnly Property StatusEdomText As String
         Get
             Select Case StatusEdom.ToLower()
@@ -51,9 +47,6 @@ Public Class AdminDashboardStatsModel
 
 End Class
 
-''' <summary>
-''' Satu baris rekapitulasi pengisian EDOM per pengampuan (dosen + mata kuliah + kelas).
-''' </summary>
 Public Class RekapPengisianAdminModel
 
     Public Property PengampuanId As Long
@@ -66,14 +59,12 @@ Public Class RekapPengisianAdminModel
     Public Property JumlahResponden As Integer = 0
     Public Property PersenTerisi As Double = 0.0
 
-    ''' <summary>Label persentase (mis. "75%").</summary>
     Public ReadOnly Property PersenText As String
         Get
             Return PersenTerisi.ToString("0.#") & "%"
         End Get
     End Property
 
-    ''' <summary>Keterangan perbandingan responden/peserta.</summary>
     Public ReadOnly Property RasioText As String
         Get
             Return JumlahResponden & " dari " & JumlahPeserta & " mahasiswa"
@@ -84,23 +75,25 @@ End Class
 
 #End Region
 
-#Region "Model CRUD Mahasiswa & Dosen"
+#Region "Entitas CRUD Mahasiswa & Dosen"
 
-''' <summary>
-''' Model detail akun mahasiswa untuk keperluan CRUD.
-''' </summary>
 Public Class MahasiswaDetailModel
 
     Public Property MahasiswaId As Long = 0
     Public Property AkunId As Long = 0
     Public Property Nim As String = ""
     Public Property Nama As String = ""
+    Public Property Username As String = ""
     Public Property Email As String = ""
     Public Property Password As String = ""
+    Public Property JurusanId As Long = 0
+    Public Property NamaJurusan As String = ""
     Public Property ProgramStudiId As Long = 1
     Public Property NamaProdi As String = ""
-    Public Property KelasId As Long = 1
+    Public Property ProgramStudi As String = ""
+    Public Property KelasId As Long? = 1
     Public Property NamaKelas As String = ""
+    Public Property Kelas As String = ""
     Public Property Angkatan As Integer = 2024
     Public Property StatusAkun As String = "aktif"          ' aktif | nonaktif
     Public Property StatusMahasiswa As String = "aktif"     ' aktif | cuti | lulus | nonaktif
@@ -111,11 +104,14 @@ Public Class MahasiswaDetailModel
         End Get
     End Property
 
+    Public ReadOnly Property IsAktif As Boolean
+        Get
+            Return StatusAkun.ToLower() = "aktif"
+        End Get
+    End Property
+
 End Class
 
-''' <summary>
-''' Model detail akun dosen untuk keperluan CRUD.
-''' </summary>
 Public Class DosenDetailModel
 
     Public Property DosenId As Long = 0
@@ -125,6 +121,12 @@ Public Class DosenDetailModel
     Public Property Email As String = ""
     Public Property Password As String = ""
     Public Property StatusAkun As String = "aktif"          ' aktif | nonaktif
+    Public Property Username As String = ""
+    Public Property JurusanId As Long = 0
+    Public Property KodeJurusan As String = ""
+    Public Property NamaJurusan As String = ""
+    Public Property ProgramStudiId As Long = 0
+    Public Property NamaProdi As String = ""
 
     Public ReadOnly Property StatusText As String
         Get
@@ -132,11 +134,14 @@ Public Class DosenDetailModel
         End Get
     End Property
 
+    Public ReadOnly Property IsAktif As Boolean
+        Get
+            Return StatusAkun.ToLower() = "aktif"
+        End Get
+    End Property
+
 End Class
 
-''' <summary>
-''' Data akun pengguna (Admin, Dosen, Mahasiswa) umum.
-''' </summary>
 Public Class AkunPenggunaModel
 
     Public Property Id As Long
@@ -168,12 +173,9 @@ End Class
 
 #End Region
 
-#Region "Model Data Akademik & Periode"
+#Region "Entitas Data Akademik & Periode"
 
-''' <summary>
-''' Data lengkap periode akademik dan pengaturan waktu EDOM.
-''' </summary>
-Public Class PeriodeAkademikModel
+Public Class PeriodeAkademikDetailModel
 
     Public Property Id As Long = 1
     Public Property TahunAjaran As String = "2026/2027"
@@ -185,7 +187,16 @@ Public Class PeriodeAkademikModel
     Public Property TanggalBukaEdom As Date? = New Date(2026, 11, 1)
     Public Property TanggalTutupEdom As Date? = New Date(2026, 12, 20)
     Public Property InstrumenEdomId As Long? = 1
-    Public Property NamaInstrumenEdom As String = "Instrumen Standar EDOM"
+    Public Property NamaInstrumen As String = "Instrumen Standar EDOM"
+
+    Public Property NamaInstrumenEdom As String
+        Get
+            Return NamaInstrumen
+        End Get
+        Set(value As String)
+            NamaInstrumen = value
+        End Set
+    End Property
 
     Public ReadOnly Property StatusPeriodeText As String
         Get
@@ -204,7 +215,6 @@ Public Class PeriodeAkademikModel
         End Get
     End Property
 
-    ''' <summary>Label periode, mis. "2026/2027 Ganjil".</summary>
     Public ReadOnly Property NamaPeriode As String
         Get
             If String.IsNullOrEmpty(Semester) Then Return TahunAjaran
@@ -212,7 +222,6 @@ Public Class PeriodeAkademikModel
         End Get
     End Property
 
-    ''' <summary>Rentang jadwal pengisian, mis. "01 Nov 2026 s.d. 20 Des 2026".</summary>
     Public ReadOnly Property RentangWaktuText As String
         Get
             If TanggalBukaEdom.HasValue AndAlso TanggalTutupEdom.HasValue Then
@@ -222,10 +231,6 @@ Public Class PeriodeAkademikModel
         End Get
     End Property
 
-    ''' <summary>
-    ''' True bila mahasiswa BOLEH mengisi EDOM saat ini:
-    ''' status "dibuka" DAN hari ini berada di antara tanggal buka dan tanggal tutup (inklusif).
-    ''' </summary>
     Public ReadOnly Property IsPengisianDibuka As Boolean
         Get
             If StatusEdom.ToLower() <> "dibuka" Then Return False
@@ -234,60 +239,49 @@ Public Class PeriodeAkademikModel
         End Get
     End Property
 
-    ''' <summary>Keterangan singkat kondisi pengisian saat ini (untuk ditampilkan ke admin / mahasiswa).</summary>
-    Public ReadOnly Property KeteranganPengisian As String
-        Get
-            Select Case StatusEdom.ToLower()
-                Case "dibuka"
-                    If Not TanggalBukaEdom.HasValue OrElse Not TanggalTutupEdom.HasValue Then Return "Status dibuka, tetapi jadwal belum lengkap."
-                    If Date.Today < TanggalBukaEdom.Value.Date Then Return "Pengisian akan dimulai " & TanggalBukaEdom.Value.ToString("dd MMM yyyy") & "."
-                    If Date.Today > TanggalTutupEdom.Value.Date Then Return "Jadwal pengisian sudah berakhir pada " & TanggalTutupEdom.Value.ToString("dd MMM yyyy") & "."
-                    Dim sisa As Integer = CInt((TanggalTutupEdom.Value.Date - Date.Today).TotalDays)
-                    Return "Pengisian sedang berlangsung, sisa " & sisa & " hari."
-                Case "ditutup" : Return "Pengisian EDOM sudah ditutup oleh admin."
-                Case "dipublikasi" : Return "Pengisian selesai dan hasil EDOM sudah dipublikasikan."
-                Case Else : Return "Pengisian EDOM belum dibuka oleh admin."
-            End Select
-        End Get
-    End Property
-
 End Class
 
-''' <summary>
-''' Model entitas data akademik (Jurusan, Prodi, Kelas, Mata Kuliah, Pengampuan).
-''' </summary>
-Public Class DataAkademikItemModel
-
-    Public Property Kategori As String = ""     ' Jurusan | Program Studi | Kelas | Mata Kuliah | Pengampuan
-    Public Property Kode As String = ""
-    Public Property Nama As String = ""
-    Public Property Keterangan As String = ""
-
-End Class
-
-''' <summary>
-''' Model detail kelas per program studi.
-''' </summary>
 Public Class KelasDetailModel
 
     Public Property Id As Long = 0
+    Public Property JurusanId As Long = 0
     Public Property ProgramStudiId As Long = 1
     Public Property NamaProdi As String = ""
     Public Property NamaJurusan As String = ""
     Public Property NamaKelas As String = ""
     Public Property JumlahMahasiswa As Integer = 0
 
+    Public Property ProgramStudi As String
+        Get
+            Return NamaProdi
+        End Get
+        Set(value As String)
+            NamaProdi = value
+        End Set
+    End Property
+
+    Public Property Nama As String
+        Get
+            Return NamaKelas
+        End Get
+        Set(value As String)
+            NamaKelas = value
+        End Set
+    End Property
+
 End Class
 
-''' <summary>
-''' Model master mata kuliah.
-''' </summary>
 Public Class MataKuliahDetailModel
 
     Public Property Id As Long = 0
     Public Property Kode As String = ""
     Public Property Nama As String = ""
     Public Property Sks As Integer = 3
+    Public Property JurusanId As Long = 0
+    Public Property NamaJurusan As String = ""
+    Public Property ProgramStudiId As Long = 0
+    Public Property NamaProdi As String = ""
+    Public Property JumlahPengampuan As Integer = 0
 
     Public ReadOnly Property SksText As String
         Get
@@ -297,28 +291,52 @@ Public Class MataKuliahDetailModel
 
 End Class
 
-''' <summary>
-''' Model penetapan pengampuan dosen mengajar mata kuliah tertentu di kelas tertentu pada suatu periode.
-''' Mendukung team teaching (satu kelas dan mata kuliah dapat diajar lebih dari satu dosen).
-''' Setiap penetapan dosen menjadi satu formulir evaluasi tersendiri.
-''' </summary>
 Public Class PengampuanDetailModel
 
     Public Property Id As Long = 0
     Public Property PeriodeAkademikId As Long = 1
     Public Property NamaPeriode As String = ""
+    Public Property TahunAjaran As String = ""
+    Public Property Semester As String = ""
     Public Property KelasId As Long = 1
     Public Property NamaKelas As String = ""
+    Public Property Kelas As String
+        Get
+            Return NamaKelas
+        End Get
+        Set(value As String)
+            NamaKelas = value
+        End Set
+    End Property
     Public Property ProgramStudiId As Long = 1
     Public Property NamaProdi As String = ""
+    Public Property ProgramStudi As String
+        Get
+            Return NamaProdi
+        End Get
+        Set(value As String)
+            NamaProdi = value
+        End Set
+    End Property
     Public Property MataKuliahId As Long = 1
     Public Property KodeMataKuliah As String = ""
     Public Property NamaMataKuliah As String = ""
+    Public Property MataKuliah As String
+        Get
+            Return NamaMataKuliah
+        End Get
+        Set(value As String)
+            NamaMataKuliah = value
+        End Set
+    End Property
+    Public Property Sks As Integer = 3
     Public Property DosenId As Long = 1
     Public Property NipDosen As String = ""
     Public Property NamaDosen As String = ""
     Public Property IsTeamTeaching As Boolean = False
     Public Property JumlahDosenTeam As Integer = 1
+    Public Property JumlahPeserta As Integer = 0
+    Public Property JumlahResponden As Integer = 0
 
     Public ReadOnly Property StatusTeamTeachingText As String
         Get
@@ -334,33 +352,136 @@ Public Class PengampuanDetailModel
 
 End Class
 
-''' <summary>
-''' Model pilihan instrumen EDOM untuk ComboBox periode akademik.
-''' </summary>
-Public Class InstrumenPilihanModel
+Public Class DropdownItemModel
+    Implements IConvertible
 
-    Public Property Id As Long = 0
-    Public Property Nama As String = ""
+    Public Property Key As Long
+    Public Property Value As String
+
+    Public Sub New(key As Long, value As String)
+        Me.Key = key
+        Me.Value = value
+    End Sub
+
+    Public Overloads Overrides Function ToString() As String
+        Return Value
+    End Function
+
+    ' --- Implementasi IConvertible agar Convert.ToInt64 / CLng selalu aman ---
+    Public Function GetTypeCode() As TypeCode Implements IConvertible.GetTypeCode
+        Return TypeCode.Int64
+    End Function
+
+    Public Function ToBoolean(provider As IFormatProvider) As Boolean Implements IConvertible.ToBoolean
+        Return Key <> 0
+    End Function
+
+    Public Function ToByte(provider As IFormatProvider) As Byte Implements IConvertible.ToByte
+        Return CByte(Key)
+    End Function
+
+    Public Function ToChar(provider As IFormatProvider) As Char Implements IConvertible.ToChar
+        Return Convert.ToChar(Key)
+    End Function
+
+    Public Function ToDateTime(provider As IFormatProvider) As Date Implements IConvertible.ToDateTime
+        Return Date.MinValue
+    End Function
+
+    Public Function ToDecimal(provider As IFormatProvider) As Decimal Implements IConvertible.ToDecimal
+        Return CDec(Key)
+    End Function
+
+    Public Function ToDouble(provider As IFormatProvider) As Double Implements IConvertible.ToDouble
+        Return CDbl(Key)
+    End Function
+
+    Public Function ToInt16(provider As IFormatProvider) As Short Implements IConvertible.ToInt16
+        Return CShort(Key)
+    End Function
+
+    Public Function ToInt32(provider As IFormatProvider) As Integer Implements IConvertible.ToInt32
+        Return CInt(Key)
+    End Function
+
+    Public Function ToInt64(provider As IFormatProvider) As Long Implements IConvertible.ToInt64
+        Return Key
+    End Function
+
+    Public Function ToSByte(provider As IFormatProvider) As SByte Implements IConvertible.ToSByte
+        Return CSByte(Key)
+    End Function
+
+    Public Function ToSingle(provider As IFormatProvider) As Single Implements IConvertible.ToSingle
+        Return CSng(Key)
+    End Function
+
+    Public Overloads Function ToString(provider As IFormatProvider) As String Implements IConvertible.ToString
+        Return Value
+    End Function
+
+    Public Function ToType(conversionType As Type, provider As IFormatProvider) As Object Implements IConvertible.ToType
+        If conversionType = GetType(Long) Then Return Key
+        If conversionType = GetType(Integer) Then Return CInt(Key)
+        If conversionType = GetType(String) Then Return Value
+        Return Convert.ChangeType(Key, conversionType, provider)
+    End Function
+
+    Public Function ToUInt16(provider As IFormatProvider) As UShort Implements IConvertible.ToUInt16
+        Return CUShort(Key)
+    End Function
+
+    Public Function ToUInt32(provider As IFormatProvider) As UInteger Implements IConvertible.ToUInt32
+        Return CUInt(Key)
+    End Function
+
+    Public Function ToUInt64(provider As IFormatProvider) As ULong Implements IConvertible.ToUInt64
+        Return CULng(Key)
+    End Function
 
 End Class
 
 #End Region
 
-#Region "Model Hasil EDOM"
+#Region "Entitas Hasil EDOM Admin"
 
-''' <summary>
-''' Rekapitulasi hasil penilaian EDOM per dosen dan mata kuliah.
-''' </summary>
 Public Class HasilEdomDosenModel
 
+    Public Property PeriodeAkademikId As Long
+    Public Property TahunAjaran As String = ""
+    Public Property Semester As String = ""
+    Public Property StatusEdom As String = ""
+    Public Property DosenId As Long
     Public Property PengampuanId As Long
     Public Property NamaDosen As String = ""
     Public Property Nip As String = ""
+    Public Property KodeMataKuliah As String = ""
     Public Property MataKuliah As String = ""
     Public Property Kelas As String = ""
     Public Property JumlahResponden As Integer = 0
+    Public Property JumlahMahasiswa As Integer = 0
+    Public Property KompetensiPedagogik As Double?
+    Public Property KompetensiProfesional As Double?
+    Public Property KompetensiKepribadian As Double?
+    Public Property KompetensiSosial As Double?
+    Public Property NilaiEdom As Double?
     Public Property SkorRataRata As Double = 0.0
     Public Property Predikat As String = "Baik"
+    Public Property Kategori As String = "Baik"
+
+End Class
+
+Public Class StatistikHasilEdomModel
+
+    Public Property TotalPengampuan As Integer = 0
+    Public Property TotalDosen As Integer = 0
+    Public Property RataRataKeseluruhan As Double = 0.0
+    Public Property NilaiTertinggi As Double = 0.0
+    Public Property NilaiTerendah As Double = 0.0
+    Public Property JumlahSangatBaik As Integer = 0
+    Public Property JumlahBaik As Integer = 0
+    Public Property JumlahCukup As Integer = 0
+    Public Property JumlahKurang As Integer = 0
 
 End Class
 

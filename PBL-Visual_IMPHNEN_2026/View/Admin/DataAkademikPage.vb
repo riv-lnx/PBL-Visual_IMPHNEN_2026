@@ -49,25 +49,29 @@ Public Class DataAkademikPage
         gridPeriode.Columns("colJadwalEdom").FillWeight = 18
         gridPeriode.Columns("colRentangKalender").FillWeight = 15
 
-        ' Grid Kelas
+        ' Grid Kelas (Hierarki: Jurusan -> Program Studi -> Kelas)
+        gridKelas.Columns.Add("colJurusanKelas", "Jurusan")
         gridKelas.Columns.Add("colProdiKelas", "Program Studi")
         gridKelas.Columns.Add("colNamaKelas", "Nama Kelas")
-        gridKelas.Columns.Add("colFakultasKelas", "Jurusan / Departemen")
         gridKelas.Columns.Add("colJumlahMhs", "Jumlah Mahasiswa")
 
-        gridKelas.Columns("colProdiKelas").FillWeight = 35
-        gridKelas.Columns("colNamaKelas").FillWeight = 25
-        gridKelas.Columns("colFakultasKelas").FillWeight = 25
-        gridKelas.Columns("colJumlahMhs").FillWeight = 15
+        gridKelas.Columns("colJurusanKelas").FillWeight = 28
+        gridKelas.Columns("colProdiKelas").FillWeight = 32
+        gridKelas.Columns("colNamaKelas").FillWeight = 22
+        gridKelas.Columns("colJumlahMhs").FillWeight = 18
 
         ' Grid Mata Kuliah
+        gridMatkul.Columns.Add("colJurusanMatkul", "Jurusan")
+        gridMatkul.Columns.Add("colProdiMatkul", "Program Studi")
         gridMatkul.Columns.Add("colKodeMatkul", "Kode Mata Kuliah")
         gridMatkul.Columns.Add("colNamaMatkul", "Nama Mata Kuliah")
         gridMatkul.Columns.Add("colSksMatkul", "Bobot SKS")
 
-        gridMatkul.Columns("colKodeMatkul").FillWeight = 20
-        gridMatkul.Columns("colNamaMatkul").FillWeight = 60
-        gridMatkul.Columns("colSksMatkul").FillWeight = 20
+        gridMatkul.Columns("colJurusanMatkul").FillWeight = 22
+        gridMatkul.Columns("colProdiMatkul").FillWeight = 24
+        gridMatkul.Columns("colKodeMatkul").FillWeight = 16
+        gridMatkul.Columns("colNamaMatkul").FillWeight = 28
+        gridMatkul.Columns("colSksMatkul").FillWeight = 10
 
         ' Grid Pengampuan
         gridPengampuan.Columns.Add("colPeriodePeng", "Periode")
@@ -83,6 +87,14 @@ Public Class DataAkademikPage
         gridPengampuan.Columns("colDosenPeng").FillWeight = 26
         gridPengampuan.Columns("colTeamPeng").FillWeight = 14
         gridPengampuan.Columns("colFormulirPeng").FillWeight = 12
+
+        GridHelper.StyleGrid(gridPeriode)
+        GridHelper.StyleGrid(gridKelas)
+        GridHelper.StyleGrid(gridMatkul)
+        GridHelper.StyleGrid(gridPengampuan)
+
+        GridHelper.AttachStatusPills(gridPeriode, "colStatusPeriode", "colStatusEdom")
+        GridHelper.AttachStatusPills(gridPengampuan, "colTeamPeng")
     End Sub
 
 #End Region
@@ -102,11 +114,6 @@ Public Class DataAkademikPage
     End Property
 
     Public Overrides Sub OnPageShown()
-        GridHelper.StyleGrid(gridPeriode)
-        GridHelper.StyleGrid(gridKelas)
-        GridHelper.StyleGrid(gridMatkul)
-        GridHelper.StyleGrid(gridPengampuan)
-
         MuatPilihanFilter()
         PilihTab(_activeTab)
     End Sub
@@ -114,34 +121,52 @@ Public Class DataAkademikPage
     Private Sub MuatPilihanFilter()
         _isInitializing = True
 
-        ' Filter Prodi di tab Kelas
-        Dim listProdiKelas = New List(Of KeyValuePair(Of Long, String)) From {
-            New KeyValuePair(Of Long, String)(0, "Semua Program Studi")
+        ' Filter Jurusan di tab Kelas
+        Dim listJurusanKelas As New List(Of DropdownItemModel) From {
+            New DropdownItemModel(0, "Semua Jurusan")
         }
-        listProdiKelas.AddRange(AdminController.GetPilihanProdi())
-        cmbFilterProdiKelas.DisplayMember = "Value"
-        cmbFilterProdiKelas.ValueMember = "Key"
-        cmbFilterProdiKelas.DataSource = listProdiKelas
+        listJurusanKelas.AddRange(DataAkademikController.GetPilihanJurusan())
+        cmbFilterJurusanKelas.DisplayMember = "Value"
+        cmbFilterJurusanKelas.ValueMember = "Key"
+        cmbFilterJurusanKelas.DataSource = listJurusanKelas
+
+        ' Filter Prodi di tab Kelas (menyesuaikan Jurusan)
+        PerbaruiFilterProdiKelas()
 
         ' Filter Periode di tab Pengampuan
-        Dim listPeriodePeng = New List(Of KeyValuePair(Of Long, String)) From {
-            New KeyValuePair(Of Long, String)(0, "Semua Periode")
+        Dim listPeriodePeng As New List(Of DropdownItemModel) From {
+            New DropdownItemModel(0, "Semua Periode")
         }
-        listPeriodePeng.AddRange(AdminController.GetPilihanPeriode())
+        listPeriodePeng.AddRange(DataAkademikController.GetPilihanPeriode())
         cmbFilterPeriodePeng.DisplayMember = "Value"
         cmbFilterPeriodePeng.ValueMember = "Key"
         cmbFilterPeriodePeng.DataSource = listPeriodePeng
 
         ' Filter Kelas di tab Pengampuan
-        Dim listKelasPeng = New List(Of KeyValuePair(Of Long, String)) From {
-            New KeyValuePair(Of Long, String)(0, "Semua Kelas")
+        Dim listKelasPeng As New List(Of DropdownItemModel) From {
+            New DropdownItemModel(0, "Semua Kelas")
         }
-        listKelasPeng.AddRange(AdminController.GetPilihanKelas())
+        listKelasPeng.AddRange(DataAkademikController.GetPilihanKelas())
         cmbFilterKelasPeng.DisplayMember = "Value"
         cmbFilterKelasPeng.ValueMember = "Key"
         cmbFilterKelasPeng.DataSource = listKelasPeng
 
         _isInitializing = False
+    End Sub
+
+    Private Sub PerbaruiFilterProdiKelas()
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbFilterJurusanKelas)
+        Dim listProdiKelas As New List(Of DropdownItemModel) From {
+            New DropdownItemModel(0, "Semua Program Studi")
+        }
+        If jurusanId > 0 Then
+            listProdiKelas.AddRange(DataAkademikController.GetPilihanProdiByJurusan(jurusanId))
+        Else
+            listProdiKelas.AddRange(DataAkademikController.GetPilihanProdi())
+        End If
+        cmbFilterProdiKelas.DisplayMember = "Value"
+        cmbFilterProdiKelas.ValueMember = "Key"
+        cmbFilterProdiKelas.DataSource = listProdiKelas
     End Sub
 
 #End Region
@@ -229,7 +254,7 @@ Public Class DataAkademikPage
 
     Private Sub MuatDataPeriode()
         Dim kw As String = txtCariPeriode.Text.Trim()
-        Dim daftar = AdminController.GetDaftarPeriode(kw)
+        Dim daftar = DataAkademikController.GetDaftarPeriode(kw)
 
         gridPeriode.Rows.Clear()
         For Each p In daftar
@@ -246,8 +271,6 @@ Public Class DataAkademikPage
             gridPeriode.Rows(rowIndex).Tag = p
 
             If p.Status.ToLower() = "aktif" Then
-                gridPeriode.Rows(rowIndex).DefaultCellStyle.BackColor = AppTheme.BadgeSuccessBack
-                gridPeriode.Rows(rowIndex).DefaultCellStyle.ForeColor = AppTheme.BadgeSuccessFore
                 gridPeriode.Rows(rowIndex).DefaultCellStyle.Font = New Font(gridPeriode.Font, FontStyle.Bold)
             End If
         Next
@@ -291,7 +314,7 @@ Public Class DataAkademikPage
                               "Hanya satu periode yang boleh berstatus aktif. Periode lain yang aktif saat ini akan otomatis dinonaktifkan."
         If Not FormHelper.Confirm(pesan, "Aktifkan Periode Akademik") Then Return
 
-        Dim hasil = AdminController.SetPeriodeAktif(terpilih.Id)
+        Dim hasil = DataAkademikController.SetPeriodeAktif(terpilih.Id)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Periode Diaktifkan")
             MuatDataPeriode()
@@ -310,7 +333,7 @@ Public Class DataAkademikPage
                               "Data periode akademik akan dihapus permanen."
         If Not FormHelper.Confirm(pesan, "Hapus Periode") Then Return
 
-        Dim hasil = AdminController.HapusPeriodeAkademik(terpilih.Id)
+        Dim hasil = DataAkademikController.HapusPeriodeAkademik(terpilih.Id)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             MuatDataPeriode()
@@ -320,12 +343,12 @@ Public Class DataAkademikPage
         End If
     End Sub
 
-    Private Function GetPeriodeTerpilih() As PeriodeAkademikModel
+    Private Function GetPeriodeTerpilih() As PeriodeAkademikDetailModel
         If gridPeriode.CurrentRow Is Nothing OrElse Not gridPeriode.CurrentRow.Selected Then
             FormHelper.ShowWarning("Pilih salah satu periode pada tabel terlebih dahulu.")
             Return Nothing
         End If
-        Return TryCast(gridPeriode.CurrentRow.Tag, PeriodeAkademikModel)
+        Return TryCast(gridPeriode.CurrentRow.Tag, PeriodeAkademikDetailModel)
     End Function
 
     Private Sub btnTambahPeriode_Click(sender As Object, e As EventArgs) Handles btnTambahPeriode.Click
@@ -362,20 +385,18 @@ Public Class DataAkademikPage
 #Region "Fitur 2: Kelas per Program Studi"
 
     Private Sub MuatDataKelas()
-        Dim prodiId As Long = 0
-        If cmbFilterProdiKelas.SelectedValue IsNot Nothing AndAlso TypeOf cmbFilterProdiKelas.SelectedValue Is Long Then
-            prodiId = CLng(cmbFilterProdiKelas.SelectedValue)
-        End If
+        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbFilterJurusanKelas)
+        Dim prodiId As Long = FormHelper.GetSelectedId(cmbFilterProdiKelas)
 
         Dim kw As String = txtCariKelas.Text.Trim()
-        Dim daftar = AdminController.GetDaftarKelas(prodiId, kw)
+        Dim daftar = DataAkademikController.GetDaftarKelas(jurusanId, prodiId, kw)
 
         gridKelas.Rows.Clear()
         For Each k In daftar
             Dim rowIndex = gridKelas.Rows.Add(
+                k.NamaJurusan,
                 k.NamaProdi,
                 k.NamaKelas,
-                k.NamaJurusan,
                 k.JumlahMahasiswa & " Mahasiswa"
             )
             gridKelas.Rows(rowIndex).Tag = k
@@ -414,7 +435,7 @@ Public Class DataAkademikPage
                               terpilih.NamaKelas & " (" & terpilih.NamaProdi & ")"
         If Not FormHelper.Confirm(pesan, "Hapus Kelas") Then Return
 
-        Dim hasil = AdminController.HapusKelas(terpilih.Id)
+        Dim hasil = DataAkademikController.HapusKelas(terpilih.Id)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             MuatDataKelas()
@@ -446,8 +467,17 @@ Public Class DataAkademikPage
 
     Private Sub btnRefreshKelas_Click(sender As Object, e As EventArgs) Handles btnRefreshKelas.Click
         txtCariKelas.Clear()
+        cmbFilterJurusanKelas.SelectedIndex = 0
+        PerbaruiFilterProdiKelas()
         cmbFilterProdiKelas.SelectedIndex = 0
         MuatDataKelas()
+    End Sub
+
+    Private Sub cmbFilterJurusanKelas_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterJurusanKelas.SelectedIndexChanged
+        If Not _isInitializing Then
+            PerbaruiFilterProdiKelas()
+            MuatDataKelas()
+        End If
     End Sub
 
     Private Sub cmbFilterProdiKelas_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterProdiKelas.SelectedIndexChanged
@@ -468,11 +498,13 @@ Public Class DataAkademikPage
 
     Private Sub MuatDataMatkul()
         Dim kw As String = txtCariMatkul.Text.Trim()
-        Dim daftar = AdminController.GetDaftarMataKuliah(kw)
+        Dim daftar = DataAkademikController.GetDaftarMataKuliah(kw)
 
         gridMatkul.Rows.Clear()
         For Each m In daftar
             Dim rowIndex = gridMatkul.Rows.Add(
+                If(String.IsNullOrEmpty(m.NamaJurusan), "-", m.NamaJurusan),
+                If(String.IsNullOrEmpty(m.NamaProdi), "-", m.NamaProdi),
                 m.Kode,
                 m.Nama,
                 m.SksText
@@ -511,7 +543,7 @@ Public Class DataAkademikPage
                               terpilih.Kode & " - " & terpilih.Nama
         If Not FormHelper.Confirm(pesan, "Hapus Mata Kuliah") Then Return
 
-        Dim hasil = AdminController.HapusMataKuliah(terpilih.Id)
+        Dim hasil = DataAkademikController.HapusMataKuliah(terpilih.Id)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             MuatDataMatkul()
@@ -558,18 +590,11 @@ Public Class DataAkademikPage
 #Region "Fitur 4: Pengampuan Dosen (Team Teaching)"
 
     Private Sub MuatDataPengampuan()
-        Dim periodeId As Long = 0
-        If cmbFilterPeriodePeng.SelectedValue IsNot Nothing AndAlso TypeOf cmbFilterPeriodePeng.SelectedValue Is Long Then
-            periodeId = CLng(cmbFilterPeriodePeng.SelectedValue)
-        End If
-
-        Dim kelasId As Long = 0
-        If cmbFilterKelasPeng.SelectedValue IsNot Nothing AndAlso TypeOf cmbFilterKelasPeng.SelectedValue Is Long Then
-            kelasId = CLng(cmbFilterKelasPeng.SelectedValue)
-        End If
+        Dim periodeId As Long = FormHelper.GetSelectedId(cmbFilterPeriodePeng)
+        Dim kelasId As Long = FormHelper.GetSelectedId(cmbFilterKelasPeng)
 
         Dim kw As String = txtCariPeng.Text.Trim()
-        Dim daftar = AdminController.GetDaftarPengampuan(periodeId, kelasId, kw)
+        Dim daftar = DataAkademikController.GetDaftarPengampuan(periodeId, kelasId, kw)
 
         gridPengampuan.Rows.Clear()
         For Each p In daftar
@@ -582,10 +607,6 @@ Public Class DataAkademikPage
                 p.InfoFormulirText
             )
             gridPengampuan.Rows(rowIndex).Tag = p
-
-            If p.IsTeamTeaching Then
-                gridPengampuan.Rows(rowIndex).DefaultCellStyle.ForeColor = Color.FromArgb(0, 102, 204)
-            End If
         Next
 
         gridPengampuan.ClearSelection()
@@ -622,7 +643,7 @@ Public Class DataAkademikPage
                               "Formulir evaluasi dosen ini akan dihapus dari mahasiswa terkait."
         If Not FormHelper.Confirm(pesan, "Hapus Pengampuan") Then Return
 
-        Dim hasil = AdminController.HapusPengampuan(terpilih.Id)
+        Dim hasil = DataAkademikController.HapusPengampuan(terpilih.Id)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             MuatDataPengampuan()

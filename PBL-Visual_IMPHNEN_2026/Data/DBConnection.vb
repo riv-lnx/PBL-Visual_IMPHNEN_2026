@@ -1,31 +1,25 @@
-﻿' Pusat koneksi database.
+' Pusat koneksi dan eksekusi SQL yang terhubung dengan modul koneksi.vb.
 Imports MySql.Data.MySqlClient
 
 Public Class DBConnection
 
-    Private Shared ReadOnly _connectionString As String =
-    "Server=localhost;Port=3306;Database=db_edom;" &
-    "Uid=root;Pwd=;SslMode=None;AllowPublicKeyRetrieval=True;"
+    Private Shared ReadOnly _koneksi As New koneksi()
 
+    ''' <summary>
+    ''' Mengambil instance MySqlConnection dari kelas koneksi (koneksi.vb).
+    ''' </summary>
     Public Shared Function GetConnection() As MySqlConnection
-        Return New MySqlConnection(_connectionString)
+        Return _koneksi.GetConn()
     End Function
 
-    ' Database connection test function
-    Public Shared Function TestConnection(ByRef errorMessage As String) As Boolean
-        Try
-            Using conn = GetConnection()
-                conn.Open()
-            End Using
-            errorMessage = ""
-            Return True
-        Catch ex As Exception
-            errorMessage = ex.Message
-            Return False
-        End Try
-    End Function
+    ''' <summary>
+    ''' Menjalankan pengecekan koneksi menggunakan modul koneksi.vb.
+    ''' </summary>
+    Public Shared Sub CekKoneksi()
+        _koneksi.CekKoneksi()
+    End Sub
 
-    ' Executes a SQL query and returns the result as a DataTable.
+    ''' <summary>Menjalankan query SELECT dan mengembalikan hasilnya dalam bentuk DataTable.</summary>
     Public Shared Function ExecuteQuery(sql As String, ParamArray parameters() As MySqlParameter) As DataTable
         Dim dt As New DataTable()
         Using conn = GetConnection()
@@ -39,7 +33,7 @@ Public Class DBConnection
         Return dt
     End Function
 
-    ' Executes a SQL command that does not return any data (e.g., INSERT, UPDATE, DELETE).
+    ''' <summary>Menjalankan perintah SQL non-query (INSERT, UPDATE, DELETE).</summary>
     Public Shared Function ExecuteNonQuery(sql As String, ParamArray parameters() As MySqlParameter) As Integer
         Using conn = GetConnection()
             conn.Open()
@@ -50,7 +44,7 @@ Public Class DBConnection
         End Using
     End Function
 
-    ' Executes a SQL command that returns a single value.
+    ''' <summary>Menjalankan perintah SQL dan mengembalikan nilai tunggal (skalar).</summary>
     Public Shared Function ExecuteScalar(sql As String, ParamArray parameters() As MySqlParameter) As Object
         Using conn = GetConnection()
             conn.Open()
@@ -60,4 +54,5 @@ Public Class DBConnection
             End Using
         End Using
     End Function
+
 End Class

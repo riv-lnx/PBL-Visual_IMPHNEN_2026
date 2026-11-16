@@ -150,6 +150,7 @@ Partial Class FormButirEdom
         btnBatal.Name = "btnBatal"
         btnBatal.Size = New Size(110, 36)
         btnBatal.TabIndex = 1
+        btnBatal.Icon = IconKind.Cancel
         btnBatal.Text = "Batal"
         ' 
         ' btnSimpan
@@ -162,6 +163,7 @@ Partial Class FormButirEdom
         btnSimpan.Name = "btnSimpan"
         btnSimpan.Size = New Size(120, 36)
         btnSimpan.TabIndex = 0
+        btnSimpan.Icon = IconKind.Save
         btnSimpan.Text = "Simpan"
         ' 
         ' FormButirEdom

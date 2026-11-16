@@ -5,7 +5,7 @@ Public Class FormPengaturanEdom
 
 #Region "Fields / State"
 
-    Private _periode As PeriodeAkademikModel
+    Private _periode As PeriodeAkademikDetailModel
     Private ReadOnly _statusKeys As String() = {"belum_dibuka", "dibuka", "ditutup", "dipublikasi"}
 
 #End Region
@@ -17,7 +17,14 @@ Public Class FormPengaturanEdom
     End Sub
 
     Private Sub FormPengaturanEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        _periode = AdminController.GetPeriodeAktif()
+        _periode = DataAkademikController.GetPeriodeAktif()
+
+        If _periode Is Nothing Then
+            FormHelper.ShowWarning("Tidak ada periode akademik yang berstatus aktif saat ini." & vbCrLf &
+                                   "Silakan tentukan atau aktifkan salah satu periode terlebih dahulu di menu Data Akademik.", "Periode Belum Aktif")
+            BeginInvoke(New Action(Sub() Me.Close()))
+            Return
+        End If
 
         txtPeriode.Text = _periode.NamaPeriode & " (ID: " & _periode.Id & ")"
 
@@ -69,7 +76,7 @@ Public Class FormPengaturanEdom
             Return
         End If
 
-        Dim hasil = AdminController.UpdateWaktuEdom(_periode.Id, statusDipilih, tglBuka, tglTutup)
+        Dim hasil = DataAkademikController.UpdateWaktuEdom(_periode.Id, statusDipilih, tglBuka, tglTutup)
         If hasil.Success Then
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             DialogResult = DialogResult.OK
