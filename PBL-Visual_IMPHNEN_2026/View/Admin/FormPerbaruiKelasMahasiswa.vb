@@ -112,7 +112,7 @@ Public Class FormPerbaruiKelasMahasiswa
 
         If Tag IsNot Nothing AndAlso TypeOf Tag Is Long Then
             Dim targetId As Long = CLng(Tag)
-            If targetId > 0 Then cmbKelasAsal.SelectedValue = targetId
+            If targetId > 0 Then FormHelper.SetSelectedId(cmbKelasAsal, targetId)
         End If
 
         If cmbKelasTujuan.Items.Count > 1 Then

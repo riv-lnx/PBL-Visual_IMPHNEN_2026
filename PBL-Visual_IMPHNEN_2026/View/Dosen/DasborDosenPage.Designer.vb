@@ -71,6 +71,7 @@ Partial Class DasborDosenPage
         ' 
         ' statMatkul
         ' 
+        statMatkul.AccentColor = Color.FromArgb(0, 70, 132)
         statMatkul.ActionText = "Lihat daftar"
         statMatkul.Caption = "Mata kuliah diampu semester ini"
         statMatkul.Dock = DockStyle.Fill
@@ -79,9 +80,11 @@ Partial Class DasborDosenPage
         statMatkul.Name = "statMatkul"
         statMatkul.Size = New Size(474, 128)
         statMatkul.TabIndex = 0
+        statMatkul.ValueColor = Color.FromArgb(0, 70, 132)
         ' 
         ' statResponden
         ' 
+        statResponden.AccentColor = Color.FromArgb(16, 185, 129)
         statResponden.ActionText = "Progres EDOM"
         statResponden.Caption = "Mahasiswa yang telah mengisi"
         statResponden.Dock = DockStyle.Fill
@@ -90,9 +93,11 @@ Partial Class DasborDosenPage
         statResponden.Name = "statResponden"
         statResponden.Size = New Size(474, 128)
         statResponden.TabIndex = 1
+        statResponden.ValueColor = Color.FromArgb(21, 128, 61)
         ' 
         ' statSkor
         ' 
+        statSkor.AccentColor = Color.FromArgb(245, 158, 11)
         statSkor.ActionText = "Detail hasil"
         statSkor.Caption = "Skor rata-rata evaluasi"
         statSkor.Dock = DockStyle.Fill
@@ -101,6 +106,7 @@ Partial Class DasborDosenPage
         statSkor.Name = "statSkor"
         statSkor.Size = New Size(490, 128)
         statSkor.TabIndex = 2
+        statSkor.ValueColor = Color.FromArgb(180, 83, 9)
         ' 
         ' cardProgress
         ' 

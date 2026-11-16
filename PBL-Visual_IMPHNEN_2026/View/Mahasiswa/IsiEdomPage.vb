@@ -1,9 +1,11 @@
 ''' <summary>
-''' Form pengisian EDOM untuk SATU dosen (27 butir, skala 1-5) + kolom saran.
-'''   - Pilih dosen di ComboBox atas (atau datang dari Dasbor dengan dosen sudah terpilih).
-'''   - Pindah dosen / pindah halaman = jawaban yang belum dikirim disimpan otomatis sebagai draft.
-'''   - Setelah dikirim, form terkunci (hanya bisa dilihat).
-''' Isi form (judul kompetensi, baris butir, tombol 1-5) dibuat lewat kode, karena jumlahnya mengikuti instrumen.
+''' Form pengisian EDOM mahasiswa per Kompetensi (Pedagogik, Profesional, Kepribadian, Sosial).
+''' Fitur:
+'''   - Pengisian terbagi rapi per Kompetensi (multi-step / wizard).
+'''   - Tab/Pill navigasi di bagian atas menunjukkan status terjawab per kompetensi (✓ jika selesai).
+'''   - Tombol Sebelumnya, Simpan Draft, dan Lanjut per kompetensi.
+'''   - Kolom saran/kritik dan tombol Kirim Evaluasi berada pada kompetensi terakhir.
+'''   - Validasi kelengkapan butir saat hendak melanjutkan ke kompetensi berikutnya.
 ''' </summary>
 Public Class IsiEdomPage
 
@@ -12,6 +14,8 @@ Public Class IsiEdomPage
     Private _current As TugasEvaluasiModel
     Private _pilihan As New Dictionary(Of Long, Integer)          ' butirId -> nilai yang dipilih di layar
     Private ReadOnly _rowByButir As New Dictionary(Of Long, Control)
+    Private ReadOnly _stepButtons As New List(Of Button)
+    Private _currentKompIndex As Integer = 0
     Private _txtKomentar As TextBox
     Private _pendingId As Long = 0
     Private _total As Integer = 0
@@ -32,7 +36,7 @@ Public Class IsiEdomPage
 
     Public Overrides ReadOnly Property PageSubtitle As String
         Get
-            Return "Nilai setiap dosen yang mengajar Anda pada semester ini"
+            Return "Nilai setiap dosen yang mengajar Anda pada semester ini per kompetensi"
         End Get
     End Property
 
@@ -76,40 +80,146 @@ Public Class IsiEdomPage
 
 #End Region
 
-#Region "Membangun form"
+#Region "Membangun Form Per Kompetensi"
 
     Private Sub TampilkanForm(t As TugasEvaluasiModel)
         _loading = True
         _current = t
         _locked = (t.Status = "selesai")
         _pilihan = IsiEdomController.GetJawaban(t.PengampuanId)
+
+        ' Temukan kompetensi pertama yang belum selesai diisi (jika ada)
+        _currentKompIndex = 0
+        If Not _locked Then
+            For i As Integer = 0 To _instrumen.Count - 1
+                Dim k = _instrumen(i)
+                If HitungTerjawabKompetensi(k) < k.Butir.Count Then
+                    _currentKompIndex = i
+                    Exit For
+                End If
+            Next
+        End If
+
+        BangunStepHeader()
+        TampilkanKompetensi(_currentKompIndex)
+        _loading = False
+    End Sub
+
+    Private Sub BangunStepHeader()
+        pnlStepHeader.SuspendLayout()
+        pnlStepHeader.Controls.Clear()
+        _stepButtons.Clear()
+
+        For i As Integer = 0 To _instrumen.Count - 1
+            Dim stepIdx As Integer = i
+            Dim k As KompetensiEdomDetailModel = _instrumen(i)
+
+            Dim btn As New Button With {
+                .Height = Dp(34),
+                .FlatStyle = FlatStyle.Flat,
+                .Font = New Font("Arial", 8.5F, FontStyle.Regular),
+                .Cursor = Cursors.Hand,
+                .Margin = New Padding(0, 2, Dp(8), 2),
+                .Tag = stepIdx,
+                .UseVisualStyleBackColor = False
+            }
+            btn.FlatAppearance.BorderSize = 1
+
+            AddHandler btn.Click, Sub(s, ev)
+                                      If _currentKompIndex <> stepIdx Then
+                                          If Not _locked Then SimpanOtomatis()
+                                          TampilkanKompetensi(stepIdx)
+                                      End If
+                                  End Sub
+
+            _stepButtons.Add(btn)
+            pnlStepHeader.Controls.Add(btn)
+        Next
+
+        PerbaruiTampilanStepHeader()
+        pnlStepHeader.ResumeLayout()
+    End Sub
+
+    Private Sub PerbaruiTampilanStepHeader()
+        For i As Integer = 0 To _stepButtons.Count - 1
+            If i >= _instrumen.Count Then Exit For
+            Dim btn As Button = _stepButtons(i)
+            Dim k As KompetensiEdomDetailModel = _instrumen(i)
+            Dim terjawab As Integer = HitungTerjawabKompetensi(k)
+            Dim selesai As Boolean = (terjawab >= k.Butir.Count AndAlso k.Butir.Count > 0)
+            Dim judulKomp As String = k.Nama.Replace("Kompetensi ", "")
+            Dim infoTeks As String = (i + 1) & ". " & judulKomp & " (" & terjawab & "/" & k.Butir.Count & ")"
+
+            If i = _currentKompIndex Then
+                btn.Text = "▶ " & infoTeks
+                btn.BackColor = AppTheme.Primary
+                btn.ForeColor = Color.White
+                btn.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+                btn.FlatAppearance.BorderColor = AppTheme.Primary
+            ElseIf selesai Then
+                btn.Text = "✓ " & infoTeks
+                btn.BackColor = Color.FromArgb(232, 245, 233)
+                btn.ForeColor = Color.FromArgb(46, 125, 50)
+                btn.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+                btn.FlatAppearance.BorderColor = Color.FromArgb(165, 214, 167)
+            Else
+                btn.Text = infoTeks
+                btn.BackColor = Color.FromArgb(243, 244, 246)
+                btn.ForeColor = Color.FromArgb(75, 85, 99)
+                btn.Font = New Font("Arial", 8.5F, FontStyle.Regular)
+                btn.FlatAppearance.BorderColor = Color.FromArgb(229, 231, 235)
+            End If
+
+            Dim textSize = TextRenderer.MeasureText(btn.Text, btn.Font)
+            btn.Width = textSize.Width + Dp(20)
+        Next
+    End Sub
+
+    Private Function HitungTerjawabKompetensi(k As KompetensiEdomDetailModel) As Integer
+        Dim count As Integer = 0
+        For Each b In k.Butir
+            If _pilihan.ContainsKey(b.Id) Then count += 1
+        Next
+        Return count
+    End Function
+
+    Private Sub TampilkanKompetensi(kompIdx As Integer)
+        If _instrumen.Count = 0 Then
+            TampilkanKosong()
+            Return
+        End If
+
+        _loading = True
+        _currentKompIndex = Math.Max(0, Math.Min(_instrumen.Count - 1, kompIdx))
+        Dim k As KompetensiEdomDetailModel = _instrumen(_currentKompIndex)
         _rowByButir.Clear()
 
+        Dim komentarTeks As String = KomentarSaatIni()
         pnlForm.SuspendLayout()
         KosongkanForm()
 
         Dim items As New List(Of Control)
         items.Add(BuatInfoAnonim())
-        items.Add(BuatSpacer(12))
+        items.Add(BuatSpacer(10))
+        items.Add(BuatHeaderKompetensi(k))
 
-        Dim pertama As Boolean = True
-        For Each k As KompetensiEdomDetailModel In _instrumen
-            If Not pertama Then items.Add(BuatSpacer(14))
-            pertama = False
-            items.Add(BuatHeaderKompetensi(k))
-            For Each b As ButirEdomDetailModel In k.Butir
-                items.Add(BuatBarisButir(b))
-            Next
+        For Each b As ButirEdomDetailModel In k.Butir
+            items.Add(BuatBarisButir(b))
         Next
 
-        items.Add(BuatSpacer(14))
-        items.Add(BuatBlokKomentar(IsiEdomController.GetKomentar(t.PengampuanId)))
+        ' Jika berada di kompetensi terakhir, sertakan kolom kritik & saran
+        If _currentKompIndex = _instrumen.Count - 1 Then
+            items.Add(BuatSpacer(14))
+            Dim teks As String = If(Not String.IsNullOrEmpty(komentarTeks), komentarTeks, IsiEdomController.GetKomentar(_current.PengampuanId))
+            items.Add(BuatBlokKomentar(teks))
+        End If
 
         TumpukDariAtas(pnlForm, items)
         pnlForm.ResumeLayout()
         pnlForm.AutoScrollPosition = New Point(0, 0)
 
         _loading = False
+        PerbaruiTampilanStepHeader()
         PerbaruiStatus()
     End Sub
 
@@ -129,8 +239,11 @@ Public Class IsiEdomPage
         pnlForm.Controls.Add(lbl)
         pnlForm.ResumeLayout()
 
+        pnlStepHeader.Controls.Clear()
         lblStatus.Text = ""
         lblProgress.Text = ""
+        btnSebelumnya.Visible = False
+        btnLanjut.Visible = False
         btnDraft.Visible = False
         btnKirim.Visible = False
     End Sub
@@ -144,7 +257,6 @@ Public Class IsiEdomPage
         _txtKomentar = Nothing
     End Sub
 
-    ''' <summary>Dock = Top menumpuk dari kontrol yang ditambahkan TERAKHIR, jadi tambahkan dari bawah ke atas.</summary>
     Private Sub TumpukDariAtas(host As Control, urutanTampil As List(Of Control))
         For i As Integer = urutanTampil.Count - 1 To 0 Step -1
             host.Controls.Add(urutanTampil(i))
@@ -157,7 +269,7 @@ Public Class IsiEdomPage
 
     Private Function BuatInfoAnonim() As Control
         Return New Label With {
-            .Text = "Jawaban Anda bersifat anonim. Dosen hanya melihat hasil gabungan seluruh mahasiswa.",
+            .Text = "🔒 Jawaban Anda bersifat anonim. Dosen hanya melihat rekapitulasi penilaian gabungan seluruh mahasiswa.",
             .Dock = DockStyle.Top,
             .Height = Dp(36),
             .BackColor = AppTheme.SurfaceMuted,
@@ -168,36 +280,41 @@ Public Class IsiEdomPage
     End Function
 
     Private Function BuatHeaderKompetensi(k As KompetensiEdomDetailModel) As Control
-        Return New Label With {
-            .Text = k.Kode & ".  " & k.Nama & "   (" & k.Butir.Count & " butir)",
-            .Dock = DockStyle.Top,
-            .Height = Dp(38),
-            .BackColor = AppTheme.Secondary,
+        Dim pnl As New Panel With {.Height = Dp(44), .Dock = DockStyle.Top, .BackColor = AppTheme.Secondary}
+        Dim lblTitle As New Label With {
+            .Text = "Langkah " & (_currentKompIndex + 1) & " dari " & _instrumen.Count & ":  " & k.Kode & ". " & k.Nama & " (" & k.Butir.Count & " butir)",
+            .Dock = DockStyle.Fill,
             .ForeColor = AppTheme.Primary,
-            .Font = New Font(Font, FontStyle.Bold),
+            .Font = New Font(Font.FontFamily, 9.75F, FontStyle.Bold),
             .TextAlign = ContentAlignment.MiddleLeft,
             .Padding = New Padding(Dp(12), 0, 0, 0)
         }
+        pnl.Controls.Add(lblTitle)
+        Return pnl
     End Function
 
-    ''' <summary>Satu baris: pertanyaan di kiri, lima tombol 1-5 di kanan.</summary>
     Private Function BuatBarisButir(b As ButirEdomDetailModel) As Control
-        Dim tinggiBaris As Integer = Dp(60)
+        Dim tinggiBaris As Integer = Dp(64)
         Dim tinggiTombol As Integer = Dp(36)
 
-        Dim row As New Panel With {.Height = tinggiBaris, .Dock = DockStyle.Top, .BackColor = AppTheme.Surface}
+        Dim nilaiLama As Integer = 0
+        _pilihan.TryGetValue(b.Id, nilaiLama)
+
+        Dim row As New Panel With {
+            .Height = tinggiBaris,
+            .Dock = DockStyle.Top,
+            .BackColor = If(nilaiLama > 0, Color.FromArgb(246, 250, 254), AppTheme.Surface)
+        }
         Dim garis As New Panel With {.Height = 1, .Dock = DockStyle.Bottom, .BackColor = AppTheme.Border}
-        Dim opsi As New Panel With {.Width = Dp(5 * 46 + 12), .Dock = DockStyle.Right, .BackColor = AppTheme.Surface}
+        Dim opsi As New Panel With {.Width = Dp(5 * 46 + 12), .Dock = DockStyle.Right, .BackColor = Color.Transparent}
         Dim lbl As New Label With {
             .Text = b.Nomor & ".  " & b.Pertanyaan,
             .Dock = DockStyle.Fill,
             .TextAlign = ContentAlignment.MiddleLeft,
             .ForeColor = AppTheme.TextDark,
-            .Padding = New Padding(Dp(8), 0, Dp(8), 0)
+            .Padding = New Padding(Dp(12), 0, Dp(8), 0),
+            .Font = New Font(Font.FontFamily, 9.25F, FontStyle.Regular)
         }
-
-        Dim nilaiLama As Integer = 0
-        _pilihan.TryGetValue(b.Id, nilaiLama)
 
         For v As Integer = 1 To 5
             Dim rb As New RadioButton With {
@@ -212,7 +329,8 @@ Public Class IsiEdomPage
                 .Location = New Point(Dp(6 + (v - 1) * 46), (tinggiBaris - tinggiTombol) \ 2),
                 .Tag = b.Id,
                 .AutoCheck = Not _locked,
-                .Cursor = If(_locked, Cursors.Default, Cursors.Hand)
+                .Cursor = If(_locked, Cursors.Default, Cursors.Hand),
+                .Font = New Font(Font.FontFamily, 9.5F, FontStyle.Bold)
             }
             rb.FlatAppearance.BorderColor = AppTheme.Border
             rb.FlatAppearance.CheckedBackColor = AppTheme.Primary
@@ -220,7 +338,10 @@ Public Class IsiEdomPage
             AddHandler rb.CheckedChanged, AddressOf Radio_CheckedChanged
             opsi.Controls.Add(rb)
 
-            If nilaiLama = v Then rb.Checked = True      ' _loading = True, jadi tidak dicatat ulang
+            If nilaiLama = v Then
+                rb.Checked = True
+                rb.ForeColor = Color.White
+            End If
         Next
 
         row.Controls.Add(lbl)
@@ -233,7 +354,7 @@ Public Class IsiEdomPage
     Private Function BuatBlokKomentar(teks As String) As Control
         Dim blok As New Panel With {.Height = Dp(170), .Dock = DockStyle.Top, .BackColor = AppTheme.Surface}
         Dim lbl As New Label With {
-            .Text = "Saran / kritik untuk dosen (opsional)",
+            .Text = "Saran / kritik konstruktif untuk dosen (opsional)",
             .Dock = DockStyle.Top,
             .Height = Dp(28),
             .Font = New Font(Font, FontStyle.Bold),
@@ -257,21 +378,30 @@ Public Class IsiEdomPage
         Dim label As String() = IsiEdomController.GetSkala()
         Dim bagian As New List(Of String)
         For i As Integer = 0 To label.Length - 1
-            bagian.Add((i + 1) & " = " & label(i))
+            bagian.Add("[" & (i + 1) & "] " & label(i))
         Next
-        Return "Skala penilaian:    " & String.Join("     ", bagian)
+        Return "Keterangan Skala Nilai:   " & String.Join("   •   ", bagian)
     End Function
 
 #End Region
 
-#Region "Event"
+#Region "Event & Navigasi Antar Kompetensi"
 
     Private Sub Radio_CheckedChanged(sender As Object, e As EventArgs)
         Dim rb As RadioButton = DirectCast(sender, RadioButton)
         rb.ForeColor = If(rb.Checked, Color.White, AppTheme.TextDark)
 
         If _loading OrElse Not rb.Checked Then Return
-        _pilihan(CLng(rb.Tag)) = CInt(rb.Text)
+        Dim butirId = CLng(rb.Tag)
+        _pilihan(butirId) = CInt(rb.Text)
+
+        ' Berikan sorotan lembut pada baris saat telah dijawab
+        Dim rowCtrl As Control = Nothing
+        If _rowByButir.TryGetValue(butirId, rowCtrl) Then
+            rowCtrl.BackColor = Color.FromArgb(246, 250, 254)
+        End If
+
+        PerbaruiTampilanStepHeader()
         PerbaruiStatus()
     End Sub
 
@@ -283,6 +413,35 @@ Public Class IsiEdomPage
         If t IsNot Nothing Then TampilkanForm(t)
     End Sub
 
+    Private Sub btnSebelumnya_Click(sender As Object, e As EventArgs) Handles btnSebelumnya.Click
+        If _currentKompIndex > 0 Then
+            If Not _locked Then SimpanOtomatis()
+            TampilkanKompetensi(_currentKompIndex - 1)
+        End If
+    End Sub
+
+    Private Sub btnLanjut_Click(sender As Object, e As EventArgs) Handles btnLanjut.Click
+        If _current Is Nothing Then Return
+
+        ' Cek apakah seluruh butir pada kompetensi saat ini sudah dijawab
+        Dim k = _instrumen(_currentKompIndex)
+        Dim belumJawab = k.Butir.Where(Function(b) Not _pilihan.ContainsKey(b.Id)).ToList()
+
+        If belumJawab.Count > 0 AndAlso Not _locked Then
+            FormHelper.ShowWarning("Masih ada " & belumJawab.Count & " butir pada " & k.Nama & " yang belum dijawab." & vbCrLf & vbCrLf &
+                                   "Silakan lengkapi butir penilaian mulai dari nomor " & belumJawab(0).Nomor & " sebelum lanjut ke kompetensi berikutnya.", "Kompetensi Belum Lengkap")
+            Dim row As Control = Nothing
+            If _rowByButir.TryGetValue(belumJawab(0).Id, row) Then pnlForm.ScrollControlIntoView(row)
+            Return
+        End If
+
+        If Not _locked Then SimpanOtomatis()
+
+        If _currentKompIndex < _instrumen.Count - 1 Then
+            TampilkanKompetensi(_currentKompIndex + 1)
+        End If
+    End Sub
+
     Private Sub btnDraft_Click(sender As Object, e As EventArgs) Handles btnDraft.Click
         If _current Is Nothing OrElse _locked Then Return
 
@@ -292,6 +451,7 @@ Public Class IsiEdomPage
                 _current.Status = "draft"
             End If
             RefreshTeksCombo()
+            PerbaruiTampilanStepHeader()
             PerbaruiStatus()
             FormHelper.ShowInfo("Draft evaluasi berhasil disimpan ke database. Anda dapat melanjutkan pengisian nanti.", "Draft Disimpan")
         Catch ex As Exception
@@ -302,12 +462,24 @@ Public Class IsiEdomPage
     Private Sub btnKirim_Click(sender As Object, e As EventArgs) Handles btnKirim.Click
         If _current Is Nothing OrElse _locked Then Return
 
-        ' Semua butir wajib terisi
+        ' Periksa apakah seluruh butir di semua kompetensi sudah terisi
         If _pilihan.Count < _total Then
             Dim kosong As ButirEdomDetailModel = CariButirKosong()
             Dim noKosong As Integer = If(kosong IsNot Nothing, kosong.Nomor, 1)
+
+            ' Arahkan otomatis ke tab kompetensi tempat butir kosong berada
+            If kosong IsNot Nothing Then
+                For i As Integer = 0 To _instrumen.Count - 1
+                    If _instrumen(i).Butir.Any(Function(b) b.Id = kosong.Id) Then
+                        TampilkanKompetensi(i)
+                        Exit For
+                    End If
+                Next
+            End If
+
             FormHelper.ShowWarning("Masih ada " & (_total - _pilihan.Count) & " butir yang belum dijawab (mulai dari nomor " &
-                                   noKosong & ").", "Belum Lengkap")
+                                   noKosong & ")." & vbCrLf &
+                                   "Semua kompetensi wajib dijawab lengkap sebelum evaluasi dikirim.", "Belum Lengkap")
             If kosong IsNot Nothing Then
                 Dim row As Control = Nothing
                 If _rowByButir.TryGetValue(kosong.Id, row) Then pnlForm.ScrollControlIntoView(row)
@@ -315,7 +487,7 @@ Public Class IsiEdomPage
             Return
         End If
 
-        If Not FormHelper.Confirm("Kirim evaluasi untuk " & _current.NamaDosen & "?" & vbCrLf &
+        If Not FormHelper.Confirm("Kirim evaluasi untuk " & _current.NamaDosen & "?" & vbCrLf & vbCrLf &
                                   "Setelah dikirim, jawaban akan tersimpan permanen di database dan tidak dapat diubah.", "Kirim Evaluasi") Then Return
 
         Dim pesan As String = IsiEdomController.Kirim(_current.PengampuanId, _pilihan, KomentarSaatIni())
@@ -327,7 +499,7 @@ Public Class IsiEdomPage
         _current.Status = "selesai"
         _locked = True
         RefreshTeksCombo()
-        TampilkanForm(_current)
+        TampilkanKompetensi(_currentKompIndex)
         FormHelper.ShowInfo("Evaluasi berhasil dikirim dan tersimpan di database. Terima kasih atas partisipasi Anda!", "Berhasil")
     End Sub
 
@@ -381,11 +553,23 @@ Public Class IsiEdomPage
         If _locked Then
             lblProgress.Text = "Evaluasi ini sudah dikirim dan tidak dapat diubah."
         Else
-            lblProgress.Text = _pilihan.Count & " dari " & _total & " butir terjawab"
+            Dim k = If(_instrumen.Count > _currentKompIndex, _instrumen(_currentKompIndex), Nothing)
+            Dim terjawabKomp As Integer = If(k IsNot Nothing, HitungTerjawabKompetensi(k), 0)
+            Dim totalKomp As Integer = If(k IsNot Nothing, k.Butir.Count, 0)
+            Dim namaKomp As String = If(k IsNot Nothing, k.Nama, "")
+
+            lblProgress.Text = "Langkah " & (_currentKompIndex + 1) & " dari " & _instrumen.Count & ": " &
+                               namaKomp & " (" & terjawabKomp & "/" & totalKomp & " butir terjawab)  •  Total: " &
+                               _pilihan.Count & " dari " & _total & " butir"
         End If
 
+        btnSebelumnya.Visible = (_instrumen.Count > 1)
+        btnSebelumnya.Enabled = (_currentKompIndex > 0)
+
+        Dim isLastStep As Boolean = (_currentKompIndex >= _instrumen.Count - 1)
+        btnLanjut.Visible = Not isLastStep
+        btnKirim.Visible = isLastStep AndAlso Not _locked
         btnDraft.Visible = Not _locked
-        btnKirim.Visible = Not _locked
     End Sub
 
 #End Region

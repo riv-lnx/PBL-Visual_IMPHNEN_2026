@@ -1,6 +1,9 @@
+Imports System.IO
+Imports System.Text
+
 ''' <summary>
 ''' Halaman Hasil EDOM Dosen: menampilkan hasil evaluasi mahasiswa secara transparan per butir kuesioner
-''' untuk setiap mata kuliah yang diampu, dengan rata-rata penilaian 1-5.
+''' untuk setiap mata kuliah yang diampu, ringkasan capaian 4 kompetensi, dan masukan/saran anonim mahasiswa.
 ''' </summary>
 Public Class HasilEdomDosenPage
 
@@ -15,8 +18,11 @@ Public Class HasilEdomDosenPage
 
     Public Sub New()
         InitializeComponent()
+        SetupGridColumns()
+    End Sub
 
-        ' Setup kolom DataGridView
+    Private Sub SetupGridColumns()
+        gridHasil.Columns.Clear()
         gridHasil.Columns.Add("colNo", "No")
         gridHasil.Columns.Add("colKompetensi", "Kompetensi")
         gridHasil.Columns.Add("colPertanyaan", "Indikator / Pernyataan Evaluasi")
@@ -28,6 +34,9 @@ Public Class HasilEdomDosenPage
         gridHasil.Columns("colPertanyaan").FillWeight = 48
         gridHasil.Columns("colSkor").FillWeight = 12
         gridHasil.Columns("colPredikat").FillWeight = 12
+
+        GridHelper.StyleGrid(gridHasil)
+        GridHelper.AttachStatusPills(gridHasil, "colPredikat")
     End Sub
 
 #End Region
@@ -42,7 +51,7 @@ Public Class HasilEdomDosenPage
 
     Public Overrides ReadOnly Property PageSubtitle As String
         Get
-            Return "Rincian penilaian mahasiswa per butir indikator evaluasi"
+            Return "Rincian penilaian mahasiswa, capaian kompetensi, dan masukan konstruktif"
         End Get
     End Property
 
@@ -53,7 +62,6 @@ Public Class HasilEdomDosenPage
     End Sub
 
     Public Overrides Sub OnPageShown()
-        GridHelper.StyleGrid(gridHasil)
         LoadPilihanPengampuan()
     End Sub
 
@@ -74,7 +82,7 @@ Public Class HasilEdomDosenPage
             cmbPengampuan.Items.Add("Tidak ada mata kuliah")
             cmbPengampuan.SelectedIndex = 0
             gridHasil.Rows.Clear()
-            hdrHasil.SideText = "0 indikator"
+            pnlKomentar.Controls.Clear()
             Return
         End If
 
@@ -98,6 +106,23 @@ Public Class HasilEdomDosenPage
         Dim terpilih = _pengampuanList(cmbPengampuan.SelectedIndex)
         Dim listButir = HasilEdomDosenController.GetDetailHasilButir(terpilih.PengampuanId)
 
+        ' 1. Perbarui Kartu Statistik
+        statResponden.Value = terpilih.JumlahResponden & " / " & terpilih.JumlahPeserta & " Mhs (" & terpilih.PersenTerisi.ToString("0.#") & "%)"
+        statSkorRataRata.Value = If(terpilih.SkorRataRata > 0, terpilih.SkorRataRata.ToString("0.00") & " / 5.00", "-")
+        statPredikat.Value = terpilih.Predikat
+
+        ' 2. Hitung Rata-Rata Kompetensi
+        Dim ped = listButir.Where(Function(b) b.Kompetensi.ToLower().Contains("pedagogik") AndAlso b.SkorRataRata > 0).Select(Function(b) b.SkorRataRata).ToList()
+        Dim prof = listButir.Where(Function(b) b.Kompetensi.ToLower().Contains("profesional") AndAlso b.SkorRataRata > 0).Select(Function(b) b.SkorRataRata).ToList()
+        Dim kep = listButir.Where(Function(b) b.Kompetensi.ToLower().Contains("kepribadian") AndAlso b.SkorRataRata > 0).Select(Function(b) b.SkorRataRata).ToList()
+        Dim sos = listButir.Where(Function(b) b.Kompetensi.ToLower().Contains("sosial") AndAlso b.SkorRataRata > 0).Select(Function(b) b.SkorRataRata).ToList()
+
+        barPedagogik.Score = If(ped.Count > 0, Math.Round(ped.Average(), 2), 0.0)
+        barProfesional.Score = If(prof.Count > 0, Math.Round(prof.Average(), 2), 0.0)
+        barKepribadian.Score = If(kep.Count > 0, Math.Round(kep.Average(), 2), 0.0)
+        barSosial.Score = If(sos.Count > 0, Math.Round(sos.Average(), 2), 0.0)
+
+        ' 3. Muat DataGridView Butir
         gridHasil.Rows.Clear()
         For Each b In listButir
             Dim predikat As String = "Belum Ada Nilai"
@@ -111,24 +136,53 @@ Public Class HasilEdomDosenPage
                 predikat = "Kurang"
             End If
 
-            Dim rowIndex As Integer = gridHasil.Rows.Add(
+            gridHasil.Rows.Add(
                 b.NomorButir.ToString(),
                 b.Kompetensi,
                 b.Pertanyaan,
                 If(b.SkorRataRata > 0, b.SkorRataRata.ToString("0.00"), "-"),
                 predikat
             )
-
-            If predikat = "Sangat Baik" Then
-                gridHasil.Rows(rowIndex).DefaultCellStyle.ForeColor = AppTheme.Success
-            ElseIf predikat = "Kurang" Then
-                gridHasil.Rows(rowIndex).DefaultCellStyle.ForeColor = AppTheme.Danger
-            End If
         Next
 
+        GridHelper.EnableSorting(gridHasil)
         gridHasil.ClearSelection()
-        hdrHasil.SideText = "Responden: " & terpilih.JumlahResponden & " dari " & terpilih.JumlahPeserta & " mhs  *  Rata-rata: " &
-                            If(terpilih.SkorRataRata > 0, terpilih.SkorRataRata.ToString("0.00"), "-")
+
+        ' 4. Muat Masukan & Ulasan Mahasiswa
+        LoadKomentar(terpilih.PengampuanId)
+    End Sub
+
+    Private Sub LoadKomentar(pengampuanId As Long)
+        pnlKomentar.SuspendLayout()
+        pnlKomentar.Controls.Clear()
+
+        Dim daftar = HasilEdomDosenController.GetDaftarKomentarPengampuan(pengampuanId)
+        tabKomentar.Text = " Masukan & Ulasan Mahasiswa (" & daftar.Count & ") "
+
+        If daftar.Count = 0 Then
+            Dim lblEmpty As New Label With {
+                .Text = "Belum ada saran atau masukan tertulis dari mahasiswa untuk mata kuliah dan kelas ini.",
+                .Dock = DockStyle.Fill,
+                .TextAlign = ContentAlignment.MiddleCenter,
+                .Font = New Font("Arial", 10.0F, FontStyle.Italic),
+                .ForeColor = Color.FromArgb(148, 163, 184)
+            }
+            pnlKomentar.Controls.Add(lblEmpty)
+        Else
+            For i As Integer = daftar.Count - 1 To 0 Step -1
+                Dim k = daftar(i)
+                Dim card As New FeedbackCard With {
+                    .Komentar = k.Komentar,
+                    .MataKuliah = k.MataKuliah,
+                    .Kelas = k.Kelas,
+                    .Tanggal = k.DikirimPada.ToString("dd MMM yyyy, HH:mm"),
+                    .Dock = DockStyle.Top
+                }
+                pnlKomentar.Controls.Add(card)
+            Next
+        End If
+
+        pnlKomentar.ResumeLayout()
     End Sub
 
 #End Region
@@ -141,6 +195,48 @@ Public Class HasilEdomDosenPage
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
         LoadPilihanPengampuan()
+    End Sub
+
+    Private Sub btnEkspor_Click(sender As Object, e As EventArgs) Handles btnEkspor.Click
+        If _pengampuanList.Count = 0 OrElse cmbPengampuan.SelectedIndex < 0 Then
+            FormHelper.ShowWarning("Tidak ada data mata kuliah yang dapat diekspor.", "Peringatan")
+            Return
+        End If
+
+        Dim terpilih = _pengampuanList(cmbPengampuan.SelectedIndex)
+        Dim listButir = HasilEdomDosenController.GetDetailHasilButir(terpilih.PengampuanId)
+
+        Using sfd As New SaveFileDialog()
+            sfd.Filter = "CSV File (*.csv)|*.csv"
+            Dim safeMk = terpilih.MataKuliah.Replace(" ", "_").Replace(".", "").Replace("/", "-")
+            sfd.FileName = "Hasil_EDOM_" & safeMk & "_" & terpilih.Kelas & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
+            If sfd.ShowDialog() = DialogResult.OK Then
+                Try
+                    Dim sb As New StringBuilder()
+                    sb.AppendLine("HASIL EVALUASI DOSEN (EDOM) - DOSEN")
+                    sb.AppendLine("Mata Kuliah:,""" & terpilih.MataKuliah & """")
+                    sb.AppendLine("Kode MK:,""" & terpilih.KodeMataKuliah & """")
+                    sb.AppendLine("Kelas:,""" & terpilih.Kelas & """")
+                    sb.AppendLine("Responden:,""" & terpilih.JumlahResponden & " dari " & terpilih.JumlahPeserta & " mahasiswa (" & terpilih.PersenTerisi.ToString("0.#") & "%)""")
+                    sb.AppendLine("Skor Rata-Rata:," & terpilih.SkorRataRata.ToString("0.00") & " / 5.00")
+                    sb.AppendLine("Predikat:,""" & terpilih.Predikat & """")
+                    sb.AppendLine()
+                    sb.AppendLine("No,Kompetensi,Indikator Pernyataan,Skor Rata-Rata,Kategori Nilai")
+
+                    For Each b In listButir
+                        Dim pred As String = If(b.SkorRataRata >= 4.5, "Sangat Baik", If(b.SkorRataRata >= 3.75, "Baik", If(b.SkorRataRata >= 3.0, "Cukup", If(b.SkorRataRata > 0, "Kurang", "Belum Ada Nilai"))))
+                        sb.AppendLine(String.Format("{0},""{1}"",""{2}"",{3},""{4}""",
+                            b.NomorButir, b.Kompetensi, b.Pertanyaan.Replace("""", """"""),
+                            b.SkorRataRata.ToString("0.00"), pred))
+                    Next
+
+                    File.WriteAllText(sfd.FileName, sb.ToString(), Encoding.UTF8)
+                    FormHelper.ShowInfo("Hasil evaluasi berhasil diekspor ke file CSV.", "Berhasil Ekspor")
+                Catch ex As Exception
+                    FormHelper.ShowError("Gagal mengekspor data: " & ex.Message, "Kesalahan Ekspor")
+                End Try
+            End If
+        End Using
     End Sub
 
 #End Region

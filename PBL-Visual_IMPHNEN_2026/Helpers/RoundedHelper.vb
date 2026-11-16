@@ -1,4 +1,4 @@
-﻿Imports System.Drawing.Drawing2D
+Imports System.Drawing.Drawing2D
 
 ''' <summary>
 ''' Kumpulan fungsi GDI+ untuk desain rounded (sudut bulat, pil, bayangan).
@@ -21,6 +21,21 @@ Public Module RoundedHelper
         path.AddArc(r.Right - d, r.Y, d, d, 270, 90)          ' kanan-atas
         path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90)   ' kanan-bawah
         path.AddArc(r.X, r.Bottom - d, d, d, 90, 90)          ' kiri-bawah
+        path.CloseFigure()
+        Return path
+    End Function
+
+    ''' <summary>Path persegi panjang dengan sudut atas membulat (untuk header / strip atas).</summary>
+    Public Function RoundedRectTopPath(r As Rectangle, radius As Integer) As GraphicsPath
+        Dim path As New GraphicsPath()
+        Dim d As Integer = Math.Min(radius * 2, Math.Min(r.Width, r.Height * 2))
+        If d <= 0 Then
+            path.AddRectangle(r)
+            Return path
+        End If
+        path.AddArc(r.X, r.Y, d, d, 180, 90)
+        path.AddArc(r.Right - d, r.Y, d, d, 270, 90)
+        path.AddLine(r.Right, r.Bottom, r.X, r.Bottom)
         path.CloseFigure()
         Return path
     End Function

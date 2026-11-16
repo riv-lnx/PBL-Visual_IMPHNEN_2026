@@ -75,6 +75,19 @@ Public Class DasborMahasiswaPage
         End If
     End Sub
 
+    Private Sub statDraft_Click(sender As Object, e As EventArgs) Handles statDraft.Click
+        Dim draft As TugasEvaluasiModel = DashboardMahasiswaController.GetTugas().FirstOrDefault(Function(t) t.Status = "draft")
+        If draft IsNot Nothing Then
+            RequestNavigate("isi", draft.PengampuanId)
+        Else
+            RequestNavigate("isi")
+        End If
+    End Sub
+
+    Private Sub statSelesai_Click(sender As Object, e As EventArgs) Handles statSelesai.Click
+        RequestNavigate("riwayat")
+    End Sub
+
     Private Sub hdrList_SideClick(sender As Object, e As EventArgs) Handles hdrList.SideClick
         RequestNavigate("isi")
     End Sub

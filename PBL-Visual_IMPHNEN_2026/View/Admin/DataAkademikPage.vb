@@ -275,6 +275,7 @@ Public Class DataAkademikPage
             End If
         Next
 
+        GridHelper.EnableSorting(gridPeriode)
         gridPeriode.ClearSelection()
         hdrAkademik.SideText = daftar.Count & " periode terdaftar"
     End Sub
@@ -344,7 +345,7 @@ Public Class DataAkademikPage
     End Sub
 
     Private Function GetPeriodeTerpilih() As PeriodeAkademikDetailModel
-        If gridPeriode.CurrentRow Is Nothing OrElse Not gridPeriode.CurrentRow.Selected Then
+        If gridPeriode.CurrentRow Is Nothing OrElse gridPeriode.CurrentRow.Index < 0 Then
             FormHelper.ShowWarning("Pilih salah satu periode pada tabel terlebih dahulu.")
             Return Nothing
         End If
@@ -402,6 +403,7 @@ Public Class DataAkademikPage
             gridKelas.Rows(rowIndex).Tag = k
         Next
 
+        GridHelper.EnableSorting(gridKelas)
         gridKelas.ClearSelection()
         hdrAkademik.SideText = daftar.Count & " kelas terdaftar"
     End Sub
@@ -446,7 +448,7 @@ Public Class DataAkademikPage
     End Sub
 
     Private Function GetKelasTerpilih() As KelasDetailModel
-        If gridKelas.CurrentRow Is Nothing OrElse Not gridKelas.CurrentRow.Selected Then
+        If gridKelas.CurrentRow Is Nothing OrElse gridKelas.CurrentRow.Index < 0 Then
             FormHelper.ShowWarning("Pilih salah satu kelas pada tabel terlebih dahulu.")
             Return Nothing
         End If
@@ -512,6 +514,7 @@ Public Class DataAkademikPage
             gridMatkul.Rows(rowIndex).Tag = m
         Next
 
+        GridHelper.EnableSorting(gridMatkul)
         gridMatkul.ClearSelection()
         hdrAkademik.SideText = daftar.Count & " mata kuliah terdaftar"
     End Sub
@@ -553,7 +556,7 @@ Public Class DataAkademikPage
     End Sub
 
     Private Function GetMatkulTerpilih() As MataKuliahDetailModel
-        If gridMatkul.CurrentRow Is Nothing OrElse Not gridMatkul.CurrentRow.Selected Then
+        If gridMatkul.CurrentRow Is Nothing OrElse gridMatkul.CurrentRow.Index < 0 Then
             FormHelper.ShowWarning("Pilih salah satu mata kuliah pada tabel terlebih dahulu.")
             Return Nothing
         End If
@@ -609,6 +612,7 @@ Public Class DataAkademikPage
             gridPengampuan.Rows(rowIndex).Tag = p
         Next
 
+        GridHelper.EnableSorting(gridPengampuan)
         gridPengampuan.ClearSelection()
         hdrAkademik.SideText = daftar.Count & " penetapan pengampuan"
     End Sub
@@ -653,7 +657,7 @@ Public Class DataAkademikPage
     End Sub
 
     Private Function GetPengampuanTerpilih() As PengampuanDetailModel
-        If gridPengampuan.CurrentRow Is Nothing OrElse Not gridPengampuan.CurrentRow.Selected Then
+        If gridPengampuan.CurrentRow Is Nothing OrElse gridPengampuan.CurrentRow.Index < 0 Then
             FormHelper.ShowWarning("Pilih salah satu penetapan pengampuan pada tabel terlebih dahulu.")
             Return Nothing
         End If

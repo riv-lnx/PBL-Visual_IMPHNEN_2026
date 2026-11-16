@@ -42,6 +42,10 @@ Public Class AkunDosenController
         If d.Nip.Trim().Length < 5 Then Return OperationResult.Fail("NIP minimal 5 karakter.")
         If String.IsNullOrWhiteSpace(d.Nama) Then Return OperationResult.Fail("Nama lengkap dosen wajib diisi.")
 
+        If isNew AndAlso String.IsNullOrWhiteSpace(d.Password) Then
+            d.Password = PasswordHelper.GeneratePasswordDosen(10)
+        End If
+
         If isNew Then
             If String.IsNullOrWhiteSpace(d.Password) Then Return OperationResult.Fail("Password akun wajib diisi untuk dosen baru.")
             If d.Password.Length < 6 Then Return OperationResult.Fail("Password minimal 6 karakter.")

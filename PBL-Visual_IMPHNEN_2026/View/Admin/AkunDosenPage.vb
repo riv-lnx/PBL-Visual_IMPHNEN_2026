@@ -68,6 +68,7 @@ Public Class AkunDosenPage
             gridDosen.Rows(rowIndex).Tag = d
         Next
 
+        GridHelper.EnableSorting(gridDosen)
         gridDosen.ClearSelection()
         hdrDosen.SideText = daftar.Count & " dosen ditemukan"
     End Sub
@@ -144,7 +145,7 @@ Public Class AkunDosenPage
 
     ''' <summary>Mengambil data dosen pada baris terpilih. Menampilkan peringatan bila belum ada yang dipilih.</summary>
     Private Function GetDosenTerpilih() As DosenDetailModel
-        If gridDosen.CurrentRow Is Nothing OrElse Not gridDosen.CurrentRow.Selected Then
+        If gridDosen.CurrentRow Is Nothing OrElse gridDosen.CurrentRow.Index < 0 Then
             FormHelper.ShowWarning("Pilih salah satu dosen pada tabel terlebih dahulu.")
             Return Nothing
         End If

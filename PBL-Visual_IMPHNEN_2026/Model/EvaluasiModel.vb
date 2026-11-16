@@ -28,6 +28,33 @@ Public Class EvaluasiModel
         Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@mId", mahasiswaId))
     End Function
 
+    ''' <summary>Mengambil seluruh masukan/komentar mahasiswa untuk pengampuan tertentu.</summary>
+    Public Shared Function GetKomentarByPengampuan(pengampuanId As Long) As DataTable
+        Dim sql As String =
+            "SELECT e.id, e.komentar, e.dikirim_pada, kl.nama AS kelas, mk.nama AS mata_kuliah, mk.kode AS kode_mata_kuliah " &
+            "FROM evaluasi e " &
+            "JOIN pengampuan p ON e.pengampuan_id = p.id " &
+            "JOIN kelas kl ON p.kelas_id = kl.id " &
+            "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
+            "WHERE e.pengampuan_id = @pId AND e.status = 'selesai' AND e.komentar IS NOT NULL AND TRIM(e.komentar) <> '' " &
+            "ORDER BY e.dikirim_pada DESC;"
+        Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@pId", pengampuanId))
+    End Function
+
+    ''' <summary>Mengambil seluruh masukan/komentar mahasiswa untuk seorang dosen (semua kelas/pengampuan).</summary>
+    Public Shared Function GetKomentarByDosen(dosenId As Long, Optional periodeId As Long = 0) As DataTable
+        Dim sql As String =
+            "SELECT e.id, e.komentar, e.dikirim_pada, kl.nama AS kelas, mk.nama AS mata_kuliah, mk.kode AS kode_mata_kuliah " &
+            "FROM evaluasi e " &
+            "JOIN pengampuan p ON e.pengampuan_id = p.id " &
+            "JOIN kelas kl ON p.kelas_id = kl.id " &
+            "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
+            "WHERE p.dosen_id = @dId AND (@pId = 0 OR p.periode_akademik_id = @pId) " &
+            "  AND e.status = 'selesai' AND e.komentar IS NOT NULL AND TRIM(e.komentar) <> '' " &
+            "ORDER BY e.dikirim_pada DESC;"
+        Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@dId", dosenId), New MySqlParameter("@pId", periodeId))
+    End Function
+
     ''' <summary>Mengambil satu evaluasi berdasarkan pengampuan dan mahasiswa.</summary>
     Public Shared Function GetByPengampuanAndMahasiswa(pengampuanId As Long, mahasiswaId As Long) As DataTable
         Dim sql As String =

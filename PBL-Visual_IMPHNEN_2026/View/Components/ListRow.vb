@@ -1,4 +1,4 @@
-﻿Imports System.ComponentModel
+Imports System.ComponentModel
 
 ''' <summary>Jenis lencana status. Selalu tampil bersama teks, tidak hanya warna.</summary>
 Public Enum BadgeKind
@@ -25,6 +25,7 @@ Public Class ListRow
     Private _badgeStyle As BadgeKind = BadgeKind.None
     Private _dayText As String = ""
     Private _monthText As String = ""
+    Private _hover As Boolean = False
 
     <Category("ListRow"), DefaultValue("")>
     Public Property Title As String
@@ -103,18 +104,49 @@ Public Class ListRow
         If Width < 10 OrElse Height < 10 Then Return
         RoundedHelper.HighQuality(g)
 
+        ' Highlight latar saat di-hover (jika baris interaktif)
+        If _hover AndAlso Cursor = Cursors.Hand Then
+            Using brHover As New SolidBrush(Color.FromArgb(244, 247, 251))
+                RoundedHelper.FillRounded(g, brHover, New Rectangle(2, 2, Width - 4, Height - 4), RoundedHelper.Px(Me, 6))
+            End Using
+        End If
+
         ' Garis tipis di atas baris
         Using pen As New Pen(AppTheme.Border)
             g.DrawLine(pen, 0, 0, Width, 0)
         End Using
 
-        Dim textX As Integer = 0
+        Dim textX As Integer = RoundedHelper.Px(Me, 6)
         If _dayText <> "" Then textX = DrawDateBox(g)
 
         Dim badgeWidth As Integer = 0
         If _badgeText <> "" Then badgeWidth = DrawBadge(g)
 
+        ' Ikon panah panah kanan jika interaktif
+        If Cursor = Cursors.Hand Then
+            Dim arrowX As Integer = Width - RoundedHelper.Px(Me, 18)
+            Dim arrowY As Integer = (Height - Font.Height) \ 2
+            Using fArrow As New Font("Arial", 10.0F, FontStyle.Bold)
+                TextRenderer.DrawText(g, ChrW(&H203A).ToString(), fArrow,
+                                      New Rectangle(arrowX, arrowY, RoundedHelper.Px(Me, 14), Font.Height),
+                                      If(_hover, AppTheme.Primary, Color.FromArgb(180, 190, 200)),
+                                      TextFormatFlags.Right Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+        End If
+
         DrawTexts(g, textX, badgeWidth)
+    End Sub
+
+    Protected Overrides Sub OnMouseEnter(e As EventArgs)
+        _hover = True
+        If Cursor = Cursors.Hand Then Invalidate()
+        MyBase.OnMouseEnter(e)
+    End Sub
+
+    Protected Overrides Sub OnMouseLeave(e As EventArgs)
+        _hover = False
+        If Cursor = Cursors.Hand Then Invalidate()
+        MyBase.OnMouseLeave(e)
     End Sub
 
     ''' <summary>Gambar kotak tanggal. Mengembalikan posisi X awal teks.</summary>
@@ -164,7 +196,7 @@ Public Class ListRow
     End Function
 
     Private Sub DrawTexts(g As Graphics, textX As Integer, badgeWidth As Integer)
-        Dim rightGap As Integer = If(badgeWidth > 0, badgeWidth + RoundedHelper.Px(Me, 12), 0)
+        Dim rightGap As Integer = If(badgeWidth > 0, badgeWidth + RoundedHelper.Px(Me, 28), RoundedHelper.Px(Me, 24))
         Dim w As Integer = Math.Max(0, Width - textX - rightGap)
         Dim lineH As Integer = Font.Height + 1
         Dim y As Integer = (Height - (lineH * 2 + RoundedHelper.Px(Me, 2))) \ 2

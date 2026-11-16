@@ -16,11 +16,12 @@ Public Class DosenModel
 
         Try
             Dim sql As String =
-                "SELECT d.id AS dosen_id, a.id AS akun_id, d.nip, d.nama, a.email, a.username, a.status, " &
+                "SELECT d.id AS dosen_id, COALESCE(a.id, 0) AS akun_id, d.nip, d.nama, " &
+                "       COALESCE(a.email, '') AS email, COALESCE(a.username, d.nip) AS username, COALESCE(a.status, 'aktif') AS status, " &
                 "       d.jurusan_id, j.nama AS jurusan_nama, j.kode AS jurusan_kode, " &
                 "       d.program_studi_id, ps.nama AS prodi_nama, ps.kode AS prodi_kode " &
                 "FROM dosen d " &
-                "JOIN akun a ON d.akun_id = a.id " &
+                "LEFT JOIN akun a ON d.akun_id = a.id " &
                 "LEFT JOIN jurusan j ON d.jurusan_id = j.id " &
                 "LEFT JOIN program_studi ps ON d.program_studi_id = ps.id " &
                 "WHERE (@kw = '' OR d.nip LIKE @kwLike OR d.nama LIKE @kwLike OR a.email LIKE @kwLike) " &
@@ -31,12 +32,13 @@ Public Class DosenModel
         Catch
             ' Fallback jika kolom jurusan_id/program_studi_id belum di-alter di tabel dosen
             Dim sqlFallback As String =
-                "SELECT d.id AS dosen_id, a.id AS akun_id, d.nip, d.nama, a.email, a.username, a.status " &
+                "SELECT d.id AS dosen_id, COALESCE(a.id, 0) AS akun_id, d.nip, d.nama, " &
+                "       COALESCE(a.email, '') AS email, COALESCE(a.username, d.nip) AS username, COALESCE(a.status, 'aktif') AS status " &
                 "FROM dosen d " &
-                "JOIN akun a ON d.akun_id = a.id " &
+                "LEFT JOIN akun a ON d.akun_id = a.id " &
                 "WHERE (@kw = '' OR d.nip LIKE @kwLike OR d.nama LIKE @kwLike OR a.email LIKE @kwLike) " &
                 "ORDER BY d.nama ASC;"
-            Return DBConnection.ExecuteQuery(sqlFallback, pKw, pKwLike)
+            Return DBConnection.ExecuteQuery(sqlFallback, New MySqlParameter("@kw", keyword.Trim()), New MySqlParameter("@kwLike", "%" & keyword.Trim() & "%"))
         End Try
     End Function
 
@@ -44,20 +46,22 @@ Public Class DosenModel
     Public Shared Function GetById(id As Long) As DataTable
         Try
             Dim sql As String =
-                "SELECT d.id AS dosen_id, a.id AS akun_id, d.nip, d.nama, a.email, a.username, a.status, " &
+                "SELECT d.id AS dosen_id, COALESCE(a.id, 0) AS akun_id, d.nip, d.nama, " &
+                "       COALESCE(a.email, '') AS email, COALESCE(a.username, d.nip) AS username, COALESCE(a.status, 'aktif') AS status, " &
                 "       d.jurusan_id, j.nama AS jurusan_nama, j.kode AS jurusan_kode, " &
                 "       d.program_studi_id, ps.nama AS prodi_nama, ps.kode AS prodi_kode " &
                 "FROM dosen d " &
-                "JOIN akun a ON d.akun_id = a.id " &
+                "LEFT JOIN akun a ON d.akun_id = a.id " &
                 "LEFT JOIN jurusan j ON d.jurusan_id = j.id " &
                 "LEFT JOIN program_studi ps ON d.program_studi_id = ps.id " &
                 "WHERE d.id = @id LIMIT 1;"
             Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@id", id))
         Catch
             Dim sqlFallback As String =
-                "SELECT d.id AS dosen_id, a.id AS akun_id, d.nip, d.nama, a.email, a.username, a.status " &
+                "SELECT d.id AS dosen_id, COALESCE(a.id, 0) AS akun_id, d.nip, d.nama, " &
+                "       COALESCE(a.email, '') AS email, COALESCE(a.username, d.nip) AS username, COALESCE(a.status, 'aktif') AS status " &
                 "FROM dosen d " &
-                "JOIN akun a ON d.akun_id = a.id " &
+                "LEFT JOIN akun a ON d.akun_id = a.id " &
                 "WHERE d.id = @id LIMIT 1;"
             Return DBConnection.ExecuteQuery(sqlFallback, New MySqlParameter("@id", id))
         End Try

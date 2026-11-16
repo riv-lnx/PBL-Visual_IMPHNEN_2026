@@ -76,7 +76,7 @@ Public Class FormPeriodeAkademik
         dtpSelesai.Value = data.TanggalSelesai
 
         If data.InstrumenEdomId.HasValue Then
-            cmbInstrumen.SelectedValue = data.InstrumenEdomId.Value
+            FormHelper.SetSelectedId(cmbInstrumen, data.InstrumenEdomId.Value)
         End If
 
         Dim idxEdom As Integer = Array.IndexOf(_statusEdomKeys, data.StatusEdom.ToLower())

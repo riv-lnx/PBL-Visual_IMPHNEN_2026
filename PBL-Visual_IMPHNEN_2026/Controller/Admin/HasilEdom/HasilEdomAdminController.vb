@@ -3,10 +3,122 @@ Imports System.Text
 
 ''' <summary>
 ''' Controller untuk Hasil EDOM pada sisi Admin (Menu: Hasil EDOM).
-''' Mengatur pemuatan hasil evaluasi per pengampuan, perhitungan predikat, dan ekspor data CSV.
-''' Tidak mengandung sintaks query SQL; seluruh operasi query berada di HasilEdomModel.
+''' Mengatur pemuatan hasil evaluasi tingkat Dosen dan rincian per Pengampuan/Mata Kuliah,
+''' perhitungan predikat nilai, dan ekspor data CSV.
 ''' </summary>
 Public Class HasilEdomAdminController
+
+    ''' <summary>
+    ''' Mengambil daftar ringkasan evaluasi dosen (1 baris per Dosen).
+    ''' Mengagregasikan seluruh mata kuliah dan kelas yang diampu oleh masing-masing dosen.
+    ''' </summary>
+    Public Shared Function GetDaftarRingkasanDosen(Optional periodeId As Long = 0, Optional keyword As String = "") As List(Of RingkasanDosenHasilEdomModel)
+        Dim mapDosen As New Dictionary(Of Long, RingkasanDosenHasilEdomModel)()
+
+        ' 1. Muat seluruh data master dosen agar dosen yang belum ada pengampuan tetap terdaftar
+        Try
+            Dim dtDosen = DosenModel.GetAll("")
+            For Each row As DataRow In dtDosen.Rows
+                Dim dId As Long = Convert.ToInt64(row("dosen_id"))
+                If Not mapDosen.ContainsKey(dId) Then
+                    Dim item As New RingkasanDosenHasilEdomModel With {
+                        .DosenId = dId,
+                        .Nip = If(row("nip") Is DBNull.Value, "-", row("nip").ToString()),
+                        .NamaDosen = row("nama").ToString(),
+                        .Email = If(row("email") Is DBNull.Value, "-", row("email").ToString()),
+                        .StatusAkun = If(row("status") Is DBNull.Value, "aktif", row("status").ToString()),
+                        .JurusanId = If(dtDosen.Columns.Contains("jurusan_id") AndAlso row("jurusan_id") IsNot DBNull.Value, Convert.ToInt64(row("jurusan_id")), 0L),
+                        .NamaJurusan = If(dtDosen.Columns.Contains("jurusan_nama") AndAlso row("jurusan_nama") IsNot DBNull.Value, row("jurusan_nama").ToString(), ""),
+                        .ProgramStudiId = If(dtDosen.Columns.Contains("program_studi_id") AndAlso row("program_studi_id") IsNot DBNull.Value, Convert.ToInt64(row("program_studi_id")), 0L),
+                        .NamaProdi = If(dtDosen.Columns.Contains("prodi_nama") AndAlso row("prodi_nama") IsNot DBNull.Value, row("prodi_nama").ToString(), "")
+                    }
+                    mapDosen(dId) = item
+                End If
+            Next
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Error muat master dosen di Hasil EDOM: " & ex.Message)
+        End Try
+
+        ' 2. Muat hasil rekapitulasi pengampuan dan pasangkan ke masing-masing dosen
+        Try
+            Dim dtRekap = HasilEdomModel.GetHasilRekapitulasi(periodeId)
+            For Each row As DataRow In dtRekap.Rows
+                Dim dId As Long = Convert.ToInt64(row("dosen_id"))
+                Dim dosenRingkas As RingkasanDosenHasilEdomModel = Nothing
+
+                If Not mapDosen.TryGetValue(dId, dosenRingkas) Then
+                    dosenRingkas = New RingkasanDosenHasilEdomModel With {
+                        .DosenId = dId,
+                        .Nip = If(row("nip") Is DBNull.Value, "-", row("nip").ToString()),
+                        .NamaDosen = row("nama_dosen").ToString(),
+                        .NamaJurusan = If(dtRekap.Columns.Contains("jurusan_nama") AndAlso row("jurusan_nama") IsNot DBNull.Value, row("jurusan_nama").ToString(), ""),
+                        .NamaProdi = If(dtRekap.Columns.Contains("prodi_nama") AndAlso row("prodi_nama") IsNot DBNull.Value, row("prodi_nama").ToString(), "")
+                    }
+                    mapDosen(dId) = dosenRingkas
+                End If
+
+                Dim pDetail As New HasilEdomDosenModel With {
+                    .PengampuanId = Convert.ToInt64(row("pengampuan_id")),
+                    .DosenId = dId,
+                    .Nip = dosenRingkas.Nip,
+                    .NamaDosen = dosenRingkas.NamaDosen,
+                    .KodeMataKuliah = If(dtRekap.Columns.Contains("kode_mata_kuliah") AndAlso row("kode_mata_kuliah") IsNot DBNull.Value, row("kode_mata_kuliah").ToString(), ""),
+                    .MataKuliah = row("mata_kuliah").ToString(),
+                    .Kelas = row("kelas").ToString(),
+                    .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
+                    .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
+                    .KompetensiPedagogik = If(dtRekap.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0),
+                    .KompetensiProfesional = If(dtRekap.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),
+                    .KompetensiKepribadian = If(dtRekap.Columns.Contains("skor_kepribadian") AndAlso row("skor_kepribadian") IsNot DBNull.Value, Convert.ToDouble(row("skor_kepribadian")), 0.0),
+                    .KompetensiSosial = If(dtRekap.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0)
+                }
+                pDetail.Predikat = TentukanPredikat(pDetail.SkorRataRata)
+
+                dosenRingkas.DaftarPengampuan.Add(pDetail)
+            Next
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Error muat pengampuan di Hasil EDOM: " & ex.Message)
+        End Try
+
+        ' 3. Hitung agregasi untuk setiap dosen
+        Dim listResult As New List(Of RingkasanDosenHasilEdomModel)()
+        For Each d In mapDosen.Values
+            d.JumlahPengampuan = d.DaftarPengampuan.Count
+            d.TotalResponden = d.DaftarPengampuan.Sum(Function(p) p.JumlahResponden)
+
+            Dim pengampuanBernilai = d.DaftarPengampuan.Where(Function(p) p.SkorRataRata > 0).ToList()
+            If pengampuanBernilai.Count > 0 Then
+                d.SkorRataRata = Math.Round(pengampuanBernilai.Average(Function(p) p.SkorRataRata), 2)
+            Else
+                d.SkorRataRata = 0.0
+            End If
+            d.Predikat = TentukanPredikat(d.SkorRataRata)
+
+            ' Filter pencarian
+            If Not String.IsNullOrWhiteSpace(keyword) Then
+                Dim kw = keyword.Trim().ToLower()
+                Dim match = d.NamaDosen.ToLower().Contains(kw) OrElse
+                            d.Nip.ToLower().Contains(kw) OrElse
+                            d.NamaJurusan.ToLower().Contains(kw) OrElse
+                            d.NamaProdi.ToLower().Contains(kw) OrElse
+                            d.DaftarPengampuan.Any(Function(p) p.MataKuliah.ToLower().Contains(kw) OrElse p.Kelas.ToLower().Contains(kw))
+                If Not match Then Continue For
+            End If
+
+            listResult.Add(d)
+        Next
+
+        ' Urutan default: Dosen dengan skor tertinggi ke terendah, lalu nama alfabetis
+        Return listResult.OrderByDescending(Function(x) x.SkorRataRata).ThenBy(Function(x) x.NamaDosen).ToList()
+    End Function
+
+    ''' <summary>
+    ''' Mengambil detail lengkap hasil EDOM untuk satu dosen tertentu.
+    ''' </summary>
+    Public Shared Function GetDetailHasilDosen(dosenId As Long, Optional periodeId As Long = 0) As RingkasanDosenHasilEdomModel
+        Dim list = GetDaftarRingkasanDosen(periodeId)
+        Return list.FirstOrDefault(Function(d) d.DosenId = dosenId)
+    End Function
 
     Public Shared Function GetHasilEdom() As List(Of HasilEdomDosenModel)
         Dim list As New List(Of HasilEdomDosenModel)()
@@ -45,6 +157,86 @@ Public Class HasilEdomAdminController
         Else
             Return "Belum Ada Nilai"
         End If
+    End Function
+
+    ''' <summary>Ekspor daftar ringkasan dosen ke file CSV.</summary>
+    Public Shared Function EksporRingkasanDosenCsv(data As List(Of RingkasanDosenHasilEdomModel), filePath As String) As OperationResult
+        If data Is Nothing OrElse data.Count = 0 Then Return OperationResult.Fail("Tidak ada data untuk diekspor.")
+        If String.IsNullOrWhiteSpace(filePath) Then Return OperationResult.Fail("Lokasi berkas ekspor tidak valid.")
+
+        Try
+            Dim sb As New StringBuilder()
+            sb.AppendLine("No,NIP,Nama Dosen,Jurusan,Program Studi,Jumlah Pengampuan,Total Responden,Rata-Rata Skor,Predikat")
+
+            Dim no As Integer = 1
+            For Each row In data
+                sb.AppendLine(String.Format("{0},""{1}"",""{2}"",""{3}"",""{4}"",{5},{6},{7},""{8}""",
+                    no, row.Nip, row.NamaDosen, row.NamaJurusan, row.NamaProdi, row.JumlahPengampuan,
+                    row.TotalResponden, row.SkorRataRata.ToString("0.00"), row.Predikat))
+                no += 1
+            Next
+
+            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
+            Return OperationResult.Ok("Data hasil EDOM dosen berhasil diekspor ke: " & Path.GetFileName(filePath))
+        Catch ex As Exception
+            Return OperationResult.Fail("Gagal mengekspor data: " & ex.Message)
+        End Try
+    End Function
+
+    ''' <summary>Ekspor detail rincian mata kuliah dan kelas dari satu dosen ke file CSV.</summary>
+    Public Shared Function GetDaftarKomentarDosen(dosenId As Long, Optional periodeId As Long = 0) As List(Of KomentarEdomModel)
+        Dim list As New List(Of KomentarEdomModel)()
+        Try
+            Dim dt = EvaluasiModel.GetKomentarByDosen(dosenId, periodeId)
+            For Each row As DataRow In dt.Rows
+                list.Add(New KomentarEdomModel With {
+                    .Id = Convert.ToInt64(row("id")),
+                    .Komentar = row("komentar").ToString(),
+                    .DikirimPada = Convert.ToDateTime(row("dikirim_pada")),
+                    .Kelas = row("kelas").ToString(),
+                    .MataKuliah = row("mata_kuliah").ToString(),
+                    .KodeMataKuliah = If(dt.Columns.Contains("kode_mata_kuliah") AndAlso row("kode_mata_kuliah") IsNot DBNull.Value, row("kode_mata_kuliah").ToString(), "")
+                })
+            Next
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Error GetDaftarKomentarDosen: " & ex.Message)
+        End Try
+        Return list
+    End Function
+
+    ''' <summary>Ekspor detail rincian mata kuliah dan kelas dari satu dosen ke file CSV.</summary>
+    Public Shared Function EksporDetailDosenCsv(dosen As RingkasanDosenHasilEdomModel, filePath As String) As OperationResult
+        If dosen Is Nothing OrElse dosen.DaftarPengampuan.Count = 0 Then Return OperationResult.Fail("Tidak ada data pengampuan untuk diekspor.")
+        If String.IsNullOrWhiteSpace(filePath) Then Return OperationResult.Fail("Lokasi berkas ekspor tidak valid.")
+
+        Try
+            Dim sb As New StringBuilder()
+            sb.AppendLine("HASIL EVALUASI DOSEN (EDOM) - DETAIL DOSEN")
+            sb.AppendLine("Nama Dosen:,""" & dosen.NamaDosen & """")
+            sb.AppendLine("NIP:,""" & dosen.Nip & """")
+            sb.AppendLine("Jurusan & Prodi:,""" & dosen.JurusanProdiText & """")
+            sb.AppendLine("Rata-Rata Skor Total:," & dosen.SkorRataRata.ToString("0.00") & " / 5.00")
+            sb.AppendLine("Predikat Umum:,""" & dosen.Predikat & """")
+            sb.AppendLine()
+            sb.AppendLine("No,Kode MK,Mata Kuliah,Kelas,Jumlah Responden,Pedagogik,Profesional,Kepribadian,Sosial,Skor Akhir,Predikat")
+
+            Dim no As Integer = 1
+            For Each p In dosen.DaftarPengampuan
+                sb.AppendLine(String.Format("{0},""{1}"",""{2}"",""{3}"",{4},{5},{6},{7},{8},{9},""{10}""",
+                    no, p.KodeMataKuliah, p.MataKuliah, p.Kelas, p.JumlahResponden,
+                    If(p.KompetensiPedagogik.HasValue, p.KompetensiPedagogik.Value.ToString("0.00"), "-"),
+                    If(p.KompetensiProfesional.HasValue, p.KompetensiProfesional.Value.ToString("0.00"), "-"),
+                    If(p.KompetensiKepribadian.HasValue, p.KompetensiKepribadian.Value.ToString("0.00"), "-"),
+                    If(p.KompetensiSosial.HasValue, p.KompetensiSosial.Value.ToString("0.00"), "-"),
+                    p.SkorRataRata.ToString("0.00"), p.Predikat))
+                no += 1
+            Next
+
+            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
+            Return OperationResult.Ok("Detail hasil EDOM dosen " & dosen.NamaDosen & " berhasil diekspor.")
+        Catch ex As Exception
+            Return OperationResult.Fail("Gagal mengekspor data detail: " & ex.Message)
+        End Try
     End Function
 
     Public Shared Function EksporHasilEdomCsv(data As List(Of HasilEdomDosenModel), filePath As String) As OperationResult

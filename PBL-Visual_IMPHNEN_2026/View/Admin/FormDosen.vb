@@ -50,6 +50,19 @@ Public Class FormDosen
         txtNip.Select()
     End Sub
 
+    Private Sub FormDosen_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        If Not _isNew AndAlso _dataLama IsNot Nothing Then
+            Dim targetJurusanId As Long = _dataLama.JurusanId
+            If targetJurusanId > 0 Then
+                FormHelper.SetSelectedId(cmbJurusan, targetJurusanId)
+                PerbaruiPilihanProdi(targetJurusanId)
+            End If
+            If _dataLama.ProgramStudiId > 0 Then
+                FormHelper.SetSelectedId(cmbProdi, _dataLama.ProgramStudiId)
+            End If
+        End If
+    End Sub
+
     Private Sub PerbaruiPilihanProdi(Optional customJurusanId As Long = 0)
         Dim jurusanId As Long = If(customJurusanId > 0, customJurusanId, FormHelper.GetSelectedId(cmbJurusan))
         Dim listProdi = DataAkademikController.GetPilihanProdiByJurusan(jurusanId)
@@ -69,18 +82,26 @@ Public Class FormDosen
         End If
     End Sub
 
+    Private Sub GeneratePasswordOtomatis()
+        Dim passBaru As String = PasswordHelper.GeneratePasswordDosen(10)
+        txtPassword.Text = passBaru
+        txtPassword.UseSystemPasswordChar = False
+    End Sub
+
     Private Sub SiapkanModeTambah()
         Text = "Tambah Dosen"
         lblJudul.Text = "Tambah Dosen"
-        lblSubjudul.Text = "NIP dipakai sebagai username, email resmi PNJ dibuat otomatis."
+        lblSubjudul.Text = "NIP dipakai sebagai username, email resmi PNJ dan password dibuat otomatis."
         cmbStatusAkun.SelectedIndex = 0
-        lblInfoPassword.Text = "Kosongkan untuk memakai password bawaan: password123"
 
         _isAutoEmail = True
         If cmbJurusan.Items.Count > 0 Then
             cmbJurusan.SelectedIndex = 0
             PerbaruiPilihanProdi()
         End If
+
+        GeneratePasswordOtomatis()
+        lblInfoPassword.Text = "Password acak 10-digit telah dibuat otomatis untuk dosen baru."
     End Sub
 
     Private Sub SiapkanModeEdit(data As DosenDetailModel)
@@ -91,6 +112,9 @@ Public Class FormDosen
         txtNip.Text = data.Nip
         txtNama.Text = data.Nama
         txtEmail.Text = data.Email
+        txtPassword.Text = ""
+        txtPassword.UseSystemPasswordChar = True
+        lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah, atau klik Auto Pass untuk membuat password baru."
 
         ' Deteksi jurusan dari model atau inferensi kode/domain email dosen (contoh: @tik.pnj.ac.id -> TIK)
         Dim targetJurusanId As Long = data.JurusanId
@@ -116,14 +140,14 @@ Public Class FormDosen
         End If
 
         If targetJurusanId > 0 Then
-            cmbJurusan.SelectedValue = targetJurusanId
+            FormHelper.SetSelectedId(cmbJurusan, targetJurusanId)
             PerbaruiPilihanProdi(targetJurusanId)
         Else
             PerbaruiPilihanProdi()
         End If
 
         If data.ProgramStudiId > 0 Then
-            cmbProdi.SelectedValue = data.ProgramStudiId
+            FormHelper.SetSelectedId(cmbProdi, data.ProgramStudiId)
         End If
 
         cmbStatusAkun.SelectedIndex = Math.Max(0, Array.IndexOf(_statusAkunDb, data.StatusAkun.ToLower()))
@@ -208,6 +232,15 @@ Public Class FormDosen
         If ActiveControl Is txtEmail Then
             _isAutoEmail = False
         End If
+    End Sub
+
+    Private Sub btnGeneratePassword_Click(sender As Object, e As EventArgs) Handles btnGeneratePassword.Click
+        GeneratePasswordOtomatis()
+        lblInfoPassword.Text = "Password baru 10-digit berhasil di-generate."
+    End Sub
+
+    Private Sub btnTogglePassword_Click(sender As Object, e As EventArgs) Handles btnTogglePassword.Click
+        txtPassword.UseSystemPasswordChar = Not txtPassword.UseSystemPasswordChar
     End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click

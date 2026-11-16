@@ -101,6 +101,39 @@ Public Module FormHelper
         Return 0L
     End Function
 
+    ''' <summary>
+    ''' Memilih item ComboBox berdasarkan ID numerik (Long) dengan mencocokkan Item DropdownItemModel secara langsung.
+    ''' Sangat andal dalam siklus hidup WinForms dan memastikan SelectedIndex terpilih dengan benar tanpa risiko kegagalan binding.
+    ''' </summary>
+    Public Sub SetSelectedId(cmb As ComboBox, id As Long)
+        If cmb Is Nothing Then Return
+        If id <= 0 Then
+            If cmb.Items.Count > 0 Then cmb.SelectedIndex = 0
+            Return
+        End If
+
+        For i As Integer = 0 To cmb.Items.Count - 1
+            Dim item As DropdownItemModel = TryCast(cmb.Items(i), DropdownItemModel)
+            If item IsNot Nothing AndAlso item.Key = id Then
+                cmb.SelectedIndex = i
+                Return
+            End If
+            If TypeOf cmb.Items(i) Is KeyValuePair(Of Long, String) Then
+                Dim kv = DirectCast(cmb.Items(i), KeyValuePair(Of Long, String))
+                If kv.Key = id Then
+                    cmb.SelectedIndex = i
+                    Return
+                End If
+            End If
+        Next
+
+        ' Fallback coba set SelectedValue
+        Try
+            cmb.SelectedValue = id
+        Catch
+        End Try
+    End Sub
+
 #End Region
 
 End Module

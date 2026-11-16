@@ -461,6 +461,14 @@ Public Class DataAkademikController
         Return list
     End Function
 
+    Public Shared Function GetTotalDosen() As Integer
+        Try
+            Return DosenModel.GetTotal()
+        Catch
+            Return 0
+        End Try
+    End Function
+
     Public Shared Function GetPilihanDosen(Optional jurusanId As Long = 0) As List(Of DropdownItemModel)
         Dim list As New List(Of DropdownItemModel)()
         Try
@@ -474,6 +482,26 @@ Public Class DataAkademikController
                 End If
                 list.Add(New DropdownItemModel(Convert.ToInt64(r("dosen_id")), label))
             Next
+
+            ' Jika filter jurusan spesifik menghasilkan 0 dosen, cari apakah ada dosen dengan jurusan belum terpetakan (0/NULL)
+            If list.Count = 0 AndAlso jurusanId > 0 Then
+                Dim dtSemua = DosenModel.GetAll("", 0)
+                For Each r As DataRow In dtSemua.Rows
+                    Dim jId As Long = 0
+                    If dtSemua.Columns.Contains("jurusan_id") AndAlso r("jurusan_id") IsNot DBNull.Value Then
+                        jId = Convert.ToInt64(r("jurusan_id"))
+                    End If
+                    If jId = 0 OrElse jId = jurusanId Then
+                        Dim label As String = r("nama").ToString()
+                        If dtSemua.Columns.Contains("prodi_nama") AndAlso r("prodi_nama") IsNot DBNull.Value AndAlso Not String.IsNullOrEmpty(r("prodi_nama").ToString()) Then
+                            label &= " (" & r("prodi_nama").ToString() & ")"
+                        ElseIf dtSemua.Columns.Contains("jurusan_nama") AndAlso r("jurusan_nama") IsNot DBNull.Value AndAlso Not String.IsNullOrEmpty(r("jurusan_nama").ToString()) Then
+                            label &= " (" & r("jurusan_nama").ToString() & ")"
+                        End If
+                        list.Add(New DropdownItemModel(Convert.ToInt64(r("dosen_id")), label))
+                    End If
+                Next
+            End If
         Catch
         End Try
         Return list

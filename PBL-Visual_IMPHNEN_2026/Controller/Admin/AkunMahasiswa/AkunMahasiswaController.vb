@@ -43,6 +43,10 @@ Public Class AkunMahasiswaController
         If String.IsNullOrWhiteSpace(m.Nama) Then Return OperationResult.Fail("Nama mahasiswa wajib diisi.")
         If m.ProgramStudiId <= 0 Then Return OperationResult.Fail("Pilih Program Studi terlebih dahulu.")
 
+        If isNew AndAlso String.IsNullOrWhiteSpace(m.Password) Then
+            m.Password = PasswordHelper.GeneratePasswordMahasiswa(8)
+        End If
+
         If isNew Then
             If String.IsNullOrWhiteSpace(m.Password) Then Return OperationResult.Fail("Password akun wajib diisi untuk mahasiswa baru.")
             If m.Password.Length < 6 Then Return OperationResult.Fail("Password minimal 6 karakter.")

@@ -34,7 +34,7 @@ Public Class FormPengampuan
             If cmbPeriode.Items.Count = 0 Then pesanKurang.Add("• Periode Akademik (buat di tab Periode)")
             If cmbJurusan.Items.Count = 0 Then pesanKurang.Add("• Jurusan")
 
-            Dim totalDosenSistem As Integer = DataAkademikController.GetPilihanDosen(0).Count
+            Dim totalDosenSistem As Integer = Math.Max(DataAkademikController.GetTotalDosen(), DataAkademikController.GetPilihanDosen(0).Count)
             If totalDosenSistem = 0 Then pesanKurang.Add("• Dosen Pengampu (tambahkan di menu Akun Dosen)")
 
             Dim totalProdiSistem As Integer = DataAkademikController.GetPilihanProdi().Count
@@ -61,7 +61,7 @@ Public Class FormPengampuan
             ' Pilih periode aktif secara default
             Dim periodeAktif = DataAkademikController.GetPeriodeAktif()
             If periodeAktif IsNot Nothing Then
-                cmbPeriode.SelectedValue = periodeAktif.Id
+                FormHelper.SetSelectedId(cmbPeriode, periodeAktif.Id)
             End If
 
             ' Cari jurusan yang sudah memiliki dosen atau kelas agar dropdown terisi dengan tepat
@@ -85,7 +85,7 @@ Public Class FormPengampuan
             lblJudul.Text = "Edit Pengampuan Dosen"
             lblSubjudul.Text = "Mengubah data pengampuan " & _dataLama.NamaDosen & " - " & _dataLama.NamaMataKuliah
 
-            ' Cari JurusanId dari kelas / prodi
+            ' Cari JurusanId dari kelas / prodi atau profil dosen
             Dim targetJurusanId As Long = 0
             Try
                 Dim dtKelas = KelasModel.GetById(_dataLama.KelasId)
@@ -95,21 +95,61 @@ Public Class FormPengampuan
             Catch
             End Try
 
+            If targetJurusanId <= 0 Then
+                Try
+                    Dim dtDosen = DosenModel.GetById(_dataLama.DosenId)
+                    If dtDosen.Rows.Count > 0 AndAlso dtDosen.Columns.Contains("jurusan_id") AndAlso dtDosen.Rows(0)("jurusan_id") IsNot DBNull.Value Then
+                        targetJurusanId = Convert.ToInt64(dtDosen.Rows(0)("jurusan_id"))
+                    End If
+                Catch
+                End Try
+            End If
+
             If targetJurusanId > 0 Then
-                cmbJurusan.SelectedValue = targetJurusanId
+                FormHelper.SetSelectedId(cmbJurusan, targetJurusanId)
             End If
 
             PerbaruiPilihanProdiDanDosen()
-            cmbProdi.SelectedValue = _dataLama.ProgramStudiId
+            FormHelper.SetSelectedId(cmbProdi, _dataLama.ProgramStudiId)
             PerbaruiPilihanKelasDanMataKuliah()
 
-            cmbPeriode.SelectedValue = _dataLama.PeriodeAkademikId
-            cmbKelas.SelectedValue = _dataLama.KelasId
-            cmbMataKuliah.SelectedValue = _dataLama.MataKuliahId
-            cmbDosen.SelectedValue = _dataLama.DosenId
+            FormHelper.SetSelectedId(cmbPeriode, _dataLama.PeriodeAkademikId)
+            FormHelper.SetSelectedId(cmbKelas, _dataLama.KelasId)
+            FormHelper.SetSelectedId(cmbMataKuliah, _dataLama.MataKuliahId)
+
+            ' Pastikan dosen yang sedang diedit selalu ada pada pilihan dropdown dosen
+            Dim adaDosenLama As Boolean = False
+            For Each item In cmbDosen.Items
+                Dim dItem = TryCast(item, DropdownItemModel)
+                If dItem IsNot Nothing AndAlso dItem.Key = _dataLama.DosenId Then
+                    adaDosenLama = True
+                    Exit For
+                End If
+            Next
+            If Not adaDosenLama AndAlso _dataLama.DosenId > 0 Then
+                Dim listDosen = TryCast(cmbDosen.DataSource, List(Of DropdownItemModel))
+                If listDosen IsNot Nothing Then
+                    listDosen.Add(New DropdownItemModel(_dataLama.DosenId, _dataLama.NamaDosen))
+                    cmbDosen.DataSource = Nothing
+                    cmbDosen.DisplayMember = "Value"
+                    cmbDosen.ValueMember = "Key"
+                    cmbDosen.DataSource = listDosen
+                End If
+            End If
+
+            FormHelper.SetSelectedId(cmbDosen, _dataLama.DosenId)
         End If
 
         _isInitializing = False
+    End Sub
+
+    Private Sub FormPengampuan_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        If Not _isNew AndAlso _dataLama IsNot Nothing Then
+            FormHelper.SetSelectedId(cmbPeriode, _dataLama.PeriodeAkademikId)
+            FormHelper.SetSelectedId(cmbKelas, _dataLama.KelasId)
+            FormHelper.SetSelectedId(cmbMataKuliah, _dataLama.MataKuliahId)
+            FormHelper.SetSelectedId(cmbDosen, _dataLama.DosenId)
+        End If
     End Sub
 
     Private Sub MuatPilihanDropdown()

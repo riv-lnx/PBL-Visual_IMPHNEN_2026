@@ -35,7 +35,10 @@ Partial Class FormDosen
         lblStatusAkun = New Label()
         cmbStatusAkun = New ComboBox()
         lblPassword = New Label()
+        pnlPassword = New Panel()
         txtPassword = New TextBox()
+        btnTogglePassword = New Button()
+        btnGeneratePassword = New RoundedButton()
         lblInfoPassword = New Label()
         pnlTombol = New Panel()
         btnBatal = New RoundedButton()
@@ -84,7 +87,7 @@ Partial Class FormDosen
         tblForm.Controls.Add(lblStatusAkun, 0, 5)
         tblForm.Controls.Add(cmbStatusAkun, 1, 5)
         tblForm.Controls.Add(lblPassword, 0, 6)
-        tblForm.Controls.Add(txtPassword, 1, 6)
+        tblForm.Controls.Add(pnlPassword, 1, 6)
         tblForm.Controls.Add(lblInfoPassword, 1, 7)
         tblForm.Dock = DockStyle.Fill
         tblForm.Location = New Point(24, 80)
@@ -226,13 +229,55 @@ Partial Class FormDosen
         lblPassword.TabIndex = 12
         lblPassword.Text = "Password"
         ' 
+        ' pnlPassword
+        ' 
+        pnlPassword.Controls.Add(txtPassword)
+        pnlPassword.Controls.Add(btnTogglePassword)
+        pnlPassword.Controls.Add(btnGeneratePassword)
+        pnlPassword.Dock = DockStyle.Fill
+        pnlPassword.Location = New Point(133, 231)
+        pnlPassword.Margin = New Padding(3, 3, 3, 3)
+        pnlPassword.Name = "pnlPassword"
+        pnlPassword.Size = New Size(336, 32)
+        pnlPassword.TabIndex = 13
+        ' 
         ' txtPassword
         ' 
         txtPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        txtPassword.Location = New Point(0, 5)
         txtPassword.MaxLength = 50
         txtPassword.Name = "txtPassword"
-        txtPassword.TabIndex = 13
-        txtPassword.UseSystemPasswordChar = True
+        txtPassword.Size = New Size(176, 22)
+        txtPassword.TabIndex = 0
+        txtPassword.UseSystemPasswordChar = False
+        ' 
+        ' btnTogglePassword
+        ' 
+        btnTogglePassword.Anchor = AnchorStyles.Right
+        btnTogglePassword.BackColor = Color.FromArgb(240, 243, 246)
+        btnTogglePassword.FlatStyle = FlatStyle.Flat
+        btnTogglePassword.FlatAppearance.BorderColor = Color.FromArgb(210, 215, 220)
+        btnTogglePassword.Font = New Font("Segoe UI", 8.5F)
+        btnTogglePassword.ForeColor = Color.FromArgb(50, 50, 50)
+        btnTogglePassword.Location = New Point(180, 2)
+        btnTogglePassword.Name = "btnTogglePassword"
+        btnTogglePassword.Size = New Size(32, 28)
+        btnTogglePassword.TabIndex = 1
+        btnTogglePassword.Text = "👁"
+        btnTogglePassword.UseVisualStyleBackColor = False
+        ' 
+        ' btnGeneratePassword
+        ' 
+        btnGeneratePassword.Anchor = AnchorStyles.Right
+        btnGeneratePassword.BackColor = Color.FromArgb(0, 70, 132)
+        btnGeneratePassword.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+        btnGeneratePassword.ForeColor = Color.White
+        btnGeneratePassword.Icon = IconKind.Refresh
+        btnGeneratePassword.Location = New Point(216, 2)
+        btnGeneratePassword.Name = "btnGeneratePassword"
+        btnGeneratePassword.Size = New Size(120, 28)
+        btnGeneratePassword.TabIndex = 2
+        btnGeneratePassword.Text = "Auto Pass"
         ' 
         ' lblInfoPassword
         ' 
@@ -327,7 +372,10 @@ Partial Class FormDosen
     Friend WithEvents lblStatusAkun As Label
     Friend WithEvents cmbStatusAkun As ComboBox
     Friend WithEvents lblPassword As Label
+    Friend WithEvents pnlPassword As Panel
     Friend WithEvents txtPassword As TextBox
+    Friend WithEvents btnTogglePassword As Button
+    Friend WithEvents btnGeneratePassword As RoundedButton
     Friend WithEvents lblInfoPassword As Label
     Friend WithEvents pnlTombol As Panel
     Friend WithEvents btnBatal As RoundedButton

@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class DasborMahasiswaPage
     Inherits BasePage
 
@@ -71,6 +71,7 @@ Partial Class DasborMahasiswaPage
         ' 
         ' statBelum
         ' 
+        statBelum.AccentColor = Color.FromArgb(239, 68, 68)
         statBelum.ActionText = "Isi sekarang"
         statBelum.Caption = "Dosen belum dievaluasi"
         statBelum.Dock = DockStyle.Fill
@@ -79,9 +80,12 @@ Partial Class DasborMahasiswaPage
         statBelum.Name = "statBelum"
         statBelum.Size = New Size(473, 120)
         statBelum.TabIndex = 0
+        statBelum.ValueColor = Color.FromArgb(185, 28, 28)
         ' 
         ' statDraft
         ' 
+        statDraft.AccentColor = Color.FromArgb(245, 158, 11)
+        statDraft.ActionText = "Lanjutkan"
         statDraft.Caption = "Evaluasi tersimpan sebagai draft"
         statDraft.Dock = DockStyle.Fill
         statDraft.Location = New Point(489, 0)
@@ -89,9 +93,12 @@ Partial Class DasborMahasiswaPage
         statDraft.Name = "statDraft"
         statDraft.Size = New Size(473, 120)
         statDraft.TabIndex = 1
+        statDraft.ValueColor = Color.FromArgb(180, 83, 9)
         ' 
         ' statSelesai
         ' 
+        statSelesai.AccentColor = Color.FromArgb(16, 185, 129)
+        statSelesai.ActionText = "Lihat riwayat"
         statSelesai.Caption = "Evaluasi sudah dikirim"
         statSelesai.Dock = DockStyle.Fill
         statSelesai.Location = New Point(978, 0)
@@ -99,6 +106,7 @@ Partial Class DasborMahasiswaPage
         statSelesai.Name = "statSelesai"
         statSelesai.Size = New Size(492, 120)
         statSelesai.TabIndex = 2
+        statSelesai.ValueColor = Color.FromArgb(21, 128, 61)
         ' 
         ' cardProgress
         ' 

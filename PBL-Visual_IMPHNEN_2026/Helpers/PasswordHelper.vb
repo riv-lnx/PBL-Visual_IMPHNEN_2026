@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Helper untuk verifikasi dan hashing password menggunakan BCrypt,
 ''' dengan fallback plaintext untuk kemudahan pengujian basis data lokal.
 ''' </summary>
@@ -31,6 +31,78 @@ Public Class PasswordHelper
     Public Shared Function HashPassword(password As String) As String
         If String.IsNullOrEmpty(password) Then Return ""
         Return BCrypt.Net.BCrypt.HashPassword(password, workFactor:=10)
+    End Function
+
+    ''' <summary>
+    ''' Menghasilkan password acak 8 digit perpaduan huruf dan angka untuk mahasiswa.
+    ''' Menggabungkan huruf besar, huruf kecil, dan angka dengan posisi teracak secara aman.
+    ''' </summary>
+    Public Shared Function GeneratePasswordMahasiswa(Optional length As Integer = 8) As String
+        If length < 6 Then length = 8
+        Const upperChars As String = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+        Const lowerChars As String = "abcdefghjkmnpqrstuvwxyz"
+        Const digitChars As String = "23456789"
+        Const allChars As String = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
+
+        Dim rng As New Random()
+        Dim result As New List(Of Char)()
+
+        ' Minimal terdapat huruf besar, huruf kecil, dan angka
+        result.Add(upperChars(rng.Next(upperChars.Length)))
+        result.Add(upperChars(rng.Next(upperChars.Length)))
+        result.Add(lowerChars(rng.Next(lowerChars.Length)))
+        result.Add(lowerChars(rng.Next(lowerChars.Length)))
+        result.Add(digitChars(rng.Next(digitChars.Length)))
+        result.Add(digitChars(rng.Next(digitChars.Length)))
+
+        While result.Count < length
+            result.Add(allChars(rng.Next(allChars.Length)))
+        End While
+
+        ' Acak urutan karakter (Fisher-Yates Shuffle)
+        For i As Integer = result.Count - 1 To 1 Step -1
+            Dim j As Integer = rng.Next(i + 1)
+            Dim temp = result(i)
+            result(i) = result(j)
+            result(j) = temp
+        Next
+
+        Return New String(result.ToArray())
+    End Function
+
+    ''' <summary>
+    ''' Menghasilkan password acak 10 digit random untuk akun dosen.
+    ''' Terdiri dari perpaduan huruf besar, huruf kecil, dan angka.
+    ''' </summary>
+    Public Shared Function GeneratePasswordDosen(Optional length As Integer = 10) As String
+        If length < 6 Then length = 10
+        Const upperChars As String = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+        Const lowerChars As String = "abcdefghjkmnpqrstuvwxyz"
+        Const digitChars As String = "23456789"
+        Const allChars As String = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
+
+        Dim rng As New Random()
+        Dim result As New List(Of Char)()
+
+        result.Add(upperChars(rng.Next(upperChars.Length)))
+        result.Add(upperChars(rng.Next(upperChars.Length)))
+        result.Add(lowerChars(rng.Next(lowerChars.Length)))
+        result.Add(lowerChars(rng.Next(lowerChars.Length)))
+        result.Add(digitChars(rng.Next(digitChars.Length)))
+        result.Add(digitChars(rng.Next(digitChars.Length)))
+
+        While result.Count < length
+            result.Add(allChars(rng.Next(allChars.Length)))
+        End While
+
+        For i As Integer = result.Count - 1 To 1 Step -1
+            Dim j As Integer = rng.Next(i + 1)
+            Dim temp = result(i)
+            result(i) = result(j)
+            result(j) = temp
+        Next
+
+        Return New String(result.ToArray())
     End Function
 
 End Class

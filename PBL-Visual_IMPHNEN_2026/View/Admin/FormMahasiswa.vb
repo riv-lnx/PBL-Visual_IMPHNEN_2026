@@ -55,6 +55,17 @@ Public Class FormMahasiswa
         txtNama.Select()
     End Sub
 
+    Private Sub FormMahasiswa_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        If Not _isNew AndAlso _dataLama IsNot Nothing Then
+            If _dataLama.ProgramStudiId > 0 Then
+                FormHelper.SetSelectedId(cmbProdi, _dataLama.ProgramStudiId)
+            End If
+            If _dataLama.KelasId > 0 Then
+                FormHelper.SetSelectedId(cmbKelas, _dataLama.KelasId)
+            End If
+        End If
+    End Sub
+
     Private Sub IsiPilihanDropdown()
         ' Jurusan
         cmbJurusan.DisplayMember = "Value"
@@ -112,18 +123,25 @@ Public Class FormMahasiswa
         End If
     End Sub
 
+    Private Sub GeneratePasswordOtomatis()
+        Dim passBaru As String = PasswordHelper.GeneratePasswordMahasiswa(8)
+        txtPassword.Text = passBaru
+        txtPassword.UseSystemPasswordChar = False
+    End Sub
+
     Private Sub SiapkanModeTambah()
         Text = "Tambah Mahasiswa"
         lblJudul.Text = "Tambah Mahasiswa"
-        lblSubjudul.Text = "NIM dan Email dibuat otomatis berdasarkan Nama, Jurusan, Prodi, dan Angkatan."
+        lblSubjudul.Text = "NIM, Email, dan Password dibuat otomatis berdasarkan data akademik."
         numAngkatan.Value = Math.Min(numAngkatan.Maximum, Date.Today.Year)
         cmbStatusMhs.SelectedIndex = 0
         cmbStatusAkun.SelectedIndex = 0
-        lblInfoPassword.Text = "Kosongkan untuk memakai password bawaan: password123"
 
         _isAutoNim = True
         _isAutoEmail = True
         GenerateNimOtomatis()
+        GeneratePasswordOtomatis()
+        lblInfoPassword.Text = "Password otomatis 8-digit telah dibuat. Anda dapat menyalin atau mengubahnya."
     End Sub
 
     Private Sub SiapkanModeEdit(data As MahasiswaDetailModel)
@@ -143,11 +161,11 @@ Public Class FormMahasiswa
             End Try
         End If
 
-        If targetJurusanId > 0 Then cmbJurusan.SelectedValue = targetJurusanId
+        If targetJurusanId > 0 Then FormHelper.SetSelectedId(cmbJurusan, targetJurusanId)
         PerbaruiPilihanProdi()
-        cmbProdi.SelectedValue = data.ProgramStudiId
+        FormHelper.SetSelectedId(cmbProdi, data.ProgramStudiId)
         PerbaruiPilihanKelas()
-        cmbKelas.SelectedValue = data.KelasId
+        FormHelper.SetSelectedId(cmbKelas, data.KelasId)
         numAngkatan.Value = Math.Max(numAngkatan.Minimum, Math.Min(numAngkatan.Maximum, data.Angkatan))
 
         ' Deteksi jalur dari digit ke-6 NIM
@@ -165,9 +183,11 @@ Public Class FormMahasiswa
         txtNim.Text = data.Nim
         txtNama.Text = data.Nama
         txtEmail.Text = data.Email
+        txtPassword.Text = ""
+        txtPassword.UseSystemPasswordChar = True
         cmbStatusMhs.SelectedIndex = Math.Max(0, Array.IndexOf(_statusMhsDb, data.StatusMahasiswa.ToLower()))
         cmbStatusAkun.SelectedIndex = Math.Max(0, Array.IndexOf(_statusAkunDb, data.StatusAkun.ToLower()))
-        lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah."
+        lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah, atau klik Auto Pass untuk membuat password baru."
 
         _isAutoNim = False
         _isAutoEmail = False
@@ -269,6 +289,15 @@ Public Class FormMahasiswa
         If ActiveControl Is txtEmail Then
             _isAutoEmail = False
         End If
+    End Sub
+
+    Private Sub btnGeneratePassword_Click(sender As Object, e As EventArgs) Handles btnGeneratePassword.Click
+        GeneratePasswordOtomatis()
+        lblInfoPassword.Text = "Password baru 8-digit berhasil di-generate."
+    End Sub
+
+    Private Sub btnTogglePassword_Click(sender As Object, e As EventArgs) Handles btnTogglePassword.Click
+        txtPassword.UseSystemPasswordChar = Not txtPassword.UseSystemPasswordChar
     End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click

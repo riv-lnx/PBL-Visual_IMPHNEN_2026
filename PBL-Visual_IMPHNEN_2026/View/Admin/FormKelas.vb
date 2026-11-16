@@ -65,11 +65,11 @@ Public Class FormKelas
             End If
 
             If targetJurusanId > 0 Then
-                cmbJurusan.SelectedValue = targetJurusanId
+                FormHelper.SetSelectedId(cmbJurusan, targetJurusanId)
             End If
 
             PerbaruiPilihanProdi()
-            cmbProdi.SelectedValue = _dataLama.ProgramStudiId
+            FormHelper.SetSelectedId(cmbProdi, _dataLama.ProgramStudiId)
 
             ' Pisahkan prefix dan tingkat jika berformat KODE-TINGKAT (misal: TI-3A -> 3A)
             Dim namaAwal = _dataLama.NamaKelas

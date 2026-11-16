@@ -48,7 +48,7 @@ Public Class FormButirEdom
             Text = "Edit Butir Instrumen"
             lblJudul.Text = "Edit Butir Instrumen"
             lblSubjudul.Text = "Mengubah indikator butir nomor " & _nomorAwal
-            cmbKompetensi.SelectedValue = _kompetensiIdAwal
+            FormHelper.SetSelectedId(cmbKompetensi, _kompetensiIdAwal)
             numNomor.Value = Math.Max(numNomor.Minimum, Math.Min(numNomor.Maximum, _nomorAwal))
             txtPertanyaan.Text = _pertanyaanAwal
         End If

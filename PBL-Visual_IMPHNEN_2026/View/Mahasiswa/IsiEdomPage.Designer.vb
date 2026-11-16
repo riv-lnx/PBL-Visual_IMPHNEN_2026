@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class IsiEdomPage
     Inherits BasePage
 
@@ -19,9 +19,12 @@ Partial Class IsiEdomPage
     Private Sub InitializeComponent()
         cardForm = New RoundedPanel()
         pnlForm = New Panel()
+        pnlStepHeader = New FlowLayoutPanel()
         pnlBottom = New Panel()
         btnKirim = New RoundedButton()
+        btnLanjut = New RoundedButton()
         btnDraft = New RoundedButton()
+        btnSebelumnya = New RoundedButton()
         lblProgress = New Label()
         pnlTop = New Panel()
         lblSkala = New Label()
@@ -39,6 +42,7 @@ Partial Class IsiEdomPage
         cardForm.BorderColor = Color.FromArgb(CByte(226), CByte(230), CByte(235))
         cardForm.BorderThickness = 1
         cardForm.Controls.Add(pnlForm)
+        cardForm.Controls.Add(pnlStepHeader)
         cardForm.CornerRadius = 12
         cardForm.Dock = DockStyle.Fill
         cardForm.Location = New Point(28, 128)
@@ -47,21 +51,35 @@ Partial Class IsiEdomPage
         cardForm.Size = New Size(1470, 431)
         cardForm.TabIndex = 0
         ' 
+        ' pnlStepHeader
+        ' 
+        pnlStepHeader.AutoScroll = True
+        pnlStepHeader.BackColor = Color.White
+        pnlStepHeader.Dock = DockStyle.Top
+        pnlStepHeader.Location = New Point(16, 12)
+        pnlStepHeader.Name = "pnlStepHeader"
+        pnlStepHeader.Padding = New Padding(0, 0, 0, 8)
+        pnlStepHeader.Size = New Size(1446, 46)
+        pnlStepHeader.TabIndex = 0
+        pnlStepHeader.WrapContents = False
+        ' 
         ' pnlForm
         ' 
         pnlForm.AutoScroll = True
         pnlForm.BackColor = Color.White
         pnlForm.Dock = DockStyle.Fill
-        pnlForm.Location = New Point(16, 12)
+        pnlForm.Location = New Point(16, 58)
         pnlForm.Name = "pnlForm"
-        pnlForm.Size = New Size(1446, 407)
-        pnlForm.TabIndex = 0
+        pnlForm.Size = New Size(1446, 361)
+        pnlForm.TabIndex = 1
         ' 
         ' pnlBottom
         ' 
         pnlBottom.BackColor = Color.White
         pnlBottom.Controls.Add(btnKirim)
+        pnlBottom.Controls.Add(btnLanjut)
         pnlBottom.Controls.Add(btnDraft)
+        pnlBottom.Controls.Add(btnSebelumnya)
         pnlBottom.Controls.Add(lblProgress)
         pnlBottom.Dock = DockStyle.Bottom
         pnlBottom.Location = New Point(28, 559)
@@ -80,9 +98,24 @@ Partial Class IsiEdomPage
         btnKirim.Name = "btnKirim"
         btnKirim.ShowShadow = False
         btnKirim.Size = New Size(190, 44)
-        btnKirim.TabIndex = 2
+        btnKirim.TabIndex = 3
         btnKirim.Text = "Kirim Evaluasi"
         btnKirim.UseVisualStyleBackColor = False
+        ' 
+        ' btnLanjut
+        ' 
+        btnLanjut.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnLanjut.BackColor = Color.FromArgb(CByte(0), CByte(70), CByte(132))
+        btnLanjut.FlatStyle = FlatStyle.Flat
+        btnLanjut.Font = New Font("Arial", 10F, FontStyle.Bold)
+        btnLanjut.ForeColor = Color.White
+        btnLanjut.Location = New Point(1280, 14)
+        btnLanjut.Name = "btnLanjut"
+        btnLanjut.ShowShadow = False
+        btnLanjut.Size = New Size(190, 44)
+        btnLanjut.TabIndex = 2
+        btnLanjut.Text = "Lanjut ▶"
+        btnLanjut.UseVisualStyleBackColor = False
         ' 
         ' btnDraft
         ' 
@@ -98,6 +131,21 @@ Partial Class IsiEdomPage
         btnDraft.TabIndex = 1
         btnDraft.Text = "Simpan Draft"
         btnDraft.UseVisualStyleBackColor = False
+        ' 
+        ' btnSebelumnya
+        ' 
+        btnSebelumnya.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnSebelumnya.BackColor = Color.FromArgb(CByte(240), CByte(243), CByte(246))
+        btnSebelumnya.FlatStyle = FlatStyle.Flat
+        btnSebelumnya.Font = New Font("Arial", 10F, FontStyle.Bold)
+        btnSebelumnya.ForeColor = Color.FromArgb(CByte(70), CByte(80), CByte(95))
+        btnSebelumnya.Location = New Point(920, 14)
+        btnSebelumnya.Name = "btnSebelumnya"
+        btnSebelumnya.ShowShadow = False
+        btnSebelumnya.Size = New Size(164, 44)
+        btnSebelumnya.TabIndex = 0
+        btnSebelumnya.Text = "◀ Sebelumnya"
+        btnSebelumnya.UseVisualStyleBackColor = False
         ' 
         ' lblProgress
         ' 
@@ -186,10 +234,13 @@ Partial Class IsiEdomPage
     End Sub
 
     Friend WithEvents cardForm As RoundedPanel
+    Friend WithEvents pnlStepHeader As FlowLayoutPanel
     Friend WithEvents pnlForm As Panel
     Friend WithEvents pnlBottom As Panel
     Friend WithEvents btnKirim As RoundedButton
+    Friend WithEvents btnLanjut As RoundedButton
     Friend WithEvents btnDraft As RoundedButton
+    Friend WithEvents btnSebelumnya As RoundedButton
     Friend WithEvents lblProgress As Label
     Friend WithEvents pnlTop As Panel
     Friend WithEvents lblSkala As Label

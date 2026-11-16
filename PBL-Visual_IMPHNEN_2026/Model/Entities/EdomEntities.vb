@@ -59,3 +59,12 @@ Public Class RiwayatEvaluasiModel
     Public Property Kelas As String = ""
     Public Property DikirimPada As Date
 End Class
+
+Public Class KomentarEdomModel
+    Public Property Id As Long
+    Public Property Komentar As String = ""
+    Public Property DikirimPada As Date
+    Public Property MataKuliah As String = ""
+    Public Property KodeMataKuliah As String = ""
+    Public Property Kelas As String = ""
+End Class

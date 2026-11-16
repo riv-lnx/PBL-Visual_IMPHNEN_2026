@@ -57,12 +57,12 @@ Public Class FormMataKuliah
             End If
 
             If targetJurusanId > 0 Then
-                cmbJurusan.SelectedValue = targetJurusanId
+                FormHelper.SetSelectedId(cmbJurusan, targetJurusanId)
             End If
 
             PerbaruiPilihanProdi()
             If _dataLama.ProgramStudiId > 0 Then
-                cmbProdi.SelectedValue = _dataLama.ProgramStudiId
+                FormHelper.SetSelectedId(cmbProdi, _dataLama.ProgramStudiId)
             End If
 
             txtKode.Text = _dataLama.Kode

@@ -77,6 +77,7 @@ Public Class AkunMahasiswaPage
             gridMahasiswa.Rows(rowIndex).Tag = m
         Next
 
+        GridHelper.EnableSorting(gridMahasiswa)
         gridMahasiswa.ClearSelection()
         hdrMahasiswa.SideText = daftar.Count & " mahasiswa ditemukan"
     End Sub

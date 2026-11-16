@@ -485,4 +485,51 @@ Public Class StatistikHasilEdomModel
 
 End Class
 
+''' <summary>
+''' Model ringkasan hasil EDOM pada level Dosen.
+''' Menggabungkan seluruh pengampuan yang diajar oleh dosen bersangkutan beserta agregasi nilainya.
+''' </summary>
+Public Class RingkasanDosenHasilEdomModel
+
+    Public Property DosenId As Long = 0
+    Public Property Nip As String = ""
+    Public Property NamaDosen As String = ""
+    Public Property JurusanId As Long = 0
+    Public Property NamaJurusan As String = ""
+    Public Property ProgramStudiId As Long = 0
+    Public Property NamaProdi As String = ""
+    Public Property Email As String = ""
+    Public Property StatusAkun As String = "aktif"
+    Public Property JumlahPengampuan As Integer = 0
+    Public Property TotalResponden As Integer = 0
+    Public Property SkorRataRata As Double = 0.0
+    Public Property Predikat As String = "Belum Ada Nilai"
+    Public Property DaftarPengampuan As New List(Of HasilEdomDosenModel)()
+
+    Public ReadOnly Property JurusanProdiText As String
+        Get
+            If Not String.IsNullOrEmpty(NamaJurusan) AndAlso Not String.IsNullOrEmpty(NamaProdi) Then
+                Return NamaJurusan & " - " & NamaProdi
+            ElseIf Not String.IsNullOrEmpty(NamaJurusan) Then
+                Return NamaJurusan
+            ElseIf Not String.IsNullOrEmpty(NamaProdi) Then
+                Return NamaProdi
+            Else
+                Return "-"
+            End If
+        End Get
+    End Property
+
+    Public ReadOnly Property SkorText As String
+        Get
+            If SkorRataRata > 0 Then
+                Return SkorRataRata.ToString("0.00") & " / 5.00"
+            Else
+                Return "-"
+            End If
+        End Get
+    End Property
+
+End Class
+
 #End Region
