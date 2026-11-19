@@ -30,7 +30,13 @@ Public Class AkunMahasiswaPage
         gridMahasiswa.Columns("colStatusMhs").FillWeight = 6
         gridMahasiswa.Columns("colStatusAkun").FillWeight = 6
 
+        gridMahasiswa.Columns("colKelas").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMahasiswa.Columns("colAngkatan").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMahasiswa.Columns("colStatusMhs").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMahasiswa.Columns("colStatusAkun").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+
         GridHelper.StyleGrid(gridMahasiswa)
+        GridHelper.AutoFitHeaderWidths(gridMahasiswa)
         GridHelper.AttachStatusPills(gridMahasiswa, "colStatusAkun", "colStatusMhs")
     End Sub
 

@@ -64,8 +64,12 @@ Public Class EvaluasiJawabanModel
             "       COALESCE(ROUND(AVG(ej.nilai), 2), 0.0) AS skor " &
             "FROM butir_edom b " &
             "JOIN kompetensi_edom k ON b.kompetensi_edom_id = k.id " &
-            "LEFT JOIN evaluasi_jawaban ej ON ej.butir_edom_id = b.id " &
-            "LEFT JOIN evaluasi e ON e.id = ej.evaluasi_id AND e.pengampuan_id = @pengampuanId AND e.status = 'selesai' " &
+            "LEFT JOIN ( " &
+            "    SELECT j.butir_edom_id, j.nilai " &
+            "    FROM evaluasi_jawaban j " &
+            "    JOIN evaluasi e ON j.evaluasi_id = e.id " &
+            "    WHERE e.pengampuan_id = @pengampuanId AND e.status = 'selesai' " &
+            ") ej ON ej.butir_edom_id = b.id " &
             "WHERE k.instrumen_edom_id = ( " &
             "    SELECT pa.instrumen_edom_id FROM pengampuan p " &
             "    JOIN periode_akademik pa ON pa.id = p.periode_akademik_id " &

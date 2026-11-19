@@ -50,17 +50,23 @@ Public Class PengampuanModel
     ''' <summary>Mengambil daftar pengampuan dan statistik respon untuk seorang dosen.</summary>
     Public Shared Function GetByDosenId(dosenId As Long) As DataTable
         Dim sql As String =
-            "SELECT p.id AS pengampuan_id, mk.kode AS kode_mk, mk.nama AS mata_kuliah, mk.sks, kl.nama AS kelas, " &
+            "SELECT p.id AS pengampuan_id, p.periode_akademik_id, d.id AS dosen_id, d.nama AS nama_dosen, d.nip, " &
+            "       mk.kode AS kode_mk, mk.nama AS mata_kuliah, mk.sks, kl.nama AS kelas, " &
             "       COALESCE((SELECT COUNT(*) FROM mahasiswa m WHERE m.kelas_id = kl.id AND m.status_mahasiswa = 'aktif'), 0) AS jumlah_peserta, " &
             "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
-            "       COALESCE(ROUND(AVG(ej.nilai), 2), 0.0) AS skor " &
+            "       COALESCE(ROUND(AVG(ej.nilai), 2), 0.0) AS skor, " &
+            "       CASE WHEN h.pengampuan_id IS NOT NULL THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
+            "       h.nilai_rata_rata AS nilai_edom_resmi, " &
+            "       h.kategori AS predikat_resmi " &
             "FROM pengampuan p " &
+            "JOIN dosen d ON p.dosen_id = d.id " &
             "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
             "JOIN kelas kl ON p.kelas_id = kl.id " &
+            "LEFT JOIN hasil_edom h ON h.pengampuan_id = p.id " &
             "LEFT JOIN evaluasi e ON e.pengampuan_id = p.id AND e.status = 'selesai' " &
             "LEFT JOIN evaluasi_jawaban ej ON ej.evaluasi_id = e.id " &
             "WHERE p.dosen_id = @dosenId " &
-            "GROUP BY p.id, mk.kode, mk.nama, mk.sks, kl.nama " &
+            "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, mk.kode, mk.nama, mk.sks, kl.nama, h.pengampuan_id, h.nilai_rata_rata, h.kategori " &
             "ORDER BY mk.nama ASC, kl.nama ASC;"
         Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@dosenId", dosenId))
     End Function

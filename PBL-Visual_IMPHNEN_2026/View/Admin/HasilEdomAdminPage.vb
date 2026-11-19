@@ -21,9 +21,9 @@ Public Class HasilEdomAdminPage
         gridHasil.Columns.Add("colDosen", "Nama Dosen")
         gridHasil.Columns.Add("colJurusan", "Jurusan & Program Studi")
         gridHasil.Columns.Add("colPengampuan", "Pengampuan")
-        gridHasil.Columns.Add("colResponden", "Total Responden")
+        gridHasil.Columns.Add("colStatusIsi", "Status EDOM")
+        gridHasil.Columns.Add("colStatusKirim", "Status Konfirmasi")
         gridHasil.Columns.Add("colSkor", "Rata-Rata Skor")
-        gridHasil.Columns.Add("colPredikat", "Predikat")
 
         ' Kolom Tombol Aksi
         Dim colAksi As New DataGridViewButtonColumn With {
@@ -35,18 +35,26 @@ Public Class HasilEdomAdminPage
         }
         gridHasil.Columns.Add(colAksi)
 
-        gridHasil.Columns("colNo").FillWeight = 5
-        gridHasil.Columns("colNip").FillWeight = 13
-        gridHasil.Columns("colDosen").FillWeight = 22
+        gridHasil.Columns("colNo").FillWeight = 4
+        gridHasil.Columns("colNip").FillWeight = 11
+        gridHasil.Columns("colDosen").FillWeight = 18
         gridHasil.Columns("colJurusan").FillWeight = 20
-        gridHasil.Columns("colPengampuan").FillWeight = 11
-        gridHasil.Columns("colResponden").FillWeight = 11
-        gridHasil.Columns("colSkor").FillWeight = 12
-        gridHasil.Columns("colPredikat").FillWeight = 12
-        gridHasil.Columns("colAksi").FillWeight = 10
+        gridHasil.Columns("colPengampuan").FillWeight = 9
+        gridHasil.Columns("colStatusIsi").FillWeight = 13
+        gridHasil.Columns("colStatusKirim").FillWeight = 13
+        gridHasil.Columns("colSkor").FillWeight = 9
+        gridHasil.Columns("colAksi").FillWeight = 9
+
+        gridHasil.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridHasil.Columns("colPengampuan").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridHasil.Columns("colStatusIsi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridHasil.Columns("colStatusKirim").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridHasil.Columns("colSkor").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridHasil.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
         GridHelper.StyleGrid(gridHasil)
-        GridHelper.AttachStatusPills(gridHasil, "colPredikat")
+        GridHelper.AutoFitHeaderWidths(gridHasil)
+        GridHelper.AttachStatusPills(gridHasil, "colStatusIsi", "colStatusKirim")
         GridHelper.AttachActionButton(gridHasil, "colAksi", "Lihat Detail →")
     End Sub
 
@@ -101,7 +109,6 @@ Public Class HasilEdomAdminPage
         For Each d In _daftarRingkasan
             Dim skorTeks As String = d.SkorText
             Dim pengampuanTeks As String = d.JumlahPengampuan & " Kelas"
-            Dim respondenTeks As String = d.TotalResponden & " mhs"
 
             Dim rowIndex As Integer = gridHasil.Rows.Add(
                 nomor.ToString(),
@@ -109,9 +116,9 @@ Public Class HasilEdomAdminPage
                 d.NamaDosen,
                 d.JurusanProdiText,
                 pengampuanTeks,
-                respondenTeks,
+                d.StatusPengisian,
+                d.StatusKonfirmasiText,
                 skorTeks,
-                d.Predikat,
                 "Lihat Detail"
             )
             gridHasil.Rows(rowIndex).Tag = d
@@ -128,12 +135,10 @@ Public Class HasilEdomAdminPage
         Dim totalResponden As Integer = _daftarRingkasan.Sum(Function(x) x.TotalResponden)
         Dim bernilai = _daftarRingkasan.Where(Function(x) x.SkorRataRata > 0).ToList()
         Dim rataRata As Double = If(bernilai.Count > 0, Math.Round(bernilai.Average(Function(x) x.SkorRataRata), 2), 0.0)
-        Dim sangatBaik As Integer = _daftarRingkasan.Where(Function(x) x.Predikat = "Sangat Baik").Count()
 
         statTotalDosen.Value = totalDosen.ToString() & " Dosen"
         statTotalResponden.Value = totalResponden.ToString("N0") & " Mhs"
         statRataRataSkor.Value = If(rataRata > 0, rataRata.ToString("0.00") & " / 5.00", "-")
-        statPredikatUnggul.Value = sangatBaik.ToString() & " Dosen (" & If(totalDosen > 0, Math.Round((sangatBaik * 100.0) / totalDosen, 0), 0) & "%)"
     End Sub
 
 #End Region
@@ -156,6 +161,7 @@ Public Class HasilEdomAdminPage
         Using dlg As New FormDetailHasilEdomDosen(dosen)
             dlg.ShowDialog(FindForm())
         End Using
+        LoadData()
     End Sub
 
     Private Sub gridHasil_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridHasil.CellContentClick
@@ -176,30 +182,6 @@ Public Class HasilEdomAdminPage
         If dosen IsNot Nothing Then
             BukaFormDetail(dosen)
         End If
-    End Sub
-
-    Private Sub btnDetail_Click(sender As Object, e As EventArgs) Handles btnDetail.Click
-        BukaDetailTerpilih()
-    End Sub
-
-    Private Sub btnEkspor_Click(sender As Object, e As EventArgs) Handles btnEkspor.Click
-        If _daftarRingkasan.Count = 0 Then
-            FormHelper.ShowWarning("Tidak ada data hasil EDOM untuk diekspor.", "Peringatan")
-            Return
-        End If
-
-        Using sfd As New SaveFileDialog()
-            sfd.Filter = "CSV File (*.csv)|*.csv"
-            sfd.FileName = "Rekap_Hasil_EDOM_Dosen_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
-            If sfd.ShowDialog() = DialogResult.OK Then
-                Dim hasil = HasilEdomAdminController.EksporRingkasanDosenCsv(_daftarRingkasan, sfd.FileName)
-                If hasil.Success Then
-                    FormHelper.ShowInfo(hasil.Message, "Berhasil Ekspor")
-                Else
-                    FormHelper.ShowWarning(hasil.Message, "Gagal Ekspor")
-                End If
-            End If
-        End Using
     End Sub
 
     Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged

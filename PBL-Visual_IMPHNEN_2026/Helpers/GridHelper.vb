@@ -26,7 +26,7 @@ Public Module GridHelper
 
         grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None
         grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-        grid.ColumnHeadersHeight = RoundedHelper.Px(grid, 42)
+        grid.ColumnHeadersHeight = RoundedHelper.Px(grid, 44)
         grid.RowTemplate.Height = RoundedHelper.Px(grid, 42)
 
         With grid.ColumnHeadersDefaultCellStyle
@@ -37,6 +37,7 @@ Public Module GridHelper
             .SelectionForeColor = Color.FromArgb(71, 85, 105)
             .Alignment = DataGridViewContentAlignment.MiddleLeft
             .Padding = New Padding(RoundedHelper.Px(grid, 12), 0, RoundedHelper.Px(grid, 12), 0)
+            .WrapMode = DataGridViewTriState.False
         End With
 
         With grid.DefaultCellStyle
@@ -45,6 +46,7 @@ Public Module GridHelper
             .SelectionBackColor = Color.FromArgb(226, 238, 252)
             .SelectionForeColor = AppTheme.TextDark
             .Padding = New Padding(RoundedHelper.Px(grid, 12), 0, RoundedHelper.Px(grid, 12), 0)
+            .WrapMode = DataGridViewTriState.False
         End With
 
         With grid.AlternatingRowsDefaultCellStyle
@@ -53,10 +55,71 @@ Public Module GridHelper
             .SelectionBackColor = Color.FromArgb(226, 238, 252)
             .SelectionForeColor = AppTheme.TextDark
             .Padding = New Padding(RoundedHelper.Px(grid, 12), 0, RoundedHelper.Px(grid, 12), 0)
+            .WrapMode = DataGridViewTriState.False
         End With
+
+        ' Terapkan batas minimum lebar kolom agar teks header tidak terpotong atau ter-enter ke bawah
+        AutoFitHeaderWidths(grid)
+
+        ' Pastikan setiap kolom yang ditambahkan kemudian juga memiliki MinimumWidth dan WrapMode yang rapi
+        RemoveHandler grid.ColumnAdded, AddressOf Grid_ColumnAdded
+        AddHandler grid.ColumnAdded, AddressOf Grid_ColumnAdded
 
         EnableSorting(grid)
         grid.ResumeLayout()
+    End Sub
+
+    Private Sub Grid_ColumnAdded(sender As Object, e As DataGridViewColumnEventArgs)
+        If e.Column Is Nothing Then Return
+        Dim grid = TryCast(sender, DataGridView)
+        If grid Is Nothing Then Return
+
+        e.Column.HeaderCell.Style.WrapMode = DataGridViewTriState.False
+        e.Column.DefaultCellStyle.WrapMode = DataGridViewTriState.False
+
+        If Not String.IsNullOrEmpty(e.Column.HeaderText) Then
+            Dim font = grid.ColumnHeadersDefaultCellStyle.Font
+            If font Is Nothing Then font = grid.Font
+            Dim textSize = TextRenderer.MeasureText(e.Column.HeaderText, font)
+            Dim reqWidth = textSize.Width + RoundedHelper.Px(grid, 52)
+            If e.Column.MinimumWidth < reqWidth Then
+                e.Column.MinimumWidth = reqWidth
+            End If
+        End If
+
+        If e.Column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter Then
+            e.Column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+        End If
+    End Sub
+
+    ''' <summary>
+    ''' Menyesuaikan MinimumWidth setiap kolom secara cerdas berdasarkan panjang teks HeaderText,
+    ''' ditambah padding dan indikator sorting, agar judul kolom tidak terpotong atau ter-enter ke bawah.
+    ''' </summary>
+    Public Sub AutoFitHeaderWidths(grid As DataGridView)
+        If grid Is Nothing OrElse grid.Columns.Count = 0 Then Return
+
+        Dim headerFont = grid.ColumnHeadersDefaultCellStyle.Font
+        If headerFont Is Nothing Then headerFont = grid.Font
+
+        For Each col As DataGridViewColumn In grid.Columns
+            col.HeaderCell.Style.WrapMode = DataGridViewTriState.False
+            col.DefaultCellStyle.WrapMode = DataGridViewTriState.False
+
+            If Not String.IsNullOrEmpty(col.HeaderText) Then
+                Dim textSize = TextRenderer.MeasureText(col.HeaderText, headerFont)
+                ' Text width + padding (24px) + sort icon space (20px) + buffer (8px) = +52px
+                Dim reqWidth = textSize.Width + RoundedHelper.Px(grid, 52)
+                If col.MinimumWidth < reqWidth Then
+                    col.MinimumWidth = reqWidth
+                End If
+            End If
+
+            ' Jika sel diatur rata tengah (center), selaraskan juga posisi teks header di tengah
+            If col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter Then
+                col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+            End If
+        Next
     End Sub
 
     ''' <summary>
@@ -197,13 +260,13 @@ Public Module GridHelper
             Dim foreColor As Color = Color.FromArgb(71, 85, 105)
 
             Dim tLower As String = text.ToLower()
-            If tLower = "aktif" OrElse tLower = "dibuka" OrElse tLower = "lengkap" OrElse tLower = "sangat baik" OrElse tLower = "selesai" OrElse tLower = "terkirim" Then
+            If tLower = "aktif" OrElse tLower = "dibuka" OrElse tLower = "lengkap" OrElse tLower = "sangat baik" OrElse tLower = "selesai" OrElse tLower = "terkirim" OrElse tLower.Contains("sudah dikirim") OrElse tLower.Contains("terkirim ke dosen") Then
                 backColor = Color.FromArgb(220, 252, 231)  ' soft emerald/green
                 foreColor = Color.FromArgb(21, 128, 61)
-            ElseIf tLower = "baik" Then
+            ElseIf tLower = "baik" OrElse (tLower.Contains("terisi") AndAlso Not tLower.Contains("belum")) Then
                 backColor = Color.FromArgb(224, 242, 254)  ' soft sky blue
                 foreColor = Color.FromArgb(3, 105, 161)
-            ElseIf tLower = "nonaktif" OrElse tLower = "ditutup" OrElse tLower = "kurang" OrElse tLower = "belum" OrElse tLower = "belum diisi" Then
+            ElseIf tLower = "nonaktif" OrElse tLower = "ditutup" OrElse tLower = "kurang" OrElse tLower = "belum" OrElse tLower = "belum diisi" OrElse tLower = "belum terisi" Then
                 backColor = Color.FromArgb(254, 226, 226)  ' soft red/rose
                 foreColor = Color.FromArgb(185, 28, 28)
             ElseIf tLower = "team teaching" OrElse tLower = "dipublikasi" Then
@@ -212,7 +275,7 @@ Public Module GridHelper
             ElseIf tLower = "mandiri" Then
                 backColor = Color.FromArgb(241, 245, 249)  ' soft slate
                 foreColor = Color.FromArgb(71, 85, 105)
-            ElseIf tLower = "belum dibuka" OrElse tLower = "cuti" OrElse tLower = "berlangsung" OrElse tLower = "cukup" OrElse tLower = "draft" Then
+            ElseIf tLower = "belum dibuka" OrElse tLower = "cuti" OrElse tLower = "berlangsung" OrElse tLower = "cukup" OrElse tLower = "draft" OrElse tLower.Contains("belum dikirim") OrElse tLower.Contains("menunggu") OrElse tLower.Contains("sebagian") Then
                 backColor = Color.FromArgb(254, 243, 199)  ' soft amber
                 foreColor = Color.FromArgb(180, 83, 9)
             ElseIf tLower = "belum ada nilai" OrElse tLower = "-" Then
@@ -225,7 +288,9 @@ Public Module GridHelper
                 Dim textSize = TextRenderer.MeasureText(text, font)
                 Dim pillWidth As Integer = Math.Min(e.CellBounds.Width - 16, textSize.Width + 18)
                 Dim pillHeight As Integer = Math.Min(e.CellBounds.Height - 14, 24)
-                Dim pillX As Integer = e.CellBounds.X + 8
+                Dim isCenter As Boolean = (e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter) OrElse
+                                          (grid.Columns(e.ColumnIndex).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter)
+                Dim pillX As Integer = If(isCenter, e.CellBounds.X + (e.CellBounds.Width - pillWidth) \ 2, e.CellBounds.X + 8)
                 Dim pillY As Integer = e.CellBounds.Y + (e.CellBounds.Height - pillHeight) \ 2
 
                 Dim rect As New Rectangle(pillX, pillY, pillWidth, pillHeight)

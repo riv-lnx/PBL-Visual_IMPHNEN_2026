@@ -1,8 +1,8 @@
 ''' <summary>
-''' Dialog rincian detail evaluasi dosen (EDOM) untuk seorang dosen tertentu.
-''' Menampilkan seluruh mata kuliah dan kelas yang diampu, jumlah responden,
-''' breakdown penilaian per kompetensi (Pedagogik, Profesional, Kepribadian, Sosial),
-''' serta skor akhir dan predikat evaluasi.
+''' Dialog rincian detail evaluasi dosen (EDOM) untuk seorang dosen tertentu pada sisi Admin.
+''' Menampilkan mata kuliah dan kelas yang diampu, status pengisian mahasiswa,
+''' status konfirmasi pengiriman ke dosen, nilai per kompetensi, nilai EDOM,
+''' serta fungsi konfirmasi dan pengiriman hasil EDOM langsung ke akun dosen.
 ''' </summary>
 Public Class FormDetailHasilEdomDosen
 
@@ -17,31 +17,53 @@ Public Class FormDetailHasilEdomDosen
     Private Sub SetupGridColumns()
         gridPengampuan.Columns.Clear()
         gridPengampuan.Columns.Add("colNo", "No")
-        gridPengampuan.Columns.Add("colKode", "Kode MK")
         gridPengampuan.Columns.Add("colMataKuliah", "Mata Kuliah")
         gridPengampuan.Columns.Add("colKelas", "Kelas")
-        gridPengampuan.Columns.Add("colResponden", "Responden")
+        gridPengampuan.Columns.Add("colStatusIsi", "Status Pengisian")
+        gridPengampuan.Columns.Add("colStatusKirim", "Status Konfirmasi")
         gridPengampuan.Columns.Add("colPedagogik", "Pedagogik")
         gridPengampuan.Columns.Add("colProfesional", "Profesional")
         gridPengampuan.Columns.Add("colKepribadian", "Kepribadian")
         gridPengampuan.Columns.Add("colSosial", "Sosial")
-        gridPengampuan.Columns.Add("colSkor", "Skor Akhir")
-        gridPengampuan.Columns.Add("colPredikat", "Predikat")
+        gridPengampuan.Columns.Add("colNilaiEdom", "Nilai EDOM")
 
-        gridPengampuan.Columns("colNo").FillWeight = 5
-        gridPengampuan.Columns("colKode").FillWeight = 10
-        gridPengampuan.Columns("colMataKuliah").FillWeight = 22
-        gridPengampuan.Columns("colKelas").FillWeight = 9
-        gridPengampuan.Columns("colResponden").FillWeight = 10
-        gridPengampuan.Columns("colPedagogik").FillWeight = 9
-        gridPengampuan.Columns("colProfesional").FillWeight = 9
-        gridPengampuan.Columns("colKepribadian").FillWeight = 9
-        gridPengampuan.Columns("colSosial").FillWeight = 9
-        gridPengampuan.Columns("colSkor").FillWeight = 10
-        gridPengampuan.Columns("colPredikat").FillWeight = 12
+        ' Kolom Tombol Aksi per baris
+        Dim colAksi As New DataGridViewButtonColumn With {
+            .Name = "colAksi",
+            .HeaderText = "Aksi",
+            .Text = "Kirim ke Dosen",
+            .UseColumnTextForButtonValue = False,
+            .FlatStyle = FlatStyle.Flat
+        }
+        gridPengampuan.Columns.Add(colAksi)
+
+        gridPengampuan.Columns("colNo").FillWeight = 4
+        gridPengampuan.Columns("colMataKuliah").FillWeight = 24
+        gridPengampuan.Columns("colKelas").FillWeight = 7
+        gridPengampuan.Columns("colStatusIsi").FillWeight = 14
+        gridPengampuan.Columns("colStatusKirim").FillWeight = 14
+        gridPengampuan.Columns("colPedagogik").FillWeight = 8
+        gridPengampuan.Columns("colProfesional").FillWeight = 8
+        gridPengampuan.Columns("colKepribadian").FillWeight = 8
+        gridPengampuan.Columns("colSosial").FillWeight = 8
+        gridPengampuan.Columns("colNilaiEdom").FillWeight = 8
+        gridPengampuan.Columns("colAksi").FillWeight = 11
+
+        gridPengampuan.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colKelas").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colStatusIsi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colStatusKirim").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colPedagogik").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colProfesional").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colKepribadian").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colSosial").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colNilaiEdom").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
         GridHelper.StyleGrid(gridPengampuan)
-        GridHelper.AttachStatusPills(gridPengampuan, "colPredikat")
+        GridHelper.AutoFitHeaderWidths(gridPengampuan)
+        GridHelper.AttachStatusPills(gridPengampuan, "colStatusIsi", "colStatusKirim")
+        GridHelper.AttachActionButton(gridPengampuan, "colAksi", "Kirim ke Dosen")
     End Sub
 
     Private Sub FormDetailHasilEdomDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -51,43 +73,29 @@ Public Class FormDetailHasilEdomDosen
             Return
         End If
 
+        ' Perbesar ukuran window secara proporsional agar seluruh kolom tabel terlihat lapang & jelas tanpa terpotong
+        Dim screenArea = Screen.FromControl(Me).WorkingArea
+        Dim targetW = Math.Min(1540, Math.Max(1280, CInt(screenArea.Width * 0.92)))
+        Dim targetH = Math.Min(920, Math.Max(740, CInt(screenArea.Height * 0.88)))
+        Me.Size = New Size(targetW, targetH)
+        Me.CenterToScreen()
+
         Text = "Detail Hasil EDOM - " & _dosen.NamaDosen
         lblTitle.Text = "Detail Hasil Evaluasi: " & _dosen.NamaDosen
         lblDosenInfo.Text = _dosen.NamaDosen & "  •  NIP: " & _dosen.Nip & "  •  " & _dosen.JurusanProdiText
 
         lblStatVal1.Text = _dosen.JumlahPengampuan & " Pengampuan"
         lblStatVal2.Text = _dosen.TotalResponden & " Mahasiswa"
-        lblStatVal3.Text = _dosen.SkorText
-        lblStatVal4.Text = _dosen.Predikat
 
-        Select Case _dosen.Predikat
-            Case "Sangat Baik"
-                lblStatVal4.ForeColor = Color.FromArgb(21, 128, 61)
-            Case "Baik"
-                lblStatVal4.ForeColor = Color.FromArgb(0, 70, 132)
-            Case "Cukup"
-                lblStatVal4.ForeColor = Color.FromArgb(180, 83, 9)
-            Case Else
-                lblStatVal4.ForeColor = Color.FromArgb(100, 116, 139)
-        End Select
+        If _dosen.SkorRataRata > 0 Then
+            Dim skor100 = HasilEdomAdminController.FormatSkor100(_dosen.SkorRataRata)
+            lblStatVal3.Text = skor100 & " (" & _dosen.SkorRataRata.ToString("0.00") & " / 5.00)"
+        Else
+            lblStatVal3.Text = "- / 100"
+        End If
 
-        LoadKompetensiBars()
         LoadDataGrid()
         LoadKomentarMahasiswa()
-    End Sub
-
-    Private Sub LoadKompetensiBars()
-        If _dosen.DaftarPengampuan.Count = 0 Then Return
-
-        Dim pedList = _dosen.DaftarPengampuan.Where(Function(p) p.KompetensiPedagogik.HasValue AndAlso p.KompetensiPedagogik.Value > 0).Select(Function(p) p.KompetensiPedagogik.Value).ToList()
-        Dim profList = _dosen.DaftarPengampuan.Where(Function(p) p.KompetensiProfesional.HasValue AndAlso p.KompetensiProfesional.Value > 0).Select(Function(p) p.KompetensiProfesional.Value).ToList()
-        Dim kepList = _dosen.DaftarPengampuan.Where(Function(p) p.KompetensiKepribadian.HasValue AndAlso p.KompetensiKepribadian.Value > 0).Select(Function(p) p.KompetensiKepribadian.Value).ToList()
-        Dim sosList = _dosen.DaftarPengampuan.Where(Function(p) p.KompetensiSosial.HasValue AndAlso p.KompetensiSosial.Value > 0).Select(Function(p) p.KompetensiSosial.Value).ToList()
-
-        barPedagogik.Score = If(pedList.Count > 0, Math.Round(pedList.Average(), 2), 0.0)
-        barProfesional.Score = If(profList.Count > 0, Math.Round(profList.Average(), 2), 0.0)
-        barKepribadian.Score = If(kepList.Count > 0, Math.Round(kepList.Average(), 2), 0.0)
-        barSosial.Score = If(sosList.Count > 0, Math.Round(sosList.Average(), 2), 0.0)
     End Sub
 
     Private Sub LoadKomentarMahasiswa()
@@ -107,7 +115,6 @@ Public Class FormDetailHasilEdomDosen
             }
             pnlKomentar.Controls.Add(lblEmpty)
         Else
-            ' Tumpuk dari atas
             For i As Integer = daftar.Count - 1 To 0 Step -1
                 Dim k = daftar(i)
                 Dim card As New FeedbackCard With {
@@ -129,24 +136,26 @@ Public Class FormDetailHasilEdomDosen
         Dim no As Integer = 1
 
         For Each p In _dosen.DaftarPengampuan
-            Dim skorTeks = If(p.SkorRataRata > 0, p.SkorRataRata.ToString("0.00") & " / 5.00", "-")
-            Dim pedTeks = If(p.KompetensiPedagogik.HasValue AndAlso p.KompetensiPedagogik.Value > 0, p.KompetensiPedagogik.Value.ToString("0.00"), "-")
-            Dim profTeks = If(p.KompetensiProfesional.HasValue AndAlso p.KompetensiProfesional.Value > 0, p.KompetensiProfesional.Value.ToString("0.00"), "-")
-            Dim kepTeks = If(p.KompetensiKepribadian.HasValue AndAlso p.KompetensiKepribadian.Value > 0, p.KompetensiKepribadian.Value.ToString("0.00"), "-")
-            Dim sosTeks = If(p.KompetensiSosial.HasValue AndAlso p.KompetensiSosial.Value > 0, p.KompetensiSosial.Value.ToString("0.00"), "-")
+            Dim pedTeks = If(p.KompetensiPedagogik.HasValue AndAlso p.KompetensiPedagogik.Value > 0, HasilEdomAdminController.FormatSkor100(p.KompetensiPedagogik), "-")
+            Dim profTeks = If(p.KompetensiProfesional.HasValue AndAlso p.KompetensiProfesional.Value > 0, HasilEdomAdminController.FormatSkor100(p.KompetensiProfesional), "-")
+            Dim kepTeks = If(p.KompetensiKepribadian.HasValue AndAlso p.KompetensiKepribadian.Value > 0, HasilEdomAdminController.FormatSkor100(p.KompetensiKepribadian), "-")
+            Dim sosTeks = If(p.KompetensiSosial.HasValue AndAlso p.KompetensiSosial.Value > 0, HasilEdomAdminController.FormatSkor100(p.KompetensiSosial), "-")
+            Dim nilaiEdomTeks = If(p.SkorRataRata > 0, HasilEdomAdminController.FormatSkor100(p.SkorRataRata), "-")
+
+            Dim btnText As String = If(p.IsDikonfirmasi, "Sudah Terkirim ✓", "Kirim ke Dosen")
 
             Dim rowIdx = gridPengampuan.Rows.Add(
                 no.ToString(),
-                If(String.IsNullOrEmpty(p.KodeMataKuliah), "-", p.KodeMataKuliah),
                 p.MataKuliah,
                 p.Kelas,
-                p.JumlahResponden & " mhs",
+                p.StatusPengisianText,
+                p.StatusKonfirmasiText,
                 pedTeks,
                 profTeks,
                 kepTeks,
                 sosTeks,
-                skorTeks,
-                p.Predikat
+                nilaiEdomTeks,
+                btnText
             )
             gridPengampuan.Rows(rowIdx).Tag = p
             no += 1
@@ -156,20 +165,53 @@ Public Class FormDetailHasilEdomDosen
         gridPengampuan.ClearSelection()
     End Sub
 
-    Private Sub btnEkspor_Click(sender As Object, e As EventArgs) Handles btnEkspor.Click
-        Using sfd As New SaveFileDialog()
-            sfd.Filter = "CSV File (*.csv)|*.csv"
-            Dim safeNama = _dosen.NamaDosen.Replace(" ", "_").Replace(".", "").Replace(",", "")
-            sfd.FileName = "Detail_EDOM_" & safeNama & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
-            If sfd.ShowDialog() = DialogResult.OK Then
-                Dim hasil = HasilEdomAdminController.EksporDetailDosenCsv(_dosen, sfd.FileName)
+    Private Sub gridPengampuan_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridPengampuan.CellContentClick
+        If e.RowIndex < 0 Then Return
+
+        If e.ColumnIndex = gridPengampuan.Columns("colAksi").Index Then
+            Dim p = TryCast(gridPengampuan.Rows(e.RowIndex).Tag, HasilEdomDosenModel)
+            If p Is Nothing Then Return
+
+            If p.IsDikonfirmasi Then
+                FormHelper.ShowInfo("Hasil EDOM untuk mata kuliah " & p.MataKuliah & " (" & p.Kelas & ") sudah dikonfirmasi dan dikirim ke dosen.", "Status Pengiriman")
+                Return
+            End If
+
+            Dim tanya As String = "Kirim hasil evaluasi EDOM mata kuliah " & p.MataKuliah & " (" & p.Kelas & ") ke akun dosen " & _dosen.NamaDosen & "?"
+            If FormHelper.Confirm(tanya, "Konfirmasi Pengiriman Hasil") Then
+                Dim hasil = HasilEdomAdminController.KonfirmasiKirimKeDosen(p.PengampuanId)
                 If hasil.Success Then
-                    FormHelper.ShowInfo(hasil.Message, "Berhasil Ekspor")
+                    p.IsDikonfirmasi = True
+                    _dosen.IsDikonfirmasi = _dosen.DaftarPengampuan.All(Function(x) x.IsDikonfirmasi)
+                    LoadDataGrid()
+                    FormHelper.ShowInfo(hasil.Message, "Pengiriman Berhasil")
                 Else
-                    FormHelper.ShowWarning(hasil.Message, "Gagal Ekspor")
+                    FormHelper.ShowWarning(hasil.Message, "Gagal Mengirim")
                 End If
             End If
-        End Using
+        End If
+    End Sub
+
+    Private Sub btnKirimSemua_Click(sender As Object, e As EventArgs) Handles btnKirimSemua.Click
+        If _dosen.DaftarPengampuan.Count = 0 Then
+            FormHelper.ShowWarning("Tidak ada pengampuan untuk dikonfirmasi.", "Peringatan")
+            Return
+        End If
+
+        Dim tanya As String = "Konfirmasi dan kirim seluruh hasil EDOM (" & _dosen.DaftarPengampuan.Count & " kelas) untuk dosen " & _dosen.NamaDosen & " ke akun dosen?"
+        If FormHelper.Confirm(tanya, "Kirim Seluruh Hasil ke Dosen") Then
+            Dim hasil = HasilEdomAdminController.KonfirmasiKirimSemuaDosen(_dosen.DosenId)
+            If hasil.Success Then
+                For Each p In _dosen.DaftarPengampuan
+                    p.IsDikonfirmasi = True
+                Next
+                _dosen.IsDikonfirmasi = True
+                LoadDataGrid()
+                FormHelper.ShowInfo(hasil.Message, "Pengiriman Berhasil")
+            Else
+                FormHelper.ShowWarning(hasil.Message, "Gagal Mengirim")
+            End If
+        End If
     End Sub
 
     Private Sub btnTutup_Click(sender As Object, e As EventArgs) Handles btnTutup.Click

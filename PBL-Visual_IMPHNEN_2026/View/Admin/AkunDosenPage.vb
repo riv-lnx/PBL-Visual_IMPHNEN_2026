@@ -24,7 +24,10 @@ Public Class AkunDosenPage
         gridDosen.Columns("colEmail").FillWeight = 20
         gridDosen.Columns("colStatusAkun").FillWeight = 12
 
+        gridDosen.Columns("colStatusAkun").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+
         GridHelper.StyleGrid(gridDosen)
+        GridHelper.AutoFitHeaderWidths(gridDosen)
         GridHelper.AttachStatusPills(gridDosen, "colStatusAkun")
     End Sub
 

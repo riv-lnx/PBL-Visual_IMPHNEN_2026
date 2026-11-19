@@ -26,6 +26,9 @@ End Class
 Public Class DosenPengampuanItemModel
 
     Public Property PengampuanId As Long
+    Public Property DosenId As Long = 0
+    Public Property NamaDosen As String = ""
+    Public Property Nip As String = ""
     Public Property KodeMataKuliah As String = ""
     Public Property MataKuliah As String = ""
     Public Property Kelas As String = ""
@@ -34,11 +37,26 @@ Public Class DosenPengampuanItemModel
     Public Property JumlahResponden As Integer = 0
     Public Property SkorRataRata As Double = 0.0
     Public Property Predikat As String = "Belum Ada Nilai"
+    Public Property IsDikonfirmasi As Boolean = False
+    Public Property KompetensiPedagogik As Double?
+    Public Property KompetensiProfesional As Double?
+    Public Property KompetensiKepribadian As Double?
+    Public Property KompetensiSosial As Double?
 
     Public ReadOnly Property PersenTerisi As Double
         Get
             If JumlahPeserta <= 0 Then Return 0.0
             Return Math.Round((JumlahResponden * 100.0) / JumlahPeserta, 1)
+        End Get
+    End Property
+
+    Public ReadOnly Property StatusKonfirmasiText As String
+        Get
+            If IsDikonfirmasi Then
+                Return "Sudah Dikirim"
+            Else
+                Return "Menunggu Konfirmasi Admin"
+            End If
         End Get
     End Property
 

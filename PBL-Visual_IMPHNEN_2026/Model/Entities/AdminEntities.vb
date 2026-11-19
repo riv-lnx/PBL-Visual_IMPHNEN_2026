@@ -460,6 +460,7 @@ Public Class HasilEdomDosenModel
     Public Property Kelas As String = ""
     Public Property JumlahResponden As Integer = 0
     Public Property JumlahMahasiswa As Integer = 0
+    Public Property JumlahPeserta As Integer = 0
     Public Property KompetensiPedagogik As Double?
     Public Property KompetensiProfesional As Double?
     Public Property KompetensiKepribadian As Double?
@@ -468,6 +469,28 @@ Public Class HasilEdomDosenModel
     Public Property SkorRataRata As Double = 0.0
     Public Property Predikat As String = "Baik"
     Public Property Kategori As String = "Baik"
+    Public Property IsDikonfirmasi As Boolean = False
+    Public Property TanggalKonfirmasi As Date?
+
+    Public ReadOnly Property StatusPengisianText As String
+        Get
+            If JumlahResponden > 0 Then
+                Return "Sudah Terisi (" & JumlahResponden & " Mhs)"
+            Else
+                Return "Belum Terisi"
+            End If
+        End Get
+    End Property
+
+    Public ReadOnly Property StatusKonfirmasiText As String
+        Get
+            If IsDikonfirmasi Then
+                Return "Sudah Dikirim"
+            Else
+                Return "Belum Dikirim"
+            End If
+        End Get
+    End Property
 
 End Class
 
@@ -502,9 +525,31 @@ Public Class RingkasanDosenHasilEdomModel
     Public Property StatusAkun As String = "aktif"
     Public Property JumlahPengampuan As Integer = 0
     Public Property TotalResponden As Integer = 0
+    Public Property TotalPeserta As Integer = 0
+    Public Property IsDikonfirmasi As Boolean = False
     Public Property SkorRataRata As Double = 0.0
     Public Property Predikat As String = "Belum Ada Nilai"
     Public Property DaftarPengampuan As New List(Of HasilEdomDosenModel)()
+
+    Public ReadOnly Property StatusPengisian As String
+        Get
+            If TotalResponden > 0 Then
+                Return "Sudah Terisi (" & TotalResponden & " Mhs)"
+            Else
+                Return "Belum Terisi"
+            End If
+        End Get
+    End Property
+
+    Public ReadOnly Property StatusKonfirmasiText As String
+        Get
+            If IsDikonfirmasi Then
+                Return "Terkirim ke Dosen"
+            Else
+                Return "Belum Dikirim"
+            End If
+        End Get
+    End Property
 
     Public ReadOnly Property JurusanProdiText As String
         Get

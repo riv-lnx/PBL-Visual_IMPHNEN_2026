@@ -66,11 +66,14 @@ Public Class HasilEdomAdminController
                     .MataKuliah = row("mata_kuliah").ToString(),
                     .Kelas = row("kelas").ToString(),
                     .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
+                    .JumlahMahasiswa = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
+                    .JumlahPeserta = If(dtRekap.Columns.Contains("jumlah_peserta") AndAlso row("jumlah_peserta") IsNot DBNull.Value, Convert.ToInt32(row("jumlah_peserta")), 0),
                     .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
                     .KompetensiPedagogik = If(dtRekap.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0),
                     .KompetensiProfesional = If(dtRekap.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),
                     .KompetensiKepribadian = If(dtRekap.Columns.Contains("skor_kepribadian") AndAlso row("skor_kepribadian") IsNot DBNull.Value, Convert.ToDouble(row("skor_kepribadian")), 0.0),
-                    .KompetensiSosial = If(dtRekap.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0)
+                    .KompetensiSosial = If(dtRekap.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0),
+                    .IsDikonfirmasi = If(dtRekap.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
                 }
                 pDetail.Predikat = TentukanPredikat(pDetail.SkorRataRata)
 
@@ -85,6 +88,8 @@ Public Class HasilEdomAdminController
         For Each d In mapDosen.Values
             d.JumlahPengampuan = d.DaftarPengampuan.Count
             d.TotalResponden = d.DaftarPengampuan.Sum(Function(p) p.JumlahResponden)
+            d.TotalPeserta = d.DaftarPengampuan.Sum(Function(p) p.JumlahPeserta)
+            d.IsDikonfirmasi = d.DaftarPengampuan.Count > 0 AndAlso d.DaftarPengampuan.All(Function(p) p.IsDikonfirmasi)
 
             Dim pengampuanBernilai = d.DaftarPengampuan.Where(Function(p) p.SkorRataRata > 0).ToList()
             If pengampuanBernilai.Count > 0 Then
@@ -159,31 +164,89 @@ Public Class HasilEdomAdminController
         End If
     End Function
 
-    ''' <summary>Ekspor daftar ringkasan dosen ke file CSV.</summary>
+    ''' <summary>
+    ''' Mengonfirmasi dan mengirimkan hasil evaluasi mata kuliah/pengampuan tertentu ke akun dosen.
+    ''' </summary>
+    Public Shared Function KonfirmasiKirimKeDosen(pengampuanId As Long) As OperationResult
+        Dim ok = HasilEdomModel.KonfirmasiDanKirimHasil(pengampuanId)
+        If ok Then
+            Return OperationResult.Ok("Hasil EDOM mata kuliah berhasil dikonfirmasi dan dikirim ke dosen.")
+        Else
+            Return OperationResult.Fail("Gagal mengonfirmasi hasil EDOM mata kuliah.")
+        End If
+    End Function
+
+    ''' <summary>
+    ''' Mengonfirmasi dan mengirimkan seluruh hasil evaluasi dosen ke akun dosen.
+    ''' </summary>
+    Public Shared Function KonfirmasiKirimSemuaDosen(dosenId As Long, Optional periodeId As Long = 0) As OperationResult
+        Dim ok = HasilEdomModel.KonfirmasiDanKirimDosen(dosenId, periodeId)
+        If ok Then
+            Return OperationResult.Ok("Seluruh hasil EDOM berhasil dikonfirmasi dan dikirim ke akun dosen.")
+        Else
+            Return OperationResult.Fail("Gagal mengonfirmasi seluruh hasil EDOM dosen.")
+        End If
+    End Function
+
+    ''' <summary>
+    ''' Mengonversi nilai skala 1-5 ke skala 1-100 (misalnya 4.54 -> 90.8).
+    ''' Jika nilai sudah berada dalam skala > 5.0, nilai dipertahankan.
+    ''' </summary>
+    Public Shared Function KonversiSkor100(val As Double?) As Double
+        If Not val.HasValue OrElse val.Value <= 0 Then Return 0.0
+        If val.Value <= 5.0 Then
+            Return Math.Round(val.Value * 20.0, 2)
+        Else
+            Return Math.Round(val.Value, 2)
+        End If
+    End Function
+
+    ''' <summary>
+    ''' Memformat skor ke format desimal skala 100 tanpa trailing zero berlebih (contoh: 90.8, 90.17, 90).
+    ''' </summary>
+    Public Shared Function FormatSkor100(val As Double?) As String
+        If Not val.HasValue OrElse val.Value <= 0 Then Return "0"
+        Dim skor100 = KonversiSkor100(val)
+        Return skor100.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+    End Function
+
+    ''' <summary>Ekspor daftar hasil evaluasi dosen ke file CSV sesuai format output.png.</summary>
     Public Shared Function EksporRingkasanDosenCsv(data As List(Of RingkasanDosenHasilEdomModel), filePath As String) As OperationResult
         If data Is Nothing OrElse data.Count = 0 Then Return OperationResult.Fail("Tidak ada data untuk diekspor.")
         If String.IsNullOrWhiteSpace(filePath) Then Return OperationResult.Fail("Lokasi berkas ekspor tidak valid.")
 
         Try
             Dim sb As New StringBuilder()
-            sb.AppendLine("No,NIP,Nama Dosen,Jurusan,Program Studi,Jumlah Pengampuan,Total Responden,Rata-Rata Skor,Predikat")
+            ' Format kolom persis seperti output.png:
+            ' NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA
+            sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
 
-            Dim no As Integer = 1
-            For Each row In data
-                sb.AppendLine(String.Format("{0},""{1}"",""{2}"",""{3}"",""{4}"",{5},{6},{7},""{8}""",
-                    no, row.Nip, row.NamaDosen, row.NamaJurusan, row.NamaProdi, row.JumlahPengampuan,
-                    row.TotalResponden, row.SkorRataRata.ToString("0.00"), row.Predikat))
-                no += 1
+            For Each dosen In data
+                If dosen.DaftarPengampuan IsNot Nothing AndAlso dosen.DaftarPengampuan.Count > 0 Then
+                    For Each p In dosen.DaftarPengampuan
+                        sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
+                            dosen.NamaDosen.Replace("""", """"""),
+                            p.MataKuliah.Replace("""", """"""),
+                            FormatSkor100(p.KompetensiPedagogik),
+                            FormatSkor100(p.KompetensiProfesional),
+                            FormatSkor100(p.KompetensiKepribadian),
+                            FormatSkor100(p.KompetensiSosial),
+                            FormatSkor100(p.SkorRataRata),
+                            p.JumlahResponden))
+                    Next
+                Else
+                    sb.AppendLine(String.Format("""{0}"",""-"",0,0,0,0,0,0", dosen.NamaDosen.Replace("""", """""")))
+                End If
             Next
 
             File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
-            Return OperationResult.Ok("Data hasil EDOM dosen berhasil diekspor ke: " & Path.GetFileName(filePath))
+            Return OperationResult.Ok("Data hasil EDOM berhasil diekspor ke: " & Path.GetFileName(filePath))
         Catch ex As Exception
             Return OperationResult.Fail("Gagal mengekspor data: " & ex.Message)
         End Try
     End Function
 
-    ''' <summary>Ekspor detail rincian mata kuliah dan kelas dari satu dosen ke file CSV.</summary>
+    ''' <summary>Mengambil daftar komentar mahasiswa untuk seorang dosen.</summary>
     Public Shared Function GetDaftarKomentarDosen(dosenId As Long, Optional periodeId As Long = 0) As List(Of KomentarEdomModel)
         Dim list As New List(Of KomentarEdomModel)()
         Try
@@ -204,32 +267,27 @@ Public Class HasilEdomAdminController
         Return list
     End Function
 
-    ''' <summary>Ekspor detail rincian mata kuliah dan kelas dari satu dosen ke file CSV.</summary>
+    ''' <summary>Ekspor detail rincian mata kuliah dan kelas dari satu dosen ke file CSV sesuai format output.png.</summary>
     Public Shared Function EksporDetailDosenCsv(dosen As RingkasanDosenHasilEdomModel, filePath As String) As OperationResult
         If dosen Is Nothing OrElse dosen.DaftarPengampuan.Count = 0 Then Return OperationResult.Fail("Tidak ada data pengampuan untuk diekspor.")
         If String.IsNullOrWhiteSpace(filePath) Then Return OperationResult.Fail("Lokasi berkas ekspor tidak valid.")
 
         Try
             Dim sb As New StringBuilder()
-            sb.AppendLine("HASIL EVALUASI DOSEN (EDOM) - DETAIL DOSEN")
-            sb.AppendLine("Nama Dosen:,""" & dosen.NamaDosen & """")
-            sb.AppendLine("NIP:,""" & dosen.Nip & """")
-            sb.AppendLine("Jurusan & Prodi:,""" & dosen.JurusanProdiText & """")
-            sb.AppendLine("Rata-Rata Skor Total:," & dosen.SkorRataRata.ToString("0.00") & " / 5.00")
-            sb.AppendLine("Predikat Umum:,""" & dosen.Predikat & """")
-            sb.AppendLine()
-            sb.AppendLine("No,Kode MK,Mata Kuliah,Kelas,Jumlah Responden,Pedagogik,Profesional,Kepribadian,Sosial,Skor Akhir,Predikat")
+            ' Format kolom persis seperti output.png:
+            ' NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA
+            sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
 
-            Dim no As Integer = 1
             For Each p In dosen.DaftarPengampuan
-                sb.AppendLine(String.Format("{0},""{1}"",""{2}"",""{3}"",{4},{5},{6},{7},{8},{9},""{10}""",
-                    no, p.KodeMataKuliah, p.MataKuliah, p.Kelas, p.JumlahResponden,
-                    If(p.KompetensiPedagogik.HasValue, p.KompetensiPedagogik.Value.ToString("0.00"), "-"),
-                    If(p.KompetensiProfesional.HasValue, p.KompetensiProfesional.Value.ToString("0.00"), "-"),
-                    If(p.KompetensiKepribadian.HasValue, p.KompetensiKepribadian.Value.ToString("0.00"), "-"),
-                    If(p.KompetensiSosial.HasValue, p.KompetensiSosial.Value.ToString("0.00"), "-"),
-                    p.SkorRataRata.ToString("0.00"), p.Predikat))
-                no += 1
+                sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
+                    dosen.NamaDosen.Replace("""", """"""),
+                    p.MataKuliah.Replace("""", """"""),
+                    FormatSkor100(p.KompetensiPedagogik),
+                    FormatSkor100(p.KompetensiProfesional),
+                    FormatSkor100(p.KompetensiKepribadian),
+                    FormatSkor100(p.KompetensiSosial),
+                    FormatSkor100(p.SkorRataRata),
+                    p.JumlahResponden))
             Next
 
             File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
@@ -245,14 +303,20 @@ Public Class HasilEdomAdminController
 
         Try
             Dim sb As New StringBuilder()
-            sb.AppendLine("No,Nama Dosen,NIP,Mata Kuliah,Kelas,Jumlah Responden,Skor Rata-Rata,Predikat")
+            ' Format kolom persis seperti output.png:
+            ' NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA
+            sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
 
-            Dim no As Integer = 1
             For Each row In data
-                sb.AppendLine(String.Format("{0},""{1}"",""{2}"",""{3}"",""{4}"",{5},{6},""{7}""",
-                    no, row.NamaDosen, row.Nip, row.MataKuliah, row.Kelas, row.JumlahResponden,
-                    row.SkorRataRata.ToString("0.00"), row.Predikat))
-                no += 1
+                sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
+                    row.NamaDosen.Replace("""", """"""),
+                    row.MataKuliah.Replace("""", """"""),
+                    FormatSkor100(row.KompetensiPedagogik),
+                    FormatSkor100(row.KompetensiProfesional),
+                    FormatSkor100(row.KompetensiKepribadian),
+                    FormatSkor100(row.KompetensiSosial),
+                    FormatSkor100(row.SkorRataRata),
+                    row.JumlahResponden))
             Next
 
             File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)

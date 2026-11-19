@@ -34,12 +34,25 @@ Public Class DasborDosenPage
 
 #Region "Muat Data"
 
-    Private Sub LoadData()
-        Dim dosenId As Long = 1
-        If AppSession.CurrentUser IsNot Nothing AndAlso AppSession.CurrentUser.DosenId.HasValue Then
-            dosenId = AppSession.CurrentUser.DosenId.Value
+    Private Function GetCurrentDosenId() As Long
+        If AppSession.CurrentUser IsNot Nothing AndAlso AppSession.CurrentUser.DosenId.HasValue AndAlso AppSession.CurrentUser.DosenId.Value > 0 Then
+            Return AppSession.CurrentUser.DosenId.Value
+        ElseIf AppSession.ProfilId > 0 Then
+            Return AppSession.ProfilId
+        Else
+            Try
+                Dim dt = DosenModel.GetAll("")
+                If dt.Rows.Count > 0 Then
+                    Return Convert.ToInt64(dt.Rows(0)("dosen_id"))
+                End If
+            Catch
+            End Try
+            Return 1
         End If
+    End Function
 
+    Private Sub LoadData()
+        Dim dosenId As Long = GetCurrentDosenId()
         Dim stats = DashboardDosenController.GetDashboardStats(dosenId)
 
         ' 1. Kartu Statistik Utama
@@ -75,10 +88,12 @@ Public Class DasborDosenPage
                     badge = BadgeKind.Warning
                 End If
 
+                Dim statusText As String = If(p.IsDikonfirmasi, "Terkirim Resmi", "Menunggu Konfirmasi Admin")
+
                 Dim row As New ListRow With {
                     .Title = p.KodeMataKuliah & " - " & p.MataKuliah & " (" & p.Kelas & ")",
-                    .Subtitle = p.JumlahResponden & " dari " & p.JumlahPeserta & " mahasiswa  *  Skor Rata-rata: " &
-                                If(p.SkorRataRata > 0, p.SkorRataRata.ToString("0.00"), "-") & " (" & p.Predikat & ")",
+                    .Subtitle = p.JumlahResponden & " dari " & p.JumlahPeserta & " mhs  •  Skor: " &
+                                If(p.SkorRataRata > 0, p.SkorRataRata.ToString("0.00"), "-") & " (" & p.Predikat & ")  •  " & statusText,
                     .BadgeText = p.PersenTerisi.ToString("0.#") & "%",
                     .BadgeStyle = badge,
                     .Cursor = Cursors.Hand,

@@ -1,4 +1,4 @@
-﻿Imports System.ComponentModel
+Imports System.ComponentModel
 
 ''' <summary>
 ''' Judul bagian: judul tebal di kiri, teks samping di kanan.
@@ -59,7 +59,7 @@ Public Class SectionHeader
         If Width < 4 OrElse Height < 4 Then Return
 
         Dim flags As TextFormatFlags = TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or
-                                       TextFormatFlags.NoPadding Or TextFormatFlags.EndEllipsis
+                                       TextFormatFlags.NoPadding Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix
         Dim sideWidth As Integer = 0
         _sideRect = Rectangle.Empty
 

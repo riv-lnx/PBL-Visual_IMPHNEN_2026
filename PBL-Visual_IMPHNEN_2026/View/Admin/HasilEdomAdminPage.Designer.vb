@@ -22,12 +22,9 @@ Partial Class HasilEdomAdminPage
         statTotalDosen = New StatCard()
         statTotalResponden = New StatCard()
         statRataRataSkor = New StatCard()
-        statPredikatUnggul = New StatCard()
         cardFilter = New RoundedPanel()
         pnlFilterControls = New Panel()
         btnRefresh = New RoundedButton()
-        btnEkspor = New RoundedButton()
-        btnDetail = New RoundedButton()
         cmbSort = New ComboBox()
         lblSort = New Label()
         txtCari = New TextBox()
@@ -62,15 +59,13 @@ Partial Class HasilEdomAdminPage
         ' 
         ' tblStats
         ' 
-        tblStats.ColumnCount = 4
-        tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
-        tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
-        tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
-        tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        tblStats.ColumnCount = 3
+        tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33334F))
         tblStats.Controls.Add(statTotalDosen, 0, 0)
         tblStats.Controls.Add(statTotalResponden, 1, 0)
         tblStats.Controls.Add(statRataRataSkor, 2, 0)
-        tblStats.Controls.Add(statPredikatUnggul, 3, 0)
         tblStats.Dock = DockStyle.Fill
         tblStats.Location = New Point(0, 0)
         tblStats.Margin = New Padding(0, 0, 0, 12)
@@ -88,7 +83,7 @@ Partial Class HasilEdomAdminPage
         statTotalDosen.Location = New Point(0, 0)
         statTotalDosen.Margin = New Padding(0, 0, 14, 0)
         statTotalDosen.Name = "statTotalDosen"
-        statTotalDosen.Size = New Size(353, 104)
+        statTotalDosen.Size = New Size(480, 104)
         statTotalDosen.TabIndex = 0
         statTotalDosen.Value = "0 Dosen"
         ' 
@@ -97,10 +92,10 @@ Partial Class HasilEdomAdminPage
         statTotalResponden.AccentColor = Color.FromArgb(16, 185, 129)
         statTotalResponden.Caption = "Partisipasi mahasiswa"
         statTotalResponden.Dock = DockStyle.Fill
-        statTotalResponden.Location = New Point(367, 0)
+        statTotalResponden.Location = New Point(494, 0)
         statTotalResponden.Margin = New Padding(0, 0, 14, 0)
         statTotalResponden.Name = "statTotalResponden"
-        statTotalResponden.Size = New Size(353, 104)
+        statTotalResponden.Size = New Size(480, 104)
         statTotalResponden.TabIndex = 1
         statTotalResponden.Value = "0 Responden"
         ' 
@@ -109,26 +104,13 @@ Partial Class HasilEdomAdminPage
         statRataRataSkor.AccentColor = Color.FromArgb(0, 102, 204)
         statRataRataSkor.Caption = "Rata-rata indeks kepuasan"
         statRataRataSkor.Dock = DockStyle.Fill
-        statRataRataSkor.Location = New Point(734, 0)
-        statRataRataSkor.Margin = New Padding(0, 0, 14, 0)
+        statRataRataSkor.Location = New Point(988, 0)
+        statRataRataSkor.Margin = New Padding(0)
         statRataRataSkor.Name = "statRataRataSkor"
-        statRataRataSkor.Size = New Size(353, 104)
+        statRataRataSkor.Size = New Size(482, 104)
         statRataRataSkor.TabIndex = 2
         statRataRataSkor.Value = "0.00 / 5.00"
         statRataRataSkor.ValueColor = Color.FromArgb(0, 70, 132)
-        ' 
-        ' statPredikatUnggul
-        ' 
-        statPredikatUnggul.AccentColor = Color.FromArgb(245, 158, 11)
-        statPredikatUnggul.Caption = "Predikat Sangat Baik"
-        statPredikatUnggul.Dock = DockStyle.Fill
-        statPredikatUnggul.Location = New Point(1101, 0)
-        statPredikatUnggul.Margin = New Padding(0)
-        statPredikatUnggul.Name = "statPredikatUnggul"
-        statPredikatUnggul.Size = New Size(369, 104)
-        statPredikatUnggul.TabIndex = 3
-        statPredikatUnggul.Value = "0 Dosen"
-        statPredikatUnggul.ValueColor = Color.FromArgb(21, 128, 61)
         ' 
         ' cardFilter
         ' 
@@ -145,8 +127,6 @@ Partial Class HasilEdomAdminPage
         ' pnlFilterControls
         ' 
         pnlFilterControls.Controls.Add(btnRefresh)
-        pnlFilterControls.Controls.Add(btnEkspor)
-        pnlFilterControls.Controls.Add(btnDetail)
         pnlFilterControls.Controls.Add(cmbSort)
         pnlFilterControls.Controls.Add(lblSort)
         pnlFilterControls.Controls.Add(txtCari)
@@ -170,34 +150,6 @@ Partial Class HasilEdomAdminPage
         btnRefresh.TabIndex = 6
         btnRefresh.Text = "Refresh"
         btnRefresh.UseVisualStyleBackColor = False
-        ' 
-        ' btnEkspor
-        ' 
-        btnEkspor.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnEkspor.BackColor = Color.FromArgb(21, 128, 61)
-        btnEkspor.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnEkspor.ForeColor = Color.White
-        btnEkspor.Icon = IconKind.Export
-        btnEkspor.Location = New Point(1206, 0)
-        btnEkspor.Name = "btnEkspor"
-        btnEkspor.Size = New Size(118, 28)
-        btnEkspor.TabIndex = 5
-        btnEkspor.Text = "Ekspor CSV"
-        btnEkspor.UseVisualStyleBackColor = False
-        ' 
-        ' btnDetail
-        ' 
-        btnDetail.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnDetail.BackColor = Color.FromArgb(0, 70, 132)
-        btnDetail.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnDetail.ForeColor = Color.White
-        btnDetail.Icon = IconKind.Document
-        btnDetail.Location = New Point(1052, 0)
-        btnDetail.Name = "btnDetail"
-        btnDetail.Size = New Size(148, 28)
-        btnDetail.TabIndex = 4
-        btnDetail.Text = "Lihat Detail Dosen"
-        btnDetail.UseVisualStyleBackColor = False
         ' 
         ' lblSort
         ' 
@@ -292,7 +244,6 @@ Partial Class HasilEdomAdminPage
     Friend WithEvents statTotalDosen As StatCard
     Friend WithEvents statTotalResponden As StatCard
     Friend WithEvents statRataRataSkor As StatCard
-    Friend WithEvents statPredikatUnggul As StatCard
     Friend WithEvents cardFilter As RoundedPanel
     Friend WithEvents hdrHasil As SectionHeader
     Friend WithEvents pnlFilterControls As Panel
@@ -300,8 +251,6 @@ Partial Class HasilEdomAdminPage
     Friend WithEvents txtCari As TextBox
     Friend WithEvents lblSort As Label
     Friend WithEvents cmbSort As ComboBox
-    Friend WithEvents btnDetail As RoundedButton
-    Friend WithEvents btnEkspor As RoundedButton
     Friend WithEvents btnRefresh As RoundedButton
     Friend WithEvents cardTable As RoundedPanel
     Friend WithEvents gridHasil As DataGridView

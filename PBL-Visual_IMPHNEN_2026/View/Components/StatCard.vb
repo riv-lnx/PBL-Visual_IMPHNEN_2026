@@ -160,21 +160,21 @@ Public Class StatCard
         Using fv As New Font(Font.FontFamily, 18.0F, FontStyle.Bold)
             valueH = fv.Height
             TextRenderer.DrawText(g, _value, fv, New Rectangle(padX, top, innerW, valueH), vCol,
-                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
         End Using
 
         ' Keterangan (maksimal 2 baris)
         TextRenderer.DrawText(g, _caption, Font,
                               New Rectangle(padX, top + valueH + RoundedHelper.Px(Me, 2), innerW, Font.Height * 2),
                               AppTheme.TextSecondary,
-                              TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.WordBreak Or TextFormatFlags.NoPadding)
+                              TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.WordBreak Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
 
         ' Tautan aksi
         If clickable Then
             Dim y As Integer = Height - RoundedHelper.Px(Me, 14) - Font.Height
             TextRenderer.DrawText(g, _actionText & "  " & ChrW(&H203A), Font,
                                   New Rectangle(padX, y, innerW, Font.Height), AppTheme.Primary,
-                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
         End If
     End Sub
 
