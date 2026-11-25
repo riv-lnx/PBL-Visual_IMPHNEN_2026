@@ -17,6 +17,13 @@ Public Class FormPilihEksporEdomDosen
         InitializeComponent()
         _rekapList = If(rekapList, New List(Of HasilEdomDosenModel)())
         _preselectedItem = preselectedItem
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        FormHelper.SetupModernModal(Me, pnlHeader, lblTitle, lblSubtitle)
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
+        DialogResult = DialogResult.Cancel
+        Close()
     End Sub
 
     Private Sub FormPilihEksporEdomDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load

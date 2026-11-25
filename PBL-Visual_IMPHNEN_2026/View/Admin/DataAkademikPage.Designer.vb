@@ -17,695 +17,383 @@ Partial Class DataAkademikPage
 
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
-        tblMain = New TableLayoutPanel()
+        pnlTopHeader = New Panel()
+        lblPageHeading = New Label()
+        lblPageDesc = New Label()
+        cardStatCount = New RoundedPanel()
+        lblActiveCount = New Label()
         pnlTabBar = New FlowLayoutPanel()
         btnTabPeriode = New RoundedButton()
         btnTabKelas = New RoundedButton()
         btnTabMatkul = New RoundedButton()
         btnTabPengampuan = New RoundedButton()
-        cardFilter = New RoundedPanel()
-        pnlFilterPeriode = New Panel()
-        btnRefreshPeriode = New RoundedButton()
-        btnHapusPeriode = New RoundedButton()
-        btnSetAktifPeriode = New RoundedButton()
-        btnEditPeriode = New RoundedButton()
-        btnTambahPeriode = New RoundedButton()
-        txtCariPeriode = New TextBox()
-        lblCariPeriode = New Label()
-        pnlFilterKelas = New Panel()
-        btnRefreshKelas = New RoundedButton()
-        btnHapusKelas = New RoundedButton()
-        btnEditKelas = New RoundedButton()
-        btnTambahKelas = New RoundedButton()
-        txtCariKelas = New TextBox()
-        lblCariKelas = New Label()
-        cmbFilterProdiKelas = New ComboBox()
-        lblFilterProdiKelas = New Label()
-        cmbFilterJurusanKelas = New ComboBox()
-        lblFilterJurusanKelas = New Label()
-        pnlFilterMatkul = New Panel()
-        btnRefreshMatkul = New RoundedButton()
-        btnHapusMatkul = New RoundedButton()
-        btnEditMatkul = New RoundedButton()
-        btnTambahMatkul = New RoundedButton()
-        txtCariMatkul = New TextBox()
-        lblCariMatkul = New Label()
-        pnlFilterPengampuan = New Panel()
-        btnRefreshPeng = New RoundedButton()
-        btnHapusPeng = New RoundedButton()
-        btnEditPeng = New RoundedButton()
-        btnTambahPeng = New RoundedButton()
-        txtCariPeng = New TextBox()
-        lblCariPeng = New Label()
-        cmbFilterKelasPeng = New ComboBox()
-        lblFilterKelasPeng = New Label()
-        cmbFilterPeriodePeng = New ComboBox()
-        lblFilterPeriodePeng = New Label()
-        hdrAkademik = New SectionHeader()
-        cardTable = New RoundedPanel()
+        cardMain = New RoundedPanel()
+        pnlSearchRow = New Panel()
+        txtCari = New ModernInputBox()
+        btnCari = New RoundedButton()
+        btnFilter = New RoundedButton()
+        pnlActionRow = New Panel()
+        lblTabInfo = New Label()
+        btnSetAktif = New RoundedButton()
+        btnTambah = New RoundedButton()
+        pnlGridHost = New Panel()
         gridPeriode = New DataGridView()
         gridKelas = New DataGridView()
         gridMatkul = New DataGridView()
         gridPengampuan = New DataGridView()
-        tblMain.SuspendLayout()
+        paginationBar = New PaginationBar()
+        pnlTopHeader.SuspendLayout()
+        cardStatCount.SuspendLayout()
         pnlTabBar.SuspendLayout()
-        cardFilter.SuspendLayout()
-        pnlFilterPeriode.SuspendLayout()
-        pnlFilterKelas.SuspendLayout()
-        pnlFilterMatkul.SuspendLayout()
-        pnlFilterPengampuan.SuspendLayout()
-        cardTable.SuspendLayout()
+        cardMain.SuspendLayout()
+        pnlSearchRow.SuspendLayout()
+        pnlActionRow.SuspendLayout()
+        pnlGridHost.SuspendLayout()
         CType(gridPeriode, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridKelas, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridMatkul, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridPengampuan, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
-        ' 
-        ' tblMain
-        ' 
-        tblMain.ColumnCount = 1
-        tblMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        tblMain.Controls.Add(pnlTabBar, 0, 0)
-        tblMain.Controls.Add(cardFilter, 0, 1)
-        tblMain.Controls.Add(cardTable, 0, 2)
-        tblMain.Dock = DockStyle.Fill
-        tblMain.Location = New Point(28, 24)
-        tblMain.Name = "tblMain"
-        tblMain.RowCount = 3
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Absolute, 46F))
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Absolute, 104F))
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblMain.Size = New Size(1470, 599)
-        tblMain.TabIndex = 0
-        ' 
+        '
+        ' pnlTopHeader
+        '
+        pnlTopHeader.BackColor = Color.Transparent
+        pnlTopHeader.Controls.Add(cardStatCount)
+        pnlTopHeader.Controls.Add(lblPageDesc)
+        pnlTopHeader.Controls.Add(lblPageHeading)
+        pnlTopHeader.Dock = DockStyle.Top
+        pnlTopHeader.Location = New Point(28, 18)
+        pnlTopHeader.Name = "pnlTopHeader"
+        pnlTopHeader.Size = New Size(1122, 62)
+        pnlTopHeader.TabIndex = 0
+        '
+        ' lblPageHeading
+        '
+        lblPageHeading.AutoSize = True
+        lblPageHeading.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
+        lblPageHeading.ForeColor = Color.FromArgb(26, 26, 26)
+        lblPageHeading.Location = New Point(0, 0)
+        lblPageHeading.Name = "lblPageHeading"
+        lblPageHeading.Size = New Size(260, 30)
+        lblPageHeading.TabIndex = 0
+        lblPageHeading.Text = "Manajemen Data Akademik"
+        '
+        ' lblPageDesc
+        '
+        lblPageDesc.AutoSize = True
+        lblPageDesc.Font = New Font("Segoe UI", 9.0F)
+        lblPageDesc.ForeColor = Color.FromArgb(100, 116, 139)
+        lblPageDesc.Location = New Point(2, 32)
+        lblPageDesc.Name = "lblPageDesc"
+        lblPageDesc.Size = New Size(420, 16)
+        lblPageDesc.TabIndex = 1
+        lblPageDesc.Text = "Kelola Periode Akademik, Kelas, Mata Kuliah, dan Penetapan Pengampuan Dosen"
+        '
+        ' cardStatCount
+        '
+        cardStatCount.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        cardStatCount.BackColor = Color.White
+        cardStatCount.BorderColor = Color.FromArgb(226, 232, 240)
+        cardStatCount.BorderThickness = 1
+        cardStatCount.Controls.Add(lblActiveCount)
+        cardStatCount.CornerRadius = 10
+        cardStatCount.Location = New Point(812, 4)
+        cardStatCount.Name = "cardStatCount"
+        cardStatCount.ShowShadow = False
+        cardStatCount.Size = New Size(310, 46)
+        cardStatCount.TabIndex = 2
+        '
+        ' lblActiveCount
+        '
+        lblActiveCount.Dock = DockStyle.Fill
+        lblActiveCount.Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        lblActiveCount.ForeColor = Color.FromArgb(0, 70, 132)
+        lblActiveCount.Location = New Point(0, 0)
+        lblActiveCount.Name = "lblActiveCount"
+        lblActiveCount.Size = New Size(310, 46)
+        lblActiveCount.TabIndex = 0
+        lblActiveCount.Text = "PERIODE AKADEMIK : 0 DATA"
+        lblActiveCount.TextAlign = ContentAlignment.MiddleCenter
+        '
         ' pnlTabBar
-        ' 
+        '
+        pnlTabBar.BackColor = Color.Transparent
         pnlTabBar.Controls.Add(btnTabPeriode)
         pnlTabBar.Controls.Add(btnTabKelas)
         pnlTabBar.Controls.Add(btnTabMatkul)
         pnlTabBar.Controls.Add(btnTabPengampuan)
-        pnlTabBar.Dock = DockStyle.Fill
-        pnlTabBar.Location = New Point(0, 0)
-        pnlTabBar.Margin = New Padding(0, 0, 0, 8)
+        pnlTabBar.Dock = DockStyle.Top
+        pnlTabBar.Location = New Point(28, 80)
         pnlTabBar.Name = "pnlTabBar"
-        pnlTabBar.Size = New Size(1470, 38)
-        pnlTabBar.TabIndex = 0
-        ' 
+        pnlTabBar.Padding = New Padding(0, 4, 0, 10)
+        pnlTabBar.Size = New Size(1122, 50)
+        pnlTabBar.TabIndex = 1
+        '
         ' btnTabPeriode
-        ' 
+        '
         btnTabPeriode.BackColor = Color.FromArgb(0, 70, 132)
-        btnTabPeriode.Font = New Font("Arial", 9.75F, FontStyle.Bold)
+        btnTabPeriode.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabPeriode.BorderThickness = 0
+        btnTabPeriode.CornerRadius = 8
+        btnTabPeriode.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         btnTabPeriode.ForeColor = Color.White
-        btnTabPeriode.Location = New Point(0, 0)
+        btnTabPeriode.Icon = IconKind.Calendar
         btnTabPeriode.Margin = New Padding(0, 0, 10, 0)
         btnTabPeriode.Name = "btnTabPeriode"
-        btnTabPeriode.Size = New Size(175, 36)
+        btnTabPeriode.ShowShadow = False
+        btnTabPeriode.Size = New Size(168, 36)
         btnTabPeriode.TabIndex = 0
         btnTabPeriode.Text = "Periode Akademik"
-        ' 
+        '
         ' btnTabKelas
-        ' 
-        btnTabKelas.BackColor = Color.FromArgb(244, 246, 249)
-        btnTabKelas.Font = New Font("Arial", 9.75F, FontStyle.Bold)
-        btnTabKelas.ForeColor = Color.FromArgb(96, 106, 119)
-        btnTabKelas.Location = New Point(185, 0)
+        '
+        btnTabKelas.BackColor = Color.White
+        btnTabKelas.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabKelas.BorderThickness = 1
+        btnTabKelas.CornerRadius = 8
+        btnTabKelas.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabKelas.ForeColor = Color.FromArgb(71, 85, 105)
+        btnTabKelas.Icon = IconKind.Users
         btnTabKelas.Margin = New Padding(0, 0, 10, 0)
         btnTabKelas.Name = "btnTabKelas"
-        btnTabKelas.Size = New Size(130, 36)
+        btnTabKelas.ShowShadow = False
+        btnTabKelas.Size = New Size(112, 36)
         btnTabKelas.TabIndex = 1
         btnTabKelas.Text = "Kelas"
-        ' 
+        '
         ' btnTabMatkul
-        ' 
-        btnTabMatkul.BackColor = Color.FromArgb(244, 246, 249)
-        btnTabMatkul.Font = New Font("Arial", 9.75F, FontStyle.Bold)
-        btnTabMatkul.ForeColor = Color.FromArgb(96, 106, 119)
-        btnTabMatkul.Location = New Point(325, 0)
+        '
+        btnTabMatkul.BackColor = Color.White
+        btnTabMatkul.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabMatkul.BorderThickness = 1
+        btnTabMatkul.CornerRadius = 8
+        btnTabMatkul.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabMatkul.ForeColor = Color.FromArgb(71, 85, 105)
+        btnTabMatkul.Icon = IconKind.Document
         btnTabMatkul.Margin = New Padding(0, 0, 10, 0)
         btnTabMatkul.Name = "btnTabMatkul"
+        btnTabMatkul.ShowShadow = False
         btnTabMatkul.Size = New Size(140, 36)
         btnTabMatkul.TabIndex = 2
         btnTabMatkul.Text = "Mata Kuliah"
-        ' 
+        '
         ' btnTabPengampuan
-        ' 
-        btnTabPengampuan.BackColor = Color.FromArgb(244, 246, 249)
-        btnTabPengampuan.Font = New Font("Arial", 9.75F, FontStyle.Bold)
-        btnTabPengampuan.ForeColor = Color.FromArgb(96, 106, 119)
-        btnTabPengampuan.Location = New Point(475, 0)
+        '
+        btnTabPengampuan.BackColor = Color.White
+        btnTabPengampuan.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabPengampuan.BorderThickness = 1
+        btnTabPengampuan.CornerRadius = 8
+        btnTabPengampuan.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabPengampuan.ForeColor = Color.FromArgb(71, 85, 105)
+        btnTabPengampuan.Icon = IconKind.School
         btnTabPengampuan.Margin = New Padding(0, 0, 10, 0)
         btnTabPengampuan.Name = "btnTabPengampuan"
-        btnTabPengampuan.Size = New Size(230, 36)
+        btnTabPengampuan.ShowShadow = False
+        btnTabPengampuan.Size = New Size(160, 36)
         btnTabPengampuan.TabIndex = 3
-        btnTabPengampuan.Text = "Pengampuan (Team Teaching)"
-        ' 
-        ' cardFilter
-        ' 
-        cardFilter.Controls.Add(pnlFilterPeriode)
-        cardFilter.Controls.Add(pnlFilterKelas)
-        cardFilter.Controls.Add(pnlFilterMatkul)
-        cardFilter.Controls.Add(pnlFilterPengampuan)
-        cardFilter.Controls.Add(hdrAkademik)
-        cardFilter.Dock = DockStyle.Fill
-        cardFilter.Location = New Point(0, 46)
-        cardFilter.Margin = New Padding(0, 0, 0, 12)
-        cardFilter.Name = "cardFilter"
-        cardFilter.Padding = New Padding(20, 12, 20, 12)
-        cardFilter.Size = New Size(1470, 92)
-        cardFilter.TabIndex = 1
-        ' 
-        ' pnlFilterPeriode
-        ' 
-        pnlFilterPeriode.Controls.Add(btnRefreshPeriode)
-        pnlFilterPeriode.Controls.Add(btnHapusPeriode)
-        pnlFilterPeriode.Controls.Add(btnSetAktifPeriode)
-        pnlFilterPeriode.Controls.Add(btnEditPeriode)
-        pnlFilterPeriode.Controls.Add(btnTambahPeriode)
-        pnlFilterPeriode.Controls.Add(txtCariPeriode)
-        pnlFilterPeriode.Controls.Add(lblCariPeriode)
-        pnlFilterPeriode.Dock = DockStyle.Fill
-        pnlFilterPeriode.Location = New Point(20, 48)
-        pnlFilterPeriode.Name = "pnlFilterPeriode"
-        pnlFilterPeriode.Size = New Size(1430, 32)
-        pnlFilterPeriode.TabIndex = 1
-        ' 
-        ' btnRefreshPeriode
-        ' 
-        btnRefreshPeriode.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRefreshPeriode.BackColor = Color.FromArgb(96, 106, 119)
-        btnRefreshPeriode.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnRefreshPeriode.ForeColor = Color.White
-        btnRefreshPeriode.Location = New Point(1335, 0)
-        btnRefreshPeriode.Name = "btnRefreshPeriode"
-        btnRefreshPeriode.Size = New Size(95, 30)
-        btnRefreshPeriode.TabIndex = 6
-        btnRefreshPeriode.Icon = IconKind.Refresh
-        btnRefreshPeriode.Text = "Refresh"
-        ' 
-        ' btnHapusPeriode
-        ' 
-        btnHapusPeriode.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnHapusPeriode.BackColor = Color.FromArgb(220, 53, 69)
-        btnHapusPeriode.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnHapusPeriode.ForeColor = Color.White
-        btnHapusPeriode.Location = New Point(1245, 0)
-        btnHapusPeriode.Name = "btnHapusPeriode"
-        btnHapusPeriode.Size = New Size(85, 30)
-        btnHapusPeriode.TabIndex = 5
-        btnHapusPeriode.Icon = IconKind.Delete
-        btnHapusPeriode.Text = "Hapus"
-        ' 
-        ' btnSetAktifPeriode
-        ' 
-        btnSetAktifPeriode.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnSetAktifPeriode.BackColor = Color.FromArgb(217, 119, 6)
-        btnSetAktifPeriode.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnSetAktifPeriode.ForeColor = Color.White
-        btnSetAktifPeriode.Location = New Point(1115, 0)
-        btnSetAktifPeriode.Name = "btnSetAktifPeriode"
-        btnSetAktifPeriode.Size = New Size(125, 30)
-        btnSetAktifPeriode.TabIndex = 4
-        btnSetAktifPeriode.Icon = IconKind.Star
-        btnSetAktifPeriode.Text = "Jadikan Aktif"
-        ' 
-        ' btnEditPeriode
-        ' 
-        btnEditPeriode.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnEditPeriode.BackColor = Color.FromArgb(0, 166, 166)
-        btnEditPeriode.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnEditPeriode.ForeColor = Color.White
-        btnEditPeriode.Location = New Point(1025, 0)
-        btnEditPeriode.Name = "btnEditPeriode"
-        btnEditPeriode.Size = New Size(85, 30)
-        btnEditPeriode.TabIndex = 3
-        btnEditPeriode.Icon = IconKind.Edit
-        btnEditPeriode.Text = "Edit"
-        ' 
-        ' btnTambahPeriode
-        ' 
-        btnTambahPeriode.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnTambahPeriode.BackColor = Color.FromArgb(0, 70, 132)
-        btnTambahPeriode.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnTambahPeriode.ForeColor = Color.White
-        btnTambahPeriode.Location = New Point(875, 0)
-        btnTambahPeriode.Name = "btnTambahPeriode"
-        btnTambahPeriode.Size = New Size(145, 30)
-        btnTambahPeriode.TabIndex = 2
-        btnTambahPeriode.Icon = IconKind.Add
-        btnTambahPeriode.Text = "Tambah"
-        ' 
-        ' txtCariPeriode
-        ' 
-        txtCariPeriode.Font = New Font("Arial", 9.75F)
-        txtCariPeriode.Location = New Point(74, 3)
-        txtCariPeriode.Name = "txtCariPeriode"
-        txtCariPeriode.PlaceholderText = "Cari tahun ajaran, semester..."
-        txtCariPeriode.Size = New Size(240, 22)
-        txtCariPeriode.TabIndex = 1
-        ' 
-        ' lblCariPeriode
-        ' 
-        lblCariPeriode.AutoSize = True
-        lblCariPeriode.Font = New Font("Arial", 9.75F)
-        lblCariPeriode.ForeColor = Color.FromArgb(96, 106, 119)
-        lblCariPeriode.Location = New Point(0, 6)
-        lblCariPeriode.Name = "lblCariPeriode"
-        lblCariPeriode.Size = New Size(68, 16)
-        lblCariPeriode.TabIndex = 0
-        lblCariPeriode.Text = "Pencarian:"
-        ' 
-        ' pnlFilterKelas
-        ' 
-        pnlFilterKelas.Controls.Add(btnRefreshKelas)
-        pnlFilterKelas.Controls.Add(btnHapusKelas)
-        pnlFilterKelas.Controls.Add(btnEditKelas)
-        pnlFilterKelas.Controls.Add(btnTambahKelas)
-        pnlFilterKelas.Controls.Add(txtCariKelas)
-        pnlFilterKelas.Controls.Add(lblCariKelas)
-        pnlFilterKelas.Controls.Add(cmbFilterProdiKelas)
-        pnlFilterKelas.Controls.Add(lblFilterProdiKelas)
-        pnlFilterKelas.Controls.Add(cmbFilterJurusanKelas)
-        pnlFilterKelas.Controls.Add(lblFilterJurusanKelas)
-        pnlFilterKelas.Dock = DockStyle.Fill
-        pnlFilterKelas.Location = New Point(20, 48)
-        pnlFilterKelas.Name = "pnlFilterKelas"
-        pnlFilterKelas.Size = New Size(1430, 32)
-        pnlFilterKelas.TabIndex = 2
-        pnlFilterKelas.Visible = False
-        ' 
-        ' btnRefreshKelas
-        ' 
-        btnRefreshKelas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRefreshKelas.BackColor = Color.FromArgb(96, 106, 119)
-        btnRefreshKelas.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnRefreshKelas.ForeColor = Color.White
-        btnRefreshKelas.Location = New Point(1335, 0)
-        btnRefreshKelas.Name = "btnRefreshKelas"
-        btnRefreshKelas.Size = New Size(95, 30)
-        btnRefreshKelas.TabIndex = 7
-        btnRefreshKelas.Icon = IconKind.Refresh
-        btnRefreshKelas.Text = "Refresh"
-        ' 
-        ' btnHapusKelas
-        ' 
-        btnHapusKelas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnHapusKelas.BackColor = Color.FromArgb(220, 53, 69)
-        btnHapusKelas.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnHapusKelas.ForeColor = Color.White
-        btnHapusKelas.Location = New Point(1245, 0)
-        btnHapusKelas.Name = "btnHapusKelas"
-        btnHapusKelas.Size = New Size(85, 30)
-        btnHapusKelas.TabIndex = 6
-        btnHapusKelas.Icon = IconKind.Delete
-        btnHapusKelas.Text = "Hapus"
-        ' 
-        ' btnEditKelas
-        ' 
-        btnEditKelas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnEditKelas.BackColor = Color.FromArgb(0, 166, 166)
-        btnEditKelas.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnEditKelas.ForeColor = Color.White
-        btnEditKelas.Location = New Point(1155, 0)
-        btnEditKelas.Name = "btnEditKelas"
-        btnEditKelas.Size = New Size(85, 30)
-        btnEditKelas.TabIndex = 5
-        btnEditKelas.Icon = IconKind.Edit
-        btnEditKelas.Text = "Edit"
-        ' 
-        ' btnTambahKelas
-        ' 
-        btnTambahKelas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnTambahKelas.BackColor = Color.FromArgb(0, 70, 132)
-        btnTambahKelas.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnTambahKelas.ForeColor = Color.White
-        btnTambahKelas.Location = New Point(1015, 0)
-        btnTambahKelas.Name = "btnTambahKelas"
-        btnTambahKelas.Size = New Size(135, 30)
-        btnTambahKelas.TabIndex = 4
-        btnTambahKelas.Icon = IconKind.Add
-        btnTambahKelas.Text = "Tambah"
-        ' 
-        ' lblFilterJurusanKelas
-        ' 
-        lblFilterJurusanKelas.AutoSize = True
-        lblFilterJurusanKelas.Font = New Font("Arial", 9.75F)
-        lblFilterJurusanKelas.ForeColor = Color.FromArgb(96, 106, 119)
-        lblFilterJurusanKelas.Location = New Point(0, 7)
-        lblFilterJurusanKelas.Name = "lblFilterJurusanKelas"
-        lblFilterJurusanKelas.Size = New Size(57, 16)
-        lblFilterJurusanKelas.TabIndex = 0
-        lblFilterJurusanKelas.Text = "Jurusan:"
-        ' 
-        ' cmbFilterJurusanKelas
-        ' 
-        cmbFilterJurusanKelas.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbFilterJurusanKelas.Font = New Font("Arial", 9.75F)
-        cmbFilterJurusanKelas.FormattingEnabled = True
-        cmbFilterJurusanKelas.Location = New Point(60, 3)
-        cmbFilterJurusanKelas.Name = "cmbFilterJurusanKelas"
-        cmbFilterJurusanKelas.Size = New Size(180, 24)
-        cmbFilterJurusanKelas.TabIndex = 1
-        ' 
-        ' lblFilterProdiKelas
-        ' 
-        lblFilterProdiKelas.AutoSize = True
-        lblFilterProdiKelas.Font = New Font("Arial", 9.75F)
-        lblFilterProdiKelas.ForeColor = Color.FromArgb(96, 106, 119)
-        lblFilterProdiKelas.Location = New Point(248, 7)
-        lblFilterProdiKelas.Name = "lblFilterProdiKelas"
-        lblFilterProdiKelas.Size = New Size(42, 16)
-        lblFilterProdiKelas.TabIndex = 2
-        lblFilterProdiKelas.Text = "Prodi:"
-        ' 
-        ' cmbFilterProdiKelas
-        ' 
-        cmbFilterProdiKelas.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbFilterProdiKelas.Font = New Font("Arial", 9.75F)
-        cmbFilterProdiKelas.FormattingEnabled = True
-        cmbFilterProdiKelas.Location = New Point(294, 3)
-        cmbFilterProdiKelas.Name = "cmbFilterProdiKelas"
-        cmbFilterProdiKelas.Size = New Size(190, 24)
-        cmbFilterProdiKelas.TabIndex = 3
-        ' 
-        ' lblCariKelas
-        ' 
-        lblCariKelas.AutoSize = True
-        lblCariKelas.Font = New Font("Arial", 9.75F)
-        lblCariKelas.ForeColor = Color.FromArgb(96, 106, 119)
-        lblCariKelas.Location = New Point(492, 7)
-        lblCariKelas.Name = "lblCariKelas"
-        lblCariKelas.Size = New Size(34, 16)
-        lblCariKelas.TabIndex = 4
-        lblCariKelas.Text = "Cari:"
-        ' 
-        ' txtCariKelas
-        ' 
-        txtCariKelas.Font = New Font("Arial", 9.75F)
-        txtCariKelas.Location = New Point(530, 4)
-        txtCariKelas.Name = "txtCariKelas"
-        txtCariKelas.PlaceholderText = "Cari nama kelas..."
-        txtCariKelas.Size = New Size(160, 22)
-        txtCariKelas.TabIndex = 5
-        ' 
-        ' pnlFilterMatkul
-        ' 
-        pnlFilterMatkul.Controls.Add(btnRefreshMatkul)
-        pnlFilterMatkul.Controls.Add(btnHapusMatkul)
-        pnlFilterMatkul.Controls.Add(btnEditMatkul)
-        pnlFilterMatkul.Controls.Add(btnTambahMatkul)
-        pnlFilterMatkul.Controls.Add(txtCariMatkul)
-        pnlFilterMatkul.Controls.Add(lblCariMatkul)
-        pnlFilterMatkul.Dock = DockStyle.Fill
-        pnlFilterMatkul.Location = New Point(20, 48)
-        pnlFilterMatkul.Name = "pnlFilterMatkul"
-        pnlFilterMatkul.Size = New Size(1430, 32)
-        pnlFilterMatkul.TabIndex = 3
-        pnlFilterMatkul.Visible = False
-        ' 
-        ' btnRefreshMatkul
-        ' 
-        btnRefreshMatkul.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRefreshMatkul.BackColor = Color.FromArgb(96, 106, 119)
-        btnRefreshMatkul.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnRefreshMatkul.ForeColor = Color.White
-        btnRefreshMatkul.Location = New Point(1335, 0)
-        btnRefreshMatkul.Name = "btnRefreshMatkul"
-        btnRefreshMatkul.Size = New Size(95, 30)
-        btnRefreshMatkul.TabIndex = 5
-        btnRefreshMatkul.Icon = IconKind.Refresh
-        btnRefreshMatkul.Text = "Refresh"
-        ' 
-        ' btnHapusMatkul
-        ' 
-        btnHapusMatkul.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnHapusMatkul.BackColor = Color.FromArgb(220, 53, 69)
-        btnHapusMatkul.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnHapusMatkul.ForeColor = Color.White
-        btnHapusMatkul.Location = New Point(1245, 0)
-        btnHapusMatkul.Name = "btnHapusMatkul"
-        btnHapusMatkul.Size = New Size(85, 30)
-        btnHapusMatkul.TabIndex = 4
-        btnHapusMatkul.Icon = IconKind.Delete
-        btnHapusMatkul.Text = "Hapus"
-        ' 
-        ' btnEditMatkul
-        ' 
-        btnEditMatkul.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnEditMatkul.BackColor = Color.FromArgb(0, 166, 166)
-        btnEditMatkul.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnEditMatkul.ForeColor = Color.White
-        btnEditMatkul.Location = New Point(1155, 0)
-        btnEditMatkul.Name = "btnEditMatkul"
-        btnEditMatkul.Size = New Size(85, 30)
-        btnEditMatkul.TabIndex = 3
-        btnEditMatkul.Icon = IconKind.Edit
-        btnEditMatkul.Text = "Edit"
-        ' 
-        ' btnTambahMatkul
-        ' 
-        btnTambahMatkul.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnTambahMatkul.BackColor = Color.FromArgb(0, 70, 132)
-        btnTambahMatkul.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnTambahMatkul.ForeColor = Color.White
-        btnTambahMatkul.Location = New Point(1015, 0)
-        btnTambahMatkul.Name = "btnTambahMatkul"
-        btnTambahMatkul.Size = New Size(135, 30)
-        btnTambahMatkul.TabIndex = 2
-        btnTambahMatkul.Icon = IconKind.Add
-        btnTambahMatkul.Text = "Tambah MK"
-        ' 
-        ' txtCariMatkul
-        ' 
-        txtCariMatkul.Font = New Font("Arial", 9.75F)
-        txtCariMatkul.Location = New Point(74, 3)
-        txtCariMatkul.Name = "txtCariMatkul"
-        txtCariMatkul.PlaceholderText = "Cari kode atau nama mata kuliah..."
-        txtCariMatkul.Size = New Size(280, 22)
-        txtCariMatkul.TabIndex = 1
-        ' 
-        ' lblCariMatkul
-        ' 
-        lblCariMatkul.AutoSize = True
-        lblCariMatkul.Font = New Font("Arial", 9.75F)
-        lblCariMatkul.ForeColor = Color.FromArgb(96, 106, 119)
-        lblCariMatkul.Location = New Point(0, 6)
-        lblCariMatkul.Name = "lblCariMatkul"
-        lblCariMatkul.Size = New Size(68, 16)
-        lblCariMatkul.TabIndex = 0
-        lblCariMatkul.Text = "Pencarian:"
-        ' 
-        ' pnlFilterPengampuan
-        ' 
-        pnlFilterPengampuan.Controls.Add(btnRefreshPeng)
-        pnlFilterPengampuan.Controls.Add(btnHapusPeng)
-        pnlFilterPengampuan.Controls.Add(btnEditPeng)
-        pnlFilterPengampuan.Controls.Add(btnTambahPeng)
-        pnlFilterPengampuan.Controls.Add(txtCariPeng)
-        pnlFilterPengampuan.Controls.Add(lblCariPeng)
-        pnlFilterPengampuan.Controls.Add(cmbFilterKelasPeng)
-        pnlFilterPengampuan.Controls.Add(lblFilterKelasPeng)
-        pnlFilterPengampuan.Controls.Add(cmbFilterPeriodePeng)
-        pnlFilterPengampuan.Controls.Add(lblFilterPeriodePeng)
-        pnlFilterPengampuan.Dock = DockStyle.Fill
-        pnlFilterPengampuan.Location = New Point(20, 48)
-        pnlFilterPengampuan.Name = "pnlFilterPengampuan"
-        pnlFilterPengampuan.Size = New Size(1430, 32)
-        pnlFilterPengampuan.TabIndex = 4
-        pnlFilterPengampuan.Visible = False
-        ' 
-        ' btnRefreshPeng
-        ' 
-        btnRefreshPeng.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRefreshPeng.BackColor = Color.FromArgb(96, 106, 119)
-        btnRefreshPeng.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnRefreshPeng.ForeColor = Color.White
-        btnRefreshPeng.Location = New Point(1335, 0)
-        btnRefreshPeng.Name = "btnRefreshPeng"
-        btnRefreshPeng.Size = New Size(95, 30)
-        btnRefreshPeng.TabIndex = 9
-        btnRefreshPeng.Icon = IconKind.Refresh
-        btnRefreshPeng.Text = "Refresh"
-        ' 
-        ' btnHapusPeng
-        ' 
-        btnHapusPeng.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnHapusPeng.BackColor = Color.FromArgb(220, 53, 69)
-        btnHapusPeng.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnHapusPeng.ForeColor = Color.White
-        btnHapusPeng.Location = New Point(1245, 0)
-        btnHapusPeng.Name = "btnHapusPeng"
-        btnHapusPeng.Size = New Size(85, 30)
-        btnHapusPeng.TabIndex = 8
-        btnHapusPeng.Icon = IconKind.Delete
-        btnHapusPeng.Text = "Hapus"
-        ' 
-        ' btnEditPeng
-        ' 
-        btnEditPeng.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnEditPeng.BackColor = Color.FromArgb(0, 166, 166)
-        btnEditPeng.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnEditPeng.ForeColor = Color.White
-        btnEditPeng.Location = New Point(1155, 0)
-        btnEditPeng.Name = "btnEditPeng"
-        btnEditPeng.Size = New Size(85, 30)
-        btnEditPeng.TabIndex = 7
-        btnEditPeng.Icon = IconKind.Edit
-        btnEditPeng.Text = "Edit"
-        ' 
-        ' btnTambahPeng
-        ' 
-        btnTambahPeng.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnTambahPeng.BackColor = Color.FromArgb(0, 70, 132)
-        btnTambahPeng.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnTambahPeng.ForeColor = Color.White
-        btnTambahPeng.Location = New Point(975, 0)
-        btnTambahPeng.Name = "btnTambahPeng"
-        btnTambahPeng.Size = New Size(175, 30)
-        btnTambahPeng.TabIndex = 6
-        btnTambahPeng.Icon = IconKind.Add
-        btnTambahPeng.Text = "Tetapkan"
-        ' 
-        ' txtCariPeng
-        ' 
-        txtCariPeng.Font = New Font("Arial", 9.75F)
-        txtCariPeng.Location = New Point(530, 4)
-        txtCariPeng.Name = "txtCariPeng"
-        txtCariPeng.PlaceholderText = "Cari dosen, mata kuliah, kelas..."
-        txtCariPeng.Size = New Size(200, 22)
-        txtCariPeng.TabIndex = 5
-        ' 
-        ' lblCariPeng
-        ' 
-        lblCariPeng.AutoSize = True
-        lblCariPeng.Font = New Font("Arial", 9.75F)
-        lblCariPeng.ForeColor = Color.FromArgb(96, 106, 119)
-        lblCariPeng.Location = New Point(456, 7)
-        lblCariPeng.Name = "lblCariPeng"
-        lblCariPeng.Size = New Size(68, 16)
-        lblCariPeng.TabIndex = 4
-        lblCariPeng.Text = "Pencarian:"
-        ' 
-        ' cmbFilterKelasPeng
-        ' 
-        cmbFilterKelasPeng.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbFilterKelasPeng.Font = New Font("Arial", 9.75F)
-        cmbFilterKelasPeng.FormattingEnabled = True
-        cmbFilterKelasPeng.Location = New Point(325, 3)
-        cmbFilterKelasPeng.Name = "cmbFilterKelasPeng"
-        cmbFilterKelasPeng.Size = New Size(120, 24)
-        cmbFilterKelasPeng.TabIndex = 3
-        ' 
-        ' lblFilterKelasPeng
-        ' 
-        lblFilterKelasPeng.AutoSize = True
-        lblFilterKelasPeng.Font = New Font("Arial", 9.75F)
-        lblFilterKelasPeng.ForeColor = Color.FromArgb(96, 106, 119)
-        lblFilterKelasPeng.Location = New Point(275, 7)
-        lblFilterKelasPeng.Name = "lblFilterKelasPeng"
-        lblFilterKelasPeng.Size = New Size(44, 16)
-        lblFilterKelasPeng.TabIndex = 2
-        lblFilterKelasPeng.Text = "Kelas:"
-        ' 
-        ' cmbFilterPeriodePeng
-        ' 
-        cmbFilterPeriodePeng.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbFilterPeriodePeng.Font = New Font("Arial", 9.75F)
-        cmbFilterPeriodePeng.FormattingEnabled = True
-        cmbFilterPeriodePeng.Location = New Point(60, 3)
-        cmbFilterPeriodePeng.Name = "cmbFilterPeriodePeng"
-        cmbFilterPeriodePeng.Size = New Size(205, 24)
-        cmbFilterPeriodePeng.TabIndex = 1
-        ' 
-        ' lblFilterPeriodePeng
-        ' 
-        lblFilterPeriodePeng.AutoSize = True
-        lblFilterPeriodePeng.Font = New Font("Arial", 9.75F)
-        lblFilterPeriodePeng.ForeColor = Color.FromArgb(96, 106, 119)
-        lblFilterPeriodePeng.Location = New Point(0, 7)
-        lblFilterPeriodePeng.Name = "lblFilterPeriodePeng"
-        lblFilterPeriodePeng.Size = New Size(55, 16)
-        lblFilterPeriodePeng.TabIndex = 0
-        lblFilterPeriodePeng.Text = "Periode:"
-        ' 
-        ' hdrAkademik
-        ' 
-        hdrAkademik.Dock = DockStyle.Top
-        hdrAkademik.Location = New Point(20, 12)
-        hdrAkademik.Name = "hdrAkademik"
-        hdrAkademik.SideText = ""
-        hdrAkademik.Size = New Size(1430, 36)
-        hdrAkademik.TabIndex = 0
-        hdrAkademik.Title = "Periode Akademik"
-        ' 
-        ' cardTable
-        ' 
-        cardTable.Controls.Add(gridPengampuan)
-        cardTable.Controls.Add(gridMatkul)
-        cardTable.Controls.Add(gridKelas)
-        cardTable.Controls.Add(gridPeriode)
-        cardTable.Dock = DockStyle.Fill
-        cardTable.Location = New Point(0, 150)
-        cardTable.Margin = New Padding(0)
-        cardTable.Name = "cardTable"
-        cardTable.Padding = New Padding(16)
-        cardTable.Size = New Size(1470, 449)
-        cardTable.TabIndex = 2
-        ' 
+        btnTabPengampuan.Text = "Pengampuan"
+        '
+        ' cardMain
+        '
+        cardMain.BackColor = Color.White
+        cardMain.BorderColor = Color.FromArgb(226, 232, 240)
+        cardMain.BorderThickness = 1
+        cardMain.Controls.Add(pnlGridHost)
+        cardMain.Controls.Add(paginationBar)
+        cardMain.Controls.Add(pnlActionRow)
+        cardMain.Controls.Add(pnlSearchRow)
+        cardMain.CornerRadius = 14
+        cardMain.Dock = DockStyle.Fill
+        cardMain.Location = New Point(28, 130)
+        cardMain.Name = "cardMain"
+        cardMain.Padding = New Padding(22, 18, 22, 14)
+        cardMain.ShowShadow = False
+        cardMain.Size = New Size(1122, 534)
+        cardMain.TabIndex = 2
+        '
+        ' pnlSearchRow
+        '
+        pnlSearchRow.BackColor = Color.White
+        pnlSearchRow.Controls.Add(btnFilter)
+        pnlSearchRow.Controls.Add(btnCari)
+        pnlSearchRow.Controls.Add(txtCari)
+        pnlSearchRow.Dock = DockStyle.Top
+        pnlSearchRow.Location = New Point(22, 18)
+        pnlSearchRow.Name = "pnlSearchRow"
+        pnlSearchRow.Size = New Size(1078, 46)
+        pnlSearchRow.TabIndex = 0
+        '
+        ' txtCari
+        '
+        txtCari.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+        txtCari.BackColor = Color.White
+        txtCari.BorderColor = Color.FromArgb(226, 232, 240)
+        txtCari.CornerRadius = 8
+        txtCari.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtCari.Font = New Font("Segoe UI", 9.5F)
+        txtCari.Icon = IconKind.Search
+        txtCari.IconColor = Color.FromArgb(148, 163, 184)
+        txtCari.Location = New Point(0, 2)
+        txtCari.Name = "txtCari"
+        txtCari.PlaceholderText = "Cari tahun ajaran atau semester..."
+        txtCari.Size = New Size(786, 38)
+        txtCari.TabIndex = 0
+        '
+        ' btnCari
+        '
+        btnCari.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnCari.BackColor = Color.FromArgb(0, 70, 132)
+        btnCari.CornerRadius = 8
+        btnCari.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnCari.ForeColor = Color.White
+        btnCari.Icon = IconKind.Search
+        btnCari.Location = New Point(798, 2)
+        btnCari.Name = "btnCari"
+        btnCari.ShowShadow = False
+        btnCari.Size = New Size(94, 38)
+        btnCari.TabIndex = 1
+        btnCari.Text = "Cari"
+        '
+        ' btnFilter
+        '
+        btnFilter.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnFilter.BackColor = Color.White
+        btnFilter.BorderColor = Color.FromArgb(0, 70, 132)
+        btnFilter.BorderThickness = 1
+        btnFilter.CornerRadius = 8
+        btnFilter.Font = New Font("Segoe UI", 9.0F, FontStyle.Regular)
+        btnFilter.ForeColor = Color.FromArgb(30, 41, 59)
+        btnFilter.Icon = IconKind.Filter
+        btnFilter.Location = New Point(904, 2)
+        btnFilter.Name = "btnFilter"
+        btnFilter.ShowShadow = False
+        btnFilter.Size = New Size(174, 38)
+        btnFilter.TabIndex = 2
+        btnFilter.Text = "Filter  ▾"
+        '
+        ' pnlActionRow
+        '
+        pnlActionRow.BackColor = Color.White
+        pnlActionRow.Controls.Add(btnTambah)
+        pnlActionRow.Controls.Add(btnSetAktif)
+        pnlActionRow.Controls.Add(lblTabInfo)
+        pnlActionRow.Dock = DockStyle.Top
+        pnlActionRow.Location = New Point(22, 64)
+        pnlActionRow.Name = "pnlActionRow"
+        pnlActionRow.Size = New Size(1078, 46)
+        pnlActionRow.TabIndex = 1
+        '
+        ' lblTabInfo
+        '
+        lblTabInfo.AutoSize = True
+        lblTabInfo.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
+        lblTabInfo.ForeColor = Color.FromArgb(0, 43, 80)
+        lblTabInfo.Location = New Point(2, 12)
+        lblTabInfo.Name = "lblTabInfo"
+        lblTabInfo.Size = New Size(280, 19)
+        lblTabInfo.TabIndex = 0
+        lblTabInfo.Text = "Periode Akademik (Hanya Satu Aktif)"
+        '
+        ' btnSetAktif
+        '
+        btnSetAktif.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnSetAktif.BackColor = Color.White
+        btnSetAktif.BorderColor = Color.FromArgb(217, 119, 6)
+        btnSetAktif.BorderThickness = 1
+        btnSetAktif.CornerRadius = 8
+        btnSetAktif.Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        btnSetAktif.ForeColor = Color.FromArgb(180, 83, 9)
+        btnSetAktif.Icon = IconKind.Star
+        btnSetAktif.Location = New Point(792, 4)
+        btnSetAktif.Name = "btnSetAktif"
+        btnSetAktif.ShowShadow = False
+        btnSetAktif.Size = New Size(136, 36)
+        btnSetAktif.TabIndex = 1
+        btnSetAktif.Text = "Jadikan Aktif"
+        '
+        ' btnTambah
+        '
+        btnTambah.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnTambah.BackColor = Color.FromArgb(0, 70, 132)
+        btnTambah.CornerRadius = 8
+        btnTambah.Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        btnTambah.ForeColor = Color.White
+        btnTambah.Icon = IconKind.Add
+        btnTambah.Location = New Point(940, 4)
+        btnTambah.Name = "btnTambah"
+        btnTambah.ShowShadow = False
+        btnTambah.Size = New Size(138, 36)
+        btnTambah.TabIndex = 2
+        btnTambah.Text = "Tambah Data"
+        '
+        ' paginationBar
+        '
+        paginationBar.BackColor = Color.White
+        paginationBar.Dock = DockStyle.Bottom
+        paginationBar.Location = New Point(22, 474)
+        paginationBar.Name = "paginationBar"
+        paginationBar.Size = New Size(1078, 46)
+        paginationBar.TabIndex = 3
+        '
+        ' pnlGridHost
+        '
+        pnlGridHost.BackColor = Color.White
+        pnlGridHost.Controls.Add(gridPengampuan)
+        pnlGridHost.Controls.Add(gridMatkul)
+        pnlGridHost.Controls.Add(gridKelas)
+        pnlGridHost.Controls.Add(gridPeriode)
+        pnlGridHost.Dock = DockStyle.Fill
+        pnlGridHost.Location = New Point(22, 110)
+        pnlGridHost.Name = "pnlGridHost"
+        pnlGridHost.Size = New Size(1078, 364)
+        pnlGridHost.TabIndex = 2
+        '
         ' gridPeriode
-        ' 
+        '
         gridPeriode.Dock = DockStyle.Fill
-        gridPeriode.Location = New Point(16, 16)
         gridPeriode.Name = "gridPeriode"
-        gridPeriode.Size = New Size(1438, 417)
         gridPeriode.TabIndex = 0
-        ' 
+        '
         ' gridKelas
-        ' 
+        '
         gridKelas.Dock = DockStyle.Fill
-        gridKelas.Location = New Point(16, 16)
         gridKelas.Name = "gridKelas"
-        gridKelas.Size = New Size(1438, 417)
         gridKelas.TabIndex = 1
         gridKelas.Visible = False
-        ' 
+        '
         ' gridMatkul
-        ' 
+        '
         gridMatkul.Dock = DockStyle.Fill
-        gridMatkul.Location = New Point(16, 16)
         gridMatkul.Name = "gridMatkul"
-        gridMatkul.Size = New Size(1438, 417)
         gridMatkul.TabIndex = 2
         gridMatkul.Visible = False
-        ' 
+        '
         ' gridPengampuan
-        ' 
+        '
         gridPengampuan.Dock = DockStyle.Fill
-        gridPengampuan.Location = New Point(16, 16)
         gridPengampuan.Name = "gridPengampuan"
-        gridPengampuan.Size = New Size(1438, 417)
         gridPengampuan.TabIndex = 3
         gridPengampuan.Visible = False
-        ' 
+        '
         ' DataAkademikPage
-        ' 
+        '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        Controls.Add(tblMain)
+        Controls.Add(cardMain)
+        Controls.Add(pnlTabBar)
+        Controls.Add(pnlTopHeader)
         Name = "DataAkademikPage"
-        Padding = New Padding(28, 24, 28, 24)
-        Size = New Size(1526, 647)
-        tblMain.ResumeLayout(False)
+        Padding = New Padding(28, 18, 28, 20)
+        Size = New Size(1178, 684)
+        pnlTopHeader.ResumeLayout(False)
+        pnlTopHeader.PerformLayout()
+        cardStatCount.ResumeLayout(False)
         pnlTabBar.ResumeLayout(False)
-        cardFilter.ResumeLayout(False)
-        pnlFilterPeriode.ResumeLayout(False)
-        pnlFilterPeriode.PerformLayout()
-        pnlFilterKelas.ResumeLayout(False)
-        pnlFilterKelas.PerformLayout()
-        pnlFilterMatkul.ResumeLayout(False)
-        pnlFilterMatkul.PerformLayout()
-        pnlFilterPengampuan.ResumeLayout(False)
-        pnlFilterPengampuan.PerformLayout()
-        cardTable.ResumeLayout(False)
+        cardMain.ResumeLayout(False)
+        pnlSearchRow.ResumeLayout(False)
+        pnlActionRow.ResumeLayout(False)
+        pnlActionRow.PerformLayout()
+        pnlGridHost.ResumeLayout(False)
         CType(gridPeriode, ComponentModel.ISupportInitialize).EndInit()
         CType(gridKelas, ComponentModel.ISupportInitialize).EndInit()
         CType(gridMatkul, ComponentModel.ISupportInitialize).EndInit()
@@ -713,55 +401,30 @@ Partial Class DataAkademikPage
         ResumeLayout(False)
     End Sub
 
-    Friend WithEvents tblMain As TableLayoutPanel
+    Friend WithEvents pnlTopHeader As Panel
+    Friend WithEvents lblPageHeading As Label
+    Friend WithEvents lblPageDesc As Label
+    Friend WithEvents cardStatCount As RoundedPanel
+    Friend WithEvents lblActiveCount As Label
     Friend WithEvents pnlTabBar As FlowLayoutPanel
     Friend WithEvents btnTabPeriode As RoundedButton
     Friend WithEvents btnTabKelas As RoundedButton
     Friend WithEvents btnTabMatkul As RoundedButton
     Friend WithEvents btnTabPengampuan As RoundedButton
-    Friend WithEvents cardFilter As RoundedPanel
-    Friend WithEvents hdrAkademik As SectionHeader
-    Friend WithEvents pnlFilterPeriode As Panel
-    Friend WithEvents txtCariPeriode As TextBox
-    Friend WithEvents lblCariPeriode As Label
-    Friend WithEvents btnTambahPeriode As RoundedButton
-    Friend WithEvents btnEditPeriode As RoundedButton
-    Friend WithEvents btnSetAktifPeriode As RoundedButton
-    Friend WithEvents btnHapusPeriode As RoundedButton
-    Friend WithEvents btnRefreshPeriode As RoundedButton
-    Friend WithEvents pnlFilterKelas As Panel
-    Friend WithEvents lblFilterJurusanKelas As Label
-    Friend WithEvents cmbFilterJurusanKelas As ComboBox
-    Friend WithEvents lblFilterProdiKelas As Label
-    Friend WithEvents cmbFilterProdiKelas As ComboBox
-    Friend WithEvents lblCariKelas As Label
-    Friend WithEvents txtCariKelas As TextBox
-    Friend WithEvents btnTambahKelas As RoundedButton
-    Friend WithEvents btnEditKelas As RoundedButton
-    Friend WithEvents btnHapusKelas As RoundedButton
-    Friend WithEvents btnRefreshKelas As RoundedButton
-    Friend WithEvents pnlFilterMatkul As Panel
-    Friend WithEvents lblCariMatkul As Label
-    Friend WithEvents txtCariMatkul As TextBox
-    Friend WithEvents btnTambahMatkul As RoundedButton
-    Friend WithEvents btnEditMatkul As RoundedButton
-    Friend WithEvents btnHapusMatkul As RoundedButton
-    Friend WithEvents btnRefreshMatkul As RoundedButton
-    Friend WithEvents pnlFilterPengampuan As Panel
-    Friend WithEvents lblFilterPeriodePeng As Label
-    Friend WithEvents cmbFilterPeriodePeng As ComboBox
-    Friend WithEvents lblFilterKelasPeng As Label
-    Friend WithEvents cmbFilterKelasPeng As ComboBox
-    Friend WithEvents lblCariPeng As Label
-    Friend WithEvents txtCariPeng As TextBox
-    Friend WithEvents btnTambahPeng As RoundedButton
-    Friend WithEvents btnEditPeng As RoundedButton
-    Friend WithEvents btnHapusPeng As RoundedButton
-    Friend WithEvents btnRefreshPeng As RoundedButton
-    Friend WithEvents cardTable As RoundedPanel
+    Friend WithEvents cardMain As RoundedPanel
+    Friend WithEvents pnlSearchRow As Panel
+    Friend WithEvents txtCari As ModernInputBox
+    Friend WithEvents btnCari As RoundedButton
+    Friend WithEvents btnFilter As RoundedButton
+    Friend WithEvents pnlActionRow As Panel
+    Friend WithEvents lblTabInfo As Label
+    Friend WithEvents btnSetAktif As RoundedButton
+    Friend WithEvents btnTambah As RoundedButton
+    Friend WithEvents pnlGridHost As Panel
     Friend WithEvents gridPeriode As DataGridView
     Friend WithEvents gridKelas As DataGridView
     Friend WithEvents gridMatkul As DataGridView
     Friend WithEvents gridPengampuan As DataGridView
+    Friend WithEvents paginationBar As PaginationBar
 
 End Class

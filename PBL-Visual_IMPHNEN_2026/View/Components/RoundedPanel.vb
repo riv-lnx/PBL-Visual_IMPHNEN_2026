@@ -1,15 +1,18 @@
-﻿Imports System.ComponentModel
+Imports System.ComponentModel
 
+''' <summary>
+''' Panel dengan sudut melengkung modern, latar putih, garis batas (border) halus,
+''' dan opsi bayangan lembut (soft shadow) untuk membungkus konten menjadi sebuah Card.
+''' </summary>
 Public Class RoundedPanel
-
     Inherits Panel
 
-    Private _cornerRadius As Integer = 16
-    Private _borderColor As Color = Color.Gainsboro
-    Private _borderThickness As Integer = 0
+    Private _cornerRadius As Integer = 12
+    Private _borderColor As Color = Color.FromArgb(226, 230, 238)
+    Private _borderThickness As Integer = 1
     Private _showShadow As Boolean = False
 
-    <Category("Rounded"), DefaultValue(16), Description("Radius sudut (px)")>
+    <Category("Rounded"), DefaultValue(12), Description("Radius sudut (px)")>
     Public Property CornerRadius As Integer
         Get
             Return _cornerRadius
@@ -20,7 +23,7 @@ Public Class RoundedPanel
         End Set
     End Property
 
-    <Category("Rounded"), DefaultValue(GetType(Color), "Gainsboro")>
+    <Category("Rounded"), Description("Warna garis tepi card")>
     Public Property BorderColor As Color
         Get
             Return _borderColor
@@ -31,7 +34,7 @@ Public Class RoundedPanel
         End Set
     End Property
 
-    <Category("Rounded"), DefaultValue(0), Description("Tebal garis tepi, 0 = tanpa garis")>
+    <Category("Rounded"), DefaultValue(1), Description("Tebal garis tepi card (px), 0 = tanpa garis")>
     Public Property BorderThickness As Integer
         Get
             Return _borderThickness
@@ -42,7 +45,7 @@ Public Class RoundedPanel
         End Set
     End Property
 
-    <Category("Rounded"), DefaultValue(False), Description("Tampilkan bayangan lembut")>
+    <Category("Rounded"), DefaultValue(False), Description("Tampilkan bayangan lembut di bawah card")>
     Public Property ShowShadow As Boolean
         Get
             Return _showShadow
@@ -56,18 +59,21 @@ Public Class RoundedPanel
     Public Sub New()
         SetStyle(ControlStyles.UserPaint Or ControlStyles.AllPaintingInWmPaint Or
                  ControlStyles.OptimizedDoubleBuffer Or ControlStyles.ResizeRedraw, True)
+        SetStyle(ControlStyles.Selectable, False)
+        Me.TabStop = False
+        BackColor = Color.White
     End Sub
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
-        g.Clear(If(Parent IsNot Nothing, Parent.BackColor, SystemColors.Control))
+        g.Clear(RoundedHelper.GetParentBackColor(Me, Color.FromArgb(244, 246, 250)))
         If Width < 2 OrElse Height < 2 Then Return
         RoundedHelper.HighQuality(g)
 
         Dim body As Rectangle = RoundedHelper.GetBodyRect(ClientSize, _showShadow)
 
         If _showShadow Then
-            RoundedHelper.DrawSoftShadow(g, body, _cornerRadius, Color.Black, 8)
+            RoundedHelper.DrawSoftShadow(g, body, _cornerRadius, Color.FromArgb(0, 30, 60), 6)
         End If
 
         Using br As New SolidBrush(BackColor)

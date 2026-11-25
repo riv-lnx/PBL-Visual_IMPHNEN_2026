@@ -24,6 +24,19 @@ Public Class FormKelas
 
         _dataLama = data
         _isNew = (data Is Nothing)
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        RoundedHelper.ApplyRegion(pnlInputKelas, 8)
+        AddHandler pnlInputKelas.Paint, Sub(s, e)
+                                            Using pen As New Pen(Color.FromArgb(226, 232, 240), 1)
+                                                e.Graphics.DrawRectangle(pen, 0, 0, pnlInputKelas.Width - 1, pnlInputKelas.Height - 1)
+                                            End Using
+                                        End Sub
+        FormHelper.SetupModernModal(Me, pnlHeader, lblJudul, lblSubjudul)
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
+        DialogResult = DialogResult.Cancel
+        Close()
     End Sub
 
     Private Sub FormKelas_Load(sender As Object, e As EventArgs) Handles MyBase.Load

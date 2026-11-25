@@ -81,11 +81,13 @@ Public Class AkunMahasiswaController
             If isNew Then
                 Dim hashPass As String = PasswordHelper.HashPassword(m.Password)
                 Dim akunId As Long = AkunModel.Insert(m.Nim.Trim(), m.Email, hashPass, "mahasiswa", m.StatusAkun)
+                PasswordHelper.CacheSessionPassword(akunId, m.Password)
                 MahasiswaModel.Insert(akunId, m.Nim.Trim(), m.Nama.Trim(), m.ProgramStudiId, m.KelasId, m.Angkatan, m.StatusMahasiswa)
                 Return OperationResult.Ok("Akun mahasiswa " & m.Nama.Trim() & " (" & m.Nim.Trim() & ") berhasil ditambahkan.")
             Else
                 Dim hashPass As String = If(Not String.IsNullOrEmpty(m.Password), PasswordHelper.HashPassword(m.Password), "")
                 AkunModel.Update(m.AkunId, m.Nim.Trim(), m.Email, m.StatusAkun, hashPass)
+                If Not String.IsNullOrEmpty(m.Password) Then PasswordHelper.CacheSessionPassword(m.AkunId, m.Password)
                 MahasiswaModel.Update(m.MahasiswaId, m.Nim.Trim(), m.Nama.Trim(), m.ProgramStudiId, m.KelasId, m.Angkatan, m.StatusMahasiswa)
                 Return OperationResult.Ok("Data mahasiswa " & m.Nama.Trim() & " berhasil diperbarui.")
             End If

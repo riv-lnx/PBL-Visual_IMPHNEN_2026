@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Folder & file laporan proyek
+[Ll]aporan/
+*[Ll]aporan*.doc
+*[Ll]aporan*.docx
+*[Ll]aporan*.pdf

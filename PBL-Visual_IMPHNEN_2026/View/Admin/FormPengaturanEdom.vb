@@ -14,6 +14,14 @@ Public Class FormPengaturanEdom
 
     Public Sub New()
         InitializeComponent()
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        txtPeriode.InnerTextBox.ReadOnly = True
+        FormHelper.SetupModernModal(Me, pnlHeader, lblJudul, lblSubjudul)
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
+        DialogResult = DialogResult.Cancel
+        Close()
     End Sub
 
     Private Sub FormPengaturanEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -78,6 +86,7 @@ Public Class FormPengaturanEdom
 
         Dim hasil = DataAkademikController.UpdateWaktuEdom(_periode.Id, statusDipilih, tglBuka, tglTutup)
         If hasil.Success Then
+            AppSession.RefreshAcademicPeriod()
             FormHelper.ShowInfo(hasil.Message, "Berhasil")
             DialogResult = DialogResult.OK
             Close()

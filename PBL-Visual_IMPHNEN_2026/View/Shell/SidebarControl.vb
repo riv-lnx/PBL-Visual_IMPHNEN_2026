@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Sidebar kerangka. Isi menunya dibangun lewat kode sesuai peran (lihat PageFactory.GetMenu).
 '''   MenuSelected    : pengguna mengklik sebuah menu (membawa kunci menu)
 '''   LogoutRequested : pengguna mengklik Keluar
@@ -12,6 +12,7 @@ Public Class SidebarControl
 
     Public Sub New()
         InitializeComponent()
+        picLogo.Image = AppLogoHelper.GetLogoImage()
     End Sub
 
     ''' <summary>Bangun ulang daftar tombol menu.</summary>
@@ -54,11 +55,9 @@ Public Class SidebarControl
         Next
     End Sub
 
-    ''' <summary>Perbarui nama, peran, dan inisial pengguna dari AppSession.</summary>
+    ''' <summary>Perbarui nama, peran, dan inisial pengguna (keterangan user kini ada di HeaderControl).</summary>
     Public Sub RefreshUser()
-        avatarUser.Initials = AppSession.UserInitials
-        lblUserName.Text = AppSession.UserName
-        lblUserRole.Text = AppSession.RoleText
+        ' Keterangan user sudah ditampilkan di HeaderControl
     End Sub
 
     Private Sub MenuButton_Click(sender As Object, e As EventArgs)

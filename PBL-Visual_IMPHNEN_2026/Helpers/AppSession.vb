@@ -1,4 +1,4 @@
-﻿''' <summary>Tiga peran pengguna aplikasi.</summary>
+''' <summary>Tiga peran pengguna aplikasi.</summary>
 Public Enum UserRole
     Admin
     Mahasiswa
@@ -40,6 +40,23 @@ Public Module AppSession
         End Get
     End Property
 
+    ''' <summary>Menyegarkan teks periode akademik aktif langsung dari database.</summary>
+    Public Sub RefreshAcademicPeriod()
+        Try
+            Dim p = DataAkademikController.GetPeriodeAktif()
+            If p IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(p.TahunAjaran) Then
+                Dim semText As String = If(String.IsNullOrWhiteSpace(p.Semester), "", Char.ToUpper(p.Semester(0)) & p.Semester.Substring(1).ToLower())
+                AcademicPeriod = String.Format("{0} — Semester {1}", p.TahunAjaran, semText)
+            Else
+                AcademicPeriod = "Belum Ada Periode Aktif"
+            End If
+        Catch
+            If String.IsNullOrWhiteSpace(AcademicPeriod) Then
+                AcademicPeriod = "Belum Ada Periode Aktif"
+            End If
+        End Try
+    End Sub
+
     ''' <summary>Dipanggil setelah login berhasil menggunakan objek UserModel.</summary>
     Public Sub SignIn(user As UserModel)
         If user Is Nothing Then Return
@@ -49,12 +66,14 @@ Public Module AppSession
         UserId = user.AkunId
         ProfilId = user.ProfilId
         UserIdentifier = user.NomorInduk
+        RefreshAcademicPeriod()
     End Sub
 
     ''' <summary>Dipanggil setelah login manual dengan peran dan nama.</summary>
     Public Sub SignIn(newRole As UserRole, name As String)
         Role = newRole
         UserName = name
+        RefreshAcademicPeriod()
     End Sub
 
     ''' <summary>Dipanggil saat keluar / logout.</summary>

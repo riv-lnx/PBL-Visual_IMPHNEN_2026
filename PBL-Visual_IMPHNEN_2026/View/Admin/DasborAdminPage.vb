@@ -1,12 +1,16 @@
 ''' <summary>
-''' Halaman Dasbor Admin: ringkasan statistik akademik, progres pengisian EDOM oleh mahasiswa,
-''' dan rekapitulasi respon per pengampuan dosen.
+''' Halaman Dasbor Admin modern: menampilkan banner sapaan & periode aktif,
+''' 4 KPI kritikal (Mahasiswa, Dosen, Partisipasi, Status EDOM), bar progres evaluasi,
+''' serta tabel prioritas monitoring kelas dengan partisipasi terendah di atas.
 ''' </summary>
 Public Class DasborAdminPage
 
 #Region "Fields / State"
 
     Private _stats As AdminDashboardStatsModel
+    Private _rekapList As New List(Of RekapPengisianAdminModel)()
+    Private _currentPage As Integer = 1
+    Private Const PageSize As Integer = 5
 
 #End Region
 
@@ -14,6 +18,33 @@ Public Class DasborAdminPage
 
     Public Sub New()
         InitializeComponent()
+        SetupGridColumns()
+    End Sub
+
+    Private Sub SetupGridColumns()
+        gridMonitoring.Columns.Clear()
+        gridMonitoring.Columns.Add("colDosenMatkul", "DOSEN & MATA KULIAH")
+        gridMonitoring.Columns.Add("colKelas", "KELAS")
+        gridMonitoring.Columns.Add("colRasio", "PARTISIPASI")
+        gridMonitoring.Columns.Add("colStatus", "STATUS")
+        gridMonitoring.Columns.Add("colAksi", "AKSI")
+
+        gridMonitoring.Columns("colDosenMatkul").FillWeight = 38
+        gridMonitoring.Columns("colKelas").FillWeight = 12
+        gridMonitoring.Columns("colRasio").FillWeight = 16
+        gridMonitoring.Columns("colStatus").FillWeight = 20
+        gridMonitoring.Columns("colAksi").FillWeight = 14
+
+        gridMonitoring.Columns("colKelas").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMonitoring.Columns("colRasio").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMonitoring.Columns("colStatus").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMonitoring.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+
+        GridHelper.StyleModernAccountGrid(gridMonitoring)
+        gridMonitoring.RowTemplate.Height = RoundedHelper.Px(gridMonitoring, 52)
+        GridHelper.AttachTwoLineCell(gridMonitoring, "colDosenMatkul")
+        GridHelper.AttachDotStatusPills(gridMonitoring, "colStatus")
+        GridHelper.AttachPillActionButton(gridMonitoring, "colAksi")
     End Sub
 
 #End Region
@@ -41,13 +72,28 @@ Public Class DasborAdminPage
 #Region "Muat Data"
 
     Private Sub LoadData()
+        lblGreeting.Text = "Selamat Datang, " & If(String.IsNullOrWhiteSpace(AppSession.UserName), "Admin", AppSession.UserName)
+        lblPeriodePill.Text = "Tahun Ajaran: " & If(String.IsNullOrWhiteSpace(AppSession.AcademicPeriod), "Belum Aktif", AppSession.AcademicPeriod)
+
         _stats = DashboardAdminController.GetDashboardStats()
 
         ' 1. Kartu Statistik Utama
-        statMahasiswa.Value = _stats.TotalMahasiswa.ToString()
-        statDosen.Value = _stats.TotalDosen.ToString()
+        statMahasiswa.Value = _stats.TotalMahasiswa.ToString("N0")
+        statDosen.Value = _stats.TotalDosen.ToString("N0")
         statPengisian.Value = _stats.PersenPartisipasi.ToString("0.#") & "%"
         statPeriode.Value = _stats.StatusEdomText
+
+        Dim stLow As String = If(_stats.StatusEdomText, "").ToLowerInvariant()
+        If stLow.Contains("dibuka") AndAlso Not stLow.Contains("belum") Then
+            statPeriode.AccentColor = AppTheme.Success
+            statPeriode.ValueColor = AppTheme.Success
+        ElseIf stLow.Contains("ditutup") Then
+            statPeriode.AccentColor = AppTheme.Danger
+            statPeriode.ValueColor = AppTheme.Danger
+        Else
+            statPeriode.AccentColor = Color.FromArgb(217, 119, 6)
+            statPeriode.ValueColor = Color.FromArgb(180, 83, 9)
+        End If
 
         ' 2. Progres Partisipasi Pengisian
         Dim selesai As Integer = _stats.JumlahEvaluasiSelesai
@@ -61,55 +107,89 @@ Public Class DasborAdminPage
             New SegmentItem("Belum Mengisi", belum, AppTheme.Danger)
         )
 
-        hdrProgress.SideText = selesai & " dari " & totalEvaluasi & " evaluasi terkumpul"
+        ' 3. Daftar Prioritas Monitoring (urutkan partisipasi terendah di atas agar hal kritikal terlihat segera)
+        Dim rawList As List(Of RekapPengisianAdminModel) = DashboardAdminController.GetRekapPengisian()
+        _rekapList = rawList.OrderBy(Function(r) r.PersenTerisi).ThenBy(Function(r) r.NamaDosen).ToList()
 
-        ' 3. Daftar Rekapitulasi per Pengampuan Dosen
-        Dim rekapList As List(Of RekapPengisianAdminModel) = DashboardAdminController.GetRekapPengisian()
-        Dim rows As New List(Of ListRow)
+        Dim belumLengkap As Integer = _rekapList.Where(Function(r) r.PersenTerisi < 100).Count()
+        hdrProgress.SideText = String.Format("{0:N0} dari {1:N0} evaluasi terkumpul  •  {2} kelas belum 100%", selesai, totalEvaluasi, belumLengkap)
 
-        If rekapList.Count = 0 Then
-            rows.Add(New ListRow With {
-                .Title = "Belum ada data pengampuan aktif",
-                .Subtitle = "Silakan periksa master data akademik pada menu Data Akademik."
-            })
-        Else
-            For Each r As RekapPengisianAdminModel In rekapList
-                Dim badgeStyle As BadgeKind = BadgeKind.Danger
-                Dim statusKet As String = "Belum Ada Respon"
+        _currentPage = 1
+        RenderCurrentPage()
+    End Sub
 
-                If r.PersenTerisi >= 100 Then
-                    badgeStyle = BadgeKind.Success
-                    statusKet = "Lengkap (" & r.PersenText & ")"
-                ElseIf r.PersenTerisi > 0 Then
-                    badgeStyle = BadgeKind.Warning
-                    statusKet = "Berlangsung (" & r.PersenText & ")"
-                End If
+    Private Sub RenderCurrentPage()
+        Dim totalItems As Integer = _rekapList.Count
+        Dim totalPages As Integer = Math.Max(1, CInt(Math.Ceiling(totalItems / CDbl(PageSize))))
+        If _currentPage > totalPages Then _currentPage = totalPages
 
-                Dim matkulInfo As String = If(Not String.IsNullOrEmpty(r.KodeMataKuliah), r.KodeMataKuliah & " - ", "") & r.MataKuliah & " (" & r.Kelas & ") • " & r.RasioText
-                Dim row As New ListRow With {
-                    .Title = r.NamaDosen,
-                    .Subtitle = matkulInfo,
-                    .BadgeText = statusKet,
-                    .BadgeStyle = badgeStyle,
-                    .Cursor = Cursors.Hand,
-                    .Tag = r.PengampuanId
-                }
-                AddHandler row.Click, AddressOf RekapRow_Click
-                rows.Add(row)
-            Next
-        End If
+        Dim slice = _rekapList.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList()
 
-        FormHelper.FillRows(pnlRows, rows)
-        hdrList.SideText = rekapList.Count & " pengampuan terdata"
+        gridMonitoring.Rows.Clear()
+        For Each r In slice
+            Dim statusKet As String = "Belum Ada Respon"
+            If r.PersenTerisi >= 100 Then
+                statusKet = "Lengkap (" & r.PersenText & ")"
+            ElseIf r.PersenTerisi > 0 Then
+                statusKet = "Berlangsung (" & r.PersenText & ")"
+            End If
+
+            Dim matkulLine As String = If(Not String.IsNullOrEmpty(r.KodeMataKuliah), r.KodeMataKuliah & " - ", "") & r.MataKuliah
+            Dim rowIdx = gridMonitoring.Rows.Add(
+                r.NamaDosen & "|" & matkulLine,
+                r.Kelas,
+                r.RasioText,
+                statusKet,
+                "Lihat Hasil ›"
+            )
+            gridMonitoring.Rows(rowIdx).Tag = r
+        Next
+
+        gridMonitoring.ClearSelection()
+        paginationBar.UpdateState(_currentPage, PageSize, totalItems, "pengampuan")
     End Sub
 
 #End Region
 
 #Region "Event Handlers"
 
-    Private Sub RekapRow_Click(sender As Object, e As EventArgs)
-        ' Navigasi ke menu hasil EDOM
+    Private Sub paginationBar_PageChanged(newPage As Integer) Handles paginationBar.PageChanged
+        _currentPage = newPage
+        RenderCurrentPage()
+    End Sub
+
+    Private Sub gridMonitoring_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridMonitoring.CellMouseClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
+        If gridMonitoring.Columns(e.ColumnIndex).Name = "colAksi" Then
+            RequestNavigate("hasil")
+        End If
+    End Sub
+
+    Private Sub gridMonitoring_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridMonitoring.CellDoubleClick
+        If e.RowIndex < 0 Then Return
         RequestNavigate("hasil")
+    End Sub
+
+    Private Sub gridMonitoring_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridMonitoring.CellMouseMove
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso gridMonitoring.Columns(e.ColumnIndex).Name = "colAksi" Then
+            gridMonitoring.Cursor = Cursors.Hand
+        Else
+            gridMonitoring.Cursor = Cursors.Default
+        End If
+    End Sub
+
+    Private Sub BukaPengaturanEdom()
+        Using dlg As New FormPengaturanEdom()
+            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
+                Dim mainFrm = TryCast(FindForm(), MainForm)
+                If mainFrm IsNot Nothing Then mainFrm.RefreshHeaderPeriod()
+                LoadData()
+            End If
+        End Using
+    End Sub
+
+    Private Sub btnAturPeriode_Click(sender As Object, e As EventArgs) Handles btnAturPeriode.Click
+        BukaPengaturanEdom()
     End Sub
 
     Private Sub statMahasiswa_Click(sender As Object, e As EventArgs) Handles statMahasiswa.Click
@@ -125,11 +205,7 @@ Public Class DasborAdminPage
     End Sub
 
     Private Sub statPeriode_Click(sender As Object, e As EventArgs) Handles statPeriode.Click
-        Using dlg As New FormPengaturanEdom()
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                LoadData()
-            End If
-        End Using
+        BukaPengaturanEdom()
     End Sub
 
     Private Sub hdrList_SideClick(sender As Object, e As EventArgs) Handles hdrList.SideClick

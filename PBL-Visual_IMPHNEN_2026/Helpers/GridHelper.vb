@@ -364,4 +364,336 @@ Public Module GridHelper
         End Sub
     End Sub
 
+    ''' <summary>
+    ''' Menyeragamkan tampilan DataGridView gaya tabel Manajemen Akun modern (seperti referensi):
+    ''' header biru lembut dengan teks navy kapital, baris lega 56px untuk sel 2 baris, dan garis halus.
+    ''' </summary>
+    Public Sub StyleModernAccountGrid(grid As DataGridView)
+        StyleGrid(grid)
+        grid.SuspendLayout()
+
+        grid.RowTemplate.Height = RoundedHelper.Px(grid, 56)
+        grid.ColumnHeadersHeight = RoundedHelper.Px(grid, 42)
+        grid.GridColor = Color.FromArgb(238, 242, 246)
+        grid.BackgroundColor = Color.White
+
+        With grid.ColumnHeadersDefaultCellStyle
+            .BackColor = Color.FromArgb(232, 241, 250)
+            .ForeColor = AppTheme.Primary
+            .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold)
+            .SelectionBackColor = Color.FromArgb(232, 241, 250)
+            .SelectionForeColor = AppTheme.Primary
+        End With
+
+        With grid.DefaultCellStyle
+            .BackColor = Color.White
+            .ForeColor = AppTheme.TextDark
+            .Font = New Font("Segoe UI", 9.0F)
+            .SelectionBackColor = Color.FromArgb(244, 248, 253)
+            .SelectionForeColor = AppTheme.TextDark
+        End With
+
+        With grid.AlternatingRowsDefaultCellStyle
+            .BackColor = Color.White
+            .ForeColor = AppTheme.TextDark
+            .Font = New Font("Segoe UI", 9.0F)
+            .SelectionBackColor = Color.FromArgb(244, 248, 253)
+            .SelectionForeColor = AppTheme.TextDark
+        End With
+
+        grid.ResumeLayout()
+    End Sub
+
+    ''' <summary>
+    ''' Merender sel 2 baris (dipisahkan karakter '|'): Baris 1 tebal gelap, Baris 2 lebih kecil abu-abu.
+    ''' Contoh nilai sel: "Ahmad Rizky Pratama|NIM: 2207421001"
+    ''' </summary>
+    Public Sub AttachTwoLineCell(grid As DataGridView, ParamArray columnNames() As String)
+        AddHandler grid.CellPainting, Sub(sender As Object, e As DataGridViewCellPaintingEventArgs)
+            If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            Dim colName As String = grid.Columns(e.ColumnIndex).Name
+            If Not columnNames.Contains(colName) Then Return
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
+
+            Dim raw As String = If(e.Value Is Nothing, "", e.Value.ToString())
+            Dim parts() As String = raw.Split("|"c)
+            Dim line1 As String = If(parts.Length > 0, parts(0).Trim(), "")
+            Dim line2 As String = If(parts.Length > 1, parts(1).Trim(), "")
+
+            Dim padX As Integer = RoundedHelper.Px(grid, 12)
+            Dim innerW As Integer = Math.Max(10, e.CellBounds.Width - padX * 2)
+
+            Using f1 As New Font("Segoe UI", 9.25F, FontStyle.Bold)
+                Using f2 As New Font("Segoe UI", 8.0F, FontStyle.Regular)
+                    Dim h1 As Integer = f1.Height
+                    Dim h2 As Integer = If(String.IsNullOrEmpty(line2), 0, f2.Height)
+                    Dim gap As Integer = If(String.IsNullOrEmpty(line2), 0, 2)
+                    Dim startY As Integer = e.CellBounds.Y + (e.CellBounds.Height - (h1 + h2 + gap)) \ 2
+
+                    Dim r1 As New Rectangle(e.CellBounds.X + padX, startY, innerW, h1)
+                    TextRenderer.DrawText(e.Graphics, line1, f1, r1, AppTheme.TextDark,
+                                          TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
+
+                    If Not String.IsNullOrEmpty(line2) Then
+                        Dim r2 As New Rectangle(e.CellBounds.X + padX, startY + h1 + gap, innerW, h2)
+                        TextRenderer.DrawText(e.Graphics, line2, f2, r2, AppTheme.TextSecondary,
+                                              TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
+                    End If
+                End Using
+            End Using
+
+            e.Handled = True
+        End Sub
+    End Sub
+
+    ''' <summary>
+    ''' Merender status sebagai pill badge modern dengan titik warna (● Aktif / ● Nonaktif).
+    ''' </summary>
+    Public Sub AttachDotStatusPills(grid As DataGridView, ParamArray columnNames() As String)
+        AddHandler grid.CellPainting, Sub(sender As Object, e As DataGridViewCellPaintingEventArgs)
+            If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            Dim colName As String = grid.Columns(e.ColumnIndex).Name
+            If Not columnNames.Contains(colName) Then Return
+            If e.Value Is Nothing OrElse String.IsNullOrWhiteSpace(e.Value.ToString()) Then Return
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
+
+            Dim text As String = e.Value.ToString().Trim()
+            Dim tLower As String = text.ToLowerInvariant()
+
+            Dim backColor As Color = Color.FromArgb(241, 245, 249)
+            Dim foreColor As Color = Color.FromArgb(71, 85, 105)
+            Dim dotColor As Color = Color.FromArgb(100, 116, 139)
+
+            If tLower = "aktif" OrElse tLower = "selesai" OrElse tLower = "dibuka" OrElse tLower.StartsWith("lengkap") OrElse tLower.Contains("terkirim") OrElse tLower.Contains("sudah dikirim") OrElse tLower = "sangat baik" Then
+                backColor = Color.FromArgb(220, 252, 231)
+                foreColor = Color.FromArgb(21, 128, 61)
+                dotColor = Color.FromArgb(16, 185, 129)
+            ElseIf tLower = "nonaktif" OrElse tLower = "ditutup" OrElse tLower.Contains("belum ada respon") OrElse tLower = "belum diisi" OrElse tLower = "belum terisi" OrElse tLower = "kurang" Then
+                backColor = Color.FromArgb(254, 226, 226)
+                foreColor = Color.FromArgb(185, 28, 28)
+                dotColor = Color.FromArgb(239, 68, 68)
+            ElseIf tLower = "cuti" OrElse tLower = "draft" OrElse tLower.StartsWith("berlangsung") OrElse tLower.Contains("menunggu") OrElse tLower.Contains("belum dibuka") OrElse tLower.Contains("belum dikirim") OrElse tLower.Contains("sebagian") OrElse tLower = "cukup" Then
+                backColor = Color.FromArgb(254, 243, 199)
+                foreColor = Color.FromArgb(180, 83, 9)
+                dotColor = Color.FromArgb(245, 158, 11)
+            ElseIf tLower = "lulus" OrElse tLower = "baik" OrElse tLower = "team teaching" OrElse tLower = "dipublikasi" OrElse (tLower.Contains("terisi") AndAlso Not tLower.Contains("belum")) Then
+                backColor = Color.FromArgb(224, 242, 254)
+                foreColor = Color.FromArgb(3, 105, 161)
+                dotColor = Color.FromArgb(14, 165, 233)
+            End If
+
+            RoundedHelper.HighQuality(e.Graphics)
+            Using font As New Font("Segoe UI", 8.25F, FontStyle.Bold)
+                Dim textSize = TextRenderer.MeasureText(text, font)
+                Dim dotSize As Integer = 6
+                Dim pillWidth As Integer = Math.Min(e.CellBounds.Width - 12, textSize.Width + dotSize + 22)
+                Dim pillHeight As Integer = 24
+                Dim pillX As Integer = e.CellBounds.X + (e.CellBounds.Width - pillWidth) \ 2
+                Dim pillY As Integer = e.CellBounds.Y + (e.CellBounds.Height - pillHeight) \ 2
+
+                Dim rect As New Rectangle(pillX, pillY, pillWidth, pillHeight)
+                Using brBack As New SolidBrush(backColor)
+                    Using path = RoundedHelper.RoundedRectPath(rect, 12)
+                        e.Graphics.FillPath(brBack, path)
+                    End Using
+                End Using
+
+                Dim contentW As Integer = dotSize + 5 + textSize.Width
+                Dim startX As Integer = rect.X + Math.Max(6, (rect.Width - contentW) \ 2)
+                Dim dotY As Integer = rect.Y + (rect.Height - dotSize) \ 2
+                Using brDot As New SolidBrush(dotColor)
+                    e.Graphics.FillEllipse(brDot, startX, dotY, dotSize, dotSize)
+                End Using
+
+                Dim txtRect As New Rectangle(startX + dotSize + 5, rect.Y, rect.Right - (startX + dotSize + 5) - 4, rect.Height)
+                TextRenderer.DrawText(e.Graphics, text, font, txtRect, foreColor,
+                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+
+            e.Handled = True
+        End Sub
+    End Sub
+
+    ''' <summary>
+    ''' Merender tombol "Lihat" bergaya pill biru lembut dengan ikon mata (seperti kolom DETAIL di referensi).
+    ''' </summary>
+    Public Sub AttachLihatButton(grid As DataGridView, columnName As String)
+        AddHandler grid.CellPainting, Sub(sender As Object, e As DataGridViewCellPaintingEventArgs)
+            If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            If grid.Columns(e.ColumnIndex).Name <> columnName Then Return
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
+
+            RoundedHelper.HighQuality(e.Graphics)
+            Dim btnW As Integer = Math.Min(e.CellBounds.Width - 12, 74)
+            Dim btnH As Integer = 28
+            Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
+                                      e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
+                                      btnW, btnH)
+
+            Using brBack As New SolidBrush(Color.FromArgb(238, 245, 255))
+                Using path = RoundedHelper.RoundedRectPath(rect, 7)
+                    e.Graphics.FillPath(brBack, path)
+                End Using
+            End Using
+
+            Dim eyeGlyph As String = IconHelper.GetGlyph(IconKind.Eye)
+            Dim iconFont As Font = IconHelper.GetFont(9.5F)
+            Using txtFont As New Font("Segoe UI", 8.5F, FontStyle.Bold)
+                Dim iconSz = TextRenderer.MeasureText(e.Graphics, eyeGlyph, iconFont, rect.Size, TextFormatFlags.NoPadding)
+                Dim txtSz = TextRenderer.MeasureText(e.Graphics, "Lihat", txtFont, rect.Size, TextFormatFlags.NoPadding)
+                Dim totalW As Integer = iconSz.Width + 5 + txtSz.Width
+                Dim sx As Integer = rect.X + Math.Max(4, (rect.Width - totalW) \ 2)
+
+                TextRenderer.DrawText(e.Graphics, eyeGlyph, iconFont, New Rectangle(sx, rect.Y, iconSz.Width, rect.Height),
+                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(e.Graphics, "Lihat", txtFont, New Rectangle(sx + iconSz.Width + 5, rect.Y, txtSz.Width + 4, rect.Height),
+                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+
+            e.Handled = True
+        End Sub
+    End Sub
+
+    ''' <summary>
+    ''' Merender tombol solid biru utama (contoh: "Edit" pada kolom AKSI di referensi).
+    ''' </summary>
+    Public Sub AttachPrimaryButton(grid As DataGridView, columnName As String, Optional buttonText As String = "Edit")
+        AddHandler grid.CellPainting, Sub(sender As Object, e As DataGridViewCellPaintingEventArgs)
+            If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            If grid.Columns(e.ColumnIndex).Name <> columnName Then Return
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
+
+            RoundedHelper.HighQuality(e.Graphics)
+            Dim btnW As Integer = Math.Min(e.CellBounds.Width - 12, 62)
+            Dim btnH As Integer = 28
+            Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
+                                      e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
+                                      btnW, btnH)
+
+            Using brBack As New SolidBrush(AppTheme.Primary)
+                Using path = RoundedHelper.RoundedRectPath(rect, 7)
+                    e.Graphics.FillPath(brBack, path)
+                End Using
+            End Using
+
+            Using txtFont As New Font("Segoe UI", 8.5F, FontStyle.Bold)
+                TextRenderer.DrawText(e.Graphics, buttonText, txtFont, rect, Color.White,
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+
+            e.Handled = True
+        End Sub
+    End Sub
+
+    ''' <summary>
+    ''' Merender dua tombol aksi berdampingan: [Edit] (biru navy) dan [Hapus] (merah) dalam satu sel AKSI.
+    ''' </summary>
+    Public Sub AttachEditDeleteButtons(grid As DataGridView, columnName As String)
+        AddHandler grid.CellPainting, Sub(sender As Object, e As DataGridViewCellPaintingEventArgs)
+            If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            If grid.Columns(e.ColumnIndex).Name <> columnName Then Return
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
+
+            RoundedHelper.HighQuality(e.Graphics)
+            Dim rects = ComputeEditDeleteRects(e.CellBounds)
+            Dim editRect As Rectangle = rects.Item1
+            Dim delRect As Rectangle = rects.Item2
+
+            Using brEdit As New SolidBrush(AppTheme.Primary)
+                Using pathEdit = RoundedHelper.RoundedRectPath(editRect, 7)
+                    e.Graphics.FillPath(brEdit, pathEdit)
+                End Using
+            End Using
+
+            Using brDel As New SolidBrush(AppTheme.Danger)
+                Using pathDel = RoundedHelper.RoundedRectPath(delRect, 7)
+                    e.Graphics.FillPath(brDel, pathDel)
+                End Using
+            End Using
+
+            Using txtFont As New Font("Segoe UI", 8.5F, FontStyle.Bold)
+                TextRenderer.DrawText(e.Graphics, "Edit", txtFont, editRect, Color.White,
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(e.Graphics, "Hapus", txtFont, delRect, Color.White,
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+
+            e.Handled = True
+        End Sub
+    End Sub
+
+    ''' <summary>
+    ''' Mendeteksi tombol mana yang diklik ("edit" atau "hapus") pada sel kolom AKSI berdasarkan koordinat lokal sel.
+    ''' </summary>
+    Public Function GetEditDeleteAction(cellSize As Size, localPoint As Point) As String
+        Dim rects = ComputeEditDeleteRects(New Rectangle(0, 0, cellSize.Width, cellSize.Height))
+        If rects.Item1.Contains(localPoint) Then Return "edit"
+        If rects.Item2.Contains(localPoint) Then Return "hapus"
+        Return ""
+    End Function
+
+    Private Function ComputeEditDeleteRects(bounds As Rectangle) As (Rectangle, Rectangle)
+        Dim editW As Integer = 54
+        Dim delW As Integer = 66
+        Dim gap As Integer = 6
+        Dim btnH As Integer = 28
+        Dim totalW As Integer = editW + gap + delW
+        Dim startX As Integer = bounds.X + Math.Max(4, (bounds.Width - totalW) \ 2)
+        Dim startY As Integer = bounds.Y + (bounds.Height - btnH) \ 2
+
+        Dim editRect As New Rectangle(startX, startY, editW, btnH)
+        Dim delRect As New Rectangle(startX + editW + gap, startY, delW, btnH)
+        Return (editRect, delRect)
+    End Function
+
+    ''' <summary>
+    ''' Merender tombol aksi berbentuk pill modern dinamis berdasarkan teks nilai sel
+    ''' (misal: "Isi EDOM ›" solid biru navy, "Lanjutkan ›" biru, "Selesai" / "Lihat Detail ›" biru lembut).
+    ''' </summary>
+    Public Sub AttachPillActionButton(grid As DataGridView, columnName As String)
+        AddHandler grid.CellPainting, Sub(sender As Object, e As DataGridViewCellPaintingEventArgs)
+            If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            If grid.Columns(e.ColumnIndex).Name <> columnName Then Return
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
+
+            Dim text As String = If(e.Value Is Nothing, "", e.Value.ToString().Trim())
+            If String.IsNullOrEmpty(text) Then
+                e.Handled = True
+                Return
+            End If
+
+            RoundedHelper.HighQuality(e.Graphics)
+            Using txtFont As New Font("Segoe UI", 8.25F, FontStyle.Bold)
+                Dim txtSz = TextRenderer.MeasureText(e.Graphics, text, txtFont, e.CellBounds.Size, TextFormatFlags.NoPadding)
+                Dim btnW As Integer = Math.Min(e.CellBounds.Width - 12, Math.Max(84, txtSz.Width + 24))
+                Dim btnH As Integer = 28
+                Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
+                                          e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
+                                          btnW, btnH)
+
+                Dim tLow As String = text.ToLowerInvariant()
+                Dim isSoft As Boolean = tLow.Contains("lihat") OrElse tLow.Contains("selesai")
+                Dim bgCol As Color = If(isSoft, Color.FromArgb(238, 245, 255), AppTheme.Primary)
+                Dim fgCol As Color = If(isSoft, AppTheme.Primary, Color.White)
+
+                Using brBack As New SolidBrush(bgCol)
+                    Using path = RoundedHelper.RoundedRectPath(rect, 14)
+                        e.Graphics.FillPath(brBack, path)
+                    End Using
+                End Using
+
+                TextRenderer.DrawText(e.Graphics, text, txtFont, rect, fgCol,
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+
+            e.Handled = True
+        End Sub
+    End Sub
+
 End Module

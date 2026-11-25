@@ -55,7 +55,7 @@ Public Class SectionHeader
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
-        g.Clear(If(Parent IsNot Nothing, Parent.BackColor, Color.White))
+        g.Clear(RoundedHelper.GetParentBackColor(Me, Color.White))
         If Width < 4 OrElse Height < 4 Then Return
 
         Dim flags As TextFormatFlags = TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or

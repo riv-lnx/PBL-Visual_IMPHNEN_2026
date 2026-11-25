@@ -86,7 +86,7 @@ Public Class FeedbackCard
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
-        g.Clear(If(Parent IsNot Nothing, Parent.BackColor, Color.White))
+        g.Clear(RoundedHelper.GetParentBackColor(Me, Color.White))
         If Width < 20 OrElse Height < 20 Then Return
         RoundedHelper.HighQuality(g)
 

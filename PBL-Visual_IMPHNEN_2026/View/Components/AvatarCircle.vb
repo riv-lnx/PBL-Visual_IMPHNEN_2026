@@ -1,4 +1,4 @@
-﻿Imports System.ComponentModel
+Imports System.ComponentModel
 
 ''' <summary>Lingkaran berisi inisial pengguna. Warna lingkaran = BackColor, teks = ForeColor.</summary>
 Public Class AvatarCircle
@@ -26,7 +26,7 @@ Public Class AvatarCircle
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
-        g.Clear(If(Parent IsNot Nothing, Parent.BackColor, Color.White))
+        g.Clear(RoundedHelper.GetParentBackColor(Me, Color.White))
         If Width < 4 OrElse Height < 4 Then Return
         RoundedHelper.HighQuality(g)
 

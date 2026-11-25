@@ -117,7 +117,7 @@ Public Class IsiEdomPage
             Dim btn As New Button With {
                 .Height = Dp(34),
                 .FlatStyle = FlatStyle.Flat,
-                .Font = New Font("Arial", 8.5F, FontStyle.Regular),
+                .Font = New Font("Segoe UI", 8.5F, FontStyle.Regular),
                 .Cursor = Cursors.Hand,
                 .Margin = New Padding(0, 2, Dp(8), 2),
                 .Tag = stepIdx,
@@ -154,19 +154,19 @@ Public Class IsiEdomPage
                 btn.Text = "▶ " & infoTeks
                 btn.BackColor = AppTheme.Primary
                 btn.ForeColor = Color.White
-                btn.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+                btn.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
                 btn.FlatAppearance.BorderColor = AppTheme.Primary
             ElseIf selesai Then
                 btn.Text = "✓ " & infoTeks
                 btn.BackColor = Color.FromArgb(232, 245, 233)
                 btn.ForeColor = Color.FromArgb(46, 125, 50)
-                btn.Font = New Font("Arial", 8.5F, FontStyle.Bold)
+                btn.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
                 btn.FlatAppearance.BorderColor = Color.FromArgb(165, 214, 167)
             Else
                 btn.Text = infoTeks
                 btn.BackColor = Color.FromArgb(243, 244, 246)
                 btn.ForeColor = Color.FromArgb(75, 85, 99)
-                btn.Font = New Font("Arial", 8.5F, FontStyle.Regular)
+                btn.Font = New Font("Segoe UI", 8.5F, FontStyle.Regular)
                 btn.FlatAppearance.BorderColor = Color.FromArgb(229, 231, 235)
             End If
 

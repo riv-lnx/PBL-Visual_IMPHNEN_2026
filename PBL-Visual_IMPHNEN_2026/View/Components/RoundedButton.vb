@@ -1,8 +1,8 @@
 Imports System.ComponentModel
 
 ''' <summary>
-''' Tombol rounded modern dengan dukungan ikon bawaan Windows (Segoe Fluent / MDL2 Assets)
-''' yang anti-bug/tofu di Windows Forms, efek hover, klik, dan bayangan lembut.
+''' Tombol rounded modern dengan dukungan ikon bawaan Windows (Segoe Fluent / MDL2 Assets),
+''' efek hover, klik, border opsional (mode outlined), dan bayangan lembut.
 ''' </summary>
 Public Class RoundedButton
 
@@ -14,6 +14,8 @@ Public Class RoundedButton
     Private _pressed As Boolean = False
     Private _icon As IconKind = IconKind.None
     Private _iconSpacing As Integer = 6
+    Private _borderColor As Color = Color.FromArgb(203, 213, 225)
+    Private _borderThickness As Integer = 0
 
     <Category("Rounded"), DefaultValue(GetType(IconKind), "None"), Description("Ikon bawaan Windows (Segoe Fluent / MDL2 Assets)")>
     Public Property Icon As IconKind
@@ -59,6 +61,28 @@ Public Class RoundedButton
         End Set
     End Property
 
+    <Category("Rounded"), Description("Warna garis tepi (untuk tombol mode outlined)")>
+    Public Property BorderColor As Color
+        Get
+            Return _borderColor
+        End Get
+        Set(value As Color)
+            _borderColor = value
+            Invalidate()
+        End Set
+    End Property
+
+    <Category("Rounded"), DefaultValue(0), Description("Tebal garis tepi (0 = tanpa garis tepi)")>
+    Public Property BorderThickness As Integer
+        Get
+            Return _borderThickness
+        End Get
+        Set(value As Integer)
+            _borderThickness = Math.Max(0, value)
+            Invalidate()
+        End Set
+    End Property
+
     Public Sub New()
         SetStyle(ControlStyles.UserPaint Or ControlStyles.AllPaintingInWmPaint Or
                  ControlStyles.OptimizedDoubleBuffer, True)
@@ -69,29 +93,39 @@ Public Class RoundedButton
 
     Protected Overrides Sub OnPaint(pevent As PaintEventArgs)
         Dim g As Graphics = pevent.Graphics
-        g.Clear(If(Parent IsNot Nothing, Parent.BackColor, SystemColors.Control))
+        g.Clear(RoundedHelper.GetParentBackColor(Me, Color.White))
         If Width < 2 OrElse Height < 2 Then Return
         RoundedHelper.HighQuality(g)
 
         Dim body As Rectangle = RoundedHelper.GetBodyRect(ClientSize, _showShadow)
         Dim radius As Integer = If(_cornerRadius < 0, body.Height \ 2, _cornerRadius)
 
+        Dim isLightBg As Boolean = (BackColor.R > 225 AndAlso BackColor.G > 225 AndAlso BackColor.B > 225)
         Dim warna As Color = BackColor
         If Not Enabled Then
-            warna = Color.FromArgb(175, 175, 175)
+            warna = If(isLightBg, Color.FromArgb(248, 250, 252), Color.FromArgb(203, 213, 225))
         ElseIf _pressed Then
-            warna = ControlPaint.Dark(BackColor, 0.1F)
+            warna = If(isLightBg, Color.FromArgb(226, 232, 240), ControlPaint.Dark(BackColor, 0.1F))
         ElseIf _hover Then
-            warna = ControlPaint.Light(BackColor, 0.15F)
+            warna = If(isLightBg, Color.FromArgb(241, 245, 249), ControlPaint.Light(BackColor, 0.12F))
         End If
 
-        If _showShadow AndAlso Enabled Then
+        If _showShadow AndAlso Enabled AndAlso Not isLightBg Then
             RoundedHelper.DrawSoftShadow(g, body, radius, BackColor)
         End If
 
         Using br As New SolidBrush(warna)
             RoundedHelper.FillRounded(g, br, body, radius)
         End Using
+
+        If _borderThickness > 0 Then
+            Dim bCol As Color = If(Enabled, _borderColor, Color.FromArgb(226, 232, 240))
+            Using pen As New Pen(bCol, _borderThickness)
+                RoundedHelper.DrawRounded(g, pen, body, radius)
+            End Using
+        End If
+
+        Dim txtColor As Color = If(Enabled, ForeColor, Color.FromArgb(148, 163, 184))
 
         If _icon <> IconKind.None Then
             Dim iconGlyph As String = IconHelper.GetGlyph(_icon)
@@ -105,17 +139,17 @@ Public Class RoundedButton
             Dim startX As Integer = body.X + Math.Max(0, (body.Width - totalWidth) \ 2)
 
             Dim iconRect As New Rectangle(startX, body.Y, iconSize.Width, body.Height)
-            TextRenderer.DrawText(g, iconGlyph, iconFont, iconRect, ForeColor,
+            TextRenderer.DrawText(g, iconGlyph, iconFont, iconRect, txtColor,
                                   TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
 
             If hasText Then
                 Dim textRect As New Rectangle(startX + iconSize.Width + _iconSpacing, body.Y, textSize.Width + 4, body.Height)
-                TextRenderer.DrawText(g, Text, Font, textRect, ForeColor,
+                TextRenderer.DrawText(g, Text, Font, textRect, txtColor,
                                       TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
             End If
         Else
             Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                Using br As New SolidBrush(ForeColor)
+                Using br As New SolidBrush(txtColor)
                     g.DrawString(Text, Font, br, New RectangleF(body.X, body.Y, body.Width, body.Height), sf)
                 End Using
             End Using

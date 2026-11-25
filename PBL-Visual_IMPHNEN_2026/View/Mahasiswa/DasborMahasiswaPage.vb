@@ -1,11 +1,39 @@
 ''' <summary>
-''' Dasbor mahasiswa: ringkasan pengisian + daftar dosen yang perlu dievaluasi.
-''' Mengklik sebuah dosen membuka halaman Isi EDOM untuk dosen itu.
+''' Dasbor Mahasiswa modern: banner sapaan + tombol cepat Isi EDOM + periode aktif,
+''' 3 KPI status pengisian, progres bar, dan tabel prioritas dosen yang perlu dievaluasi
+''' (tugas belum diisi & draft tampil paling atas dengan tombol aksi pill langsung).
 ''' </summary>
 Public Class DasborMahasiswaPage
 
+    Private _tugasList As New List(Of TugasEvaluasiModel)()
+    Private _currentPage As Integer = 1
+    Private Const PageSize As Integer = 5
+
     Public Sub New()
         InitializeComponent()
+        SetupGridColumns()
+    End Sub
+
+    Private Sub SetupGridColumns()
+        gridTugas.Columns.Clear()
+        gridTugas.Columns.Add("colDosenMatkul", "DOSEN & MATA KULIAH")
+        gridTugas.Columns.Add("colKodeKelas", "KODE & KELAS")
+        gridTugas.Columns.Add("colStatus", "STATUS")
+        gridTugas.Columns.Add("colAksi", "AKSI")
+
+        gridTugas.Columns("colDosenMatkul").FillWeight = 46
+        gridTugas.Columns("colKodeKelas").FillWeight = 22
+        gridTugas.Columns("colStatus").FillWeight = 16
+        gridTugas.Columns("colAksi").FillWeight = 16
+
+        gridTugas.Columns("colStatus").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridTugas.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+
+        GridHelper.StyleModernAccountGrid(gridTugas)
+        gridTugas.RowTemplate.Height = RoundedHelper.Px(gridTugas, 52)
+        GridHelper.AttachTwoLineCell(gridTugas, "colDosenMatkul", "colKodeKelas")
+        GridHelper.AttachDotStatusPills(gridTugas, "colStatus")
+        GridHelper.AttachPillActionButton(gridTugas, "colAksi")
     End Sub
 
     Public Overrides ReadOnly Property PageTitle As String
@@ -25,49 +53,103 @@ Public Class DasborMahasiswaPage
     End Sub
 
     Private Sub LoadData()
-        Dim tugas As List(Of TugasEvaluasiModel) = DashboardMahasiswaController.GetTugas()
-        Dim belum As Integer = tugas.Where(Function(t) t.Status = "belum").Count()
-        Dim draft As Integer = tugas.Where(Function(t) t.Status = "draft").Count()
-        Dim selesai As Integer = tugas.Where(Function(t) t.Status = "selesai").Count()
+        lblGreeting.Text = "Selamat Datang, " & If(String.IsNullOrWhiteSpace(AppSession.UserName), "Mahasiswa", AppSession.UserName)
+        lblPeriodePill.Text = "Tahun Ajaran: " & If(String.IsNullOrWhiteSpace(AppSession.AcademicPeriod), "Belum Aktif", AppSession.AcademicPeriod)
 
-        statBelum.Value = belum.ToString()
-        statDraft.Value = draft.ToString()
-        statSelesai.Value = selesai.ToString()
+        Dim tugasRaw As List(Of TugasEvaluasiModel) = DashboardMahasiswaController.GetTugas()
+        Dim belum As Integer = tugasRaw.Where(Function(t) t.Status = "belum").Count()
+        Dim draft As Integer = tugasRaw.Where(Function(t) t.Status = "draft").Count()
+        Dim selesai As Integer = tugasRaw.Where(Function(t) t.Status = "selesai").Count()
 
-        barProgress.SetSegments(New SegmentItem("Selesai", selesai, AppTheme.Success),
-                                New SegmentItem("Draft", draft, AppTheme.Warning),
-                                New SegmentItem("Belum diisi", belum, AppTheme.Danger))
-        hdrProgress.SideText = selesai & " dari " & tugas.Count & " dosen selesai"
+        statBelum.Value = belum.ToString("N0")
+        statDraft.Value = draft.ToString("N0")
+        statSelesai.Value = selesai.ToString("N0")
 
-        Dim rows As New List(Of ListRow)
-        If tugas.Count = 0 Then
-            rows.Add(New ListRow With {
-                .Title = "Tidak ada dosen yang perlu dievaluasi",
-                .Subtitle = "Pengisian EDOM belum dibuka atau kelas Anda belum memiliki pengampuan."})
+        ' Perbarui teks tombol CTA di kanan atas
+        If belum + draft > 0 Then
+            btnIsiSekarang.Text = "Isi EDOM (" & (belum + draft) & " Sisa)"
+            btnIsiSekarang.BackColor = AppTheme.Primary
+        ElseIf tugasRaw.Count > 0 Then
+            btnIsiSekarang.Text = "Semua Selesai ✓"
+            btnIsiSekarang.BackColor = AppTheme.Success
         Else
-            For Each t As TugasEvaluasiModel In tugas
-                Dim row As New ListRow With {
-                    .Title = t.NamaDosen,
-                    .Subtitle = t.KodeMataKuliah & "  -  " & t.MataKuliah & "  -  " & t.Kelas,
-                    .BadgeText = t.StatusText,
-                    .BadgeStyle = t.StatusBadge,
-                    .Cursor = Cursors.Hand,
-                    .Tag = t.PengampuanId
-                }
-                AddHandler row.Click, AddressOf Row_Click
-                rows.Add(row)
-            Next
+            btnIsiSekarang.Text = "Isi EDOM"
+            btnIsiSekarang.BackColor = AppTheme.Primary
         End If
-        FormHelper.FillRows(pnlRows, rows)
+
+        barProgress.SetSegments(
+            New SegmentItem("Selesai", selesai, AppTheme.Success),
+            New SegmentItem("Draft", draft, AppTheme.Warning),
+            New SegmentItem("Belum Diisi", belum, AppTheme.Danger)
+        )
+        hdrProgress.SideText = String.Format("{0} dari {1} dosen selesai dievaluasi", selesai, tugasRaw.Count)
+
+        ' Prioritaskan tugas yang belum diisi (0) -> draft (1) -> selesai (2)
+        _tugasList = tugasRaw.OrderBy(Function(t) StatusPriority(t.Status)).ThenBy(Function(t) t.NamaDosen).ToList()
+        _currentPage = 1
+        RenderCurrentPage()
     End Sub
 
-    Private Sub Row_Click(sender As Object, e As EventArgs)
-        RequestNavigate("isi", CLng(DirectCast(sender, Control).Tag))
+    Private Shared Function StatusPriority(status As String) As Integer
+        Select Case status
+            Case "belum" : Return 0
+            Case "draft" : Return 1
+            Case Else : Return 2
+        End Select
+    End Function
+
+    Private Sub RenderCurrentPage()
+        Dim totalItems As Integer = _tugasList.Count
+        Dim totalPages As Integer = Math.Max(1, CInt(Math.Ceiling(totalItems / CDbl(PageSize))))
+        If _currentPage > totalPages Then _currentPage = totalPages
+
+        Dim slice = _tugasList.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList()
+
+        gridTugas.Rows.Clear()
+        For Each t In slice
+            Dim aksiText As String = If(t.Status = "selesai", "Lihat Detail ›", If(t.Status = "draft", "Lanjutkan ›", "Isi EDOM ›"))
+            Dim rowIdx = gridTugas.Rows.Add(
+                t.NamaDosen & "|" & t.MataKuliah,
+                If(String.IsNullOrWhiteSpace(t.KodeMataKuliah), "-", t.KodeMataKuliah) & "|Kelas " & t.Kelas,
+                t.StatusText,
+                aksiText
+            )
+            gridTugas.Rows(rowIdx).Tag = t
+        Next
+
+        gridTugas.ClearSelection()
+        paginationBar.UpdateState(_currentPage, PageSize, totalItems, "dosen")
     End Sub
 
-    ' Kartu "belum dievaluasi": buka dosen pertama yang belum diisi
-    Private Sub statBelum_Click(sender As Object, e As EventArgs) Handles statBelum.Click
-        Dim pertama As TugasEvaluasiModel = DashboardMahasiswaController.GetTugas().FirstOrDefault(Function(t) t.Status <> "selesai")
+    Private Sub paginationBar_PageChanged(newPage As Integer) Handles paginationBar.PageChanged
+        _currentPage = newPage
+        RenderCurrentPage()
+    End Sub
+
+    Private Sub gridTugas_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridTugas.CellMouseClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
+        If gridTugas.Columns(e.ColumnIndex).Name = "colAksi" Then
+            Dim item = TryCast(gridTugas.Rows(e.RowIndex).Tag, TugasEvaluasiModel)
+            If item IsNot Nothing Then RequestNavigate("isi", item.PengampuanId)
+        End If
+    End Sub
+
+    Private Sub gridTugas_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridTugas.CellDoubleClick
+        If e.RowIndex < 0 Then Return
+        Dim item = TryCast(gridTugas.Rows(e.RowIndex).Tag, TugasEvaluasiModel)
+        If item IsNot Nothing Then RequestNavigate("isi", item.PengampuanId)
+    End Sub
+
+    Private Sub gridTugas_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridTugas.CellMouseMove
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso gridTugas.Columns(e.ColumnIndex).Name = "colAksi" Then
+            gridTugas.Cursor = Cursors.Hand
+        Else
+            gridTugas.Cursor = Cursors.Default
+        End If
+    End Sub
+
+    Private Sub BukaTugasPrioritas()
+        Dim pertama As TugasEvaluasiModel = _tugasList.FirstOrDefault(Function(t) t.Status <> "selesai")
         If pertama IsNot Nothing Then
             RequestNavigate("isi", pertama.PengampuanId)
         Else
@@ -75,8 +157,16 @@ Public Class DasborMahasiswaPage
         End If
     End Sub
 
+    Private Sub btnIsiSekarang_Click(sender As Object, e As EventArgs) Handles btnIsiSekarang.Click
+        BukaTugasPrioritas()
+    End Sub
+
+    Private Sub statBelum_Click(sender As Object, e As EventArgs) Handles statBelum.Click
+        BukaTugasPrioritas()
+    End Sub
+
     Private Sub statDraft_Click(sender As Object, e As EventArgs) Handles statDraft.Click
-        Dim draft As TugasEvaluasiModel = DashboardMahasiswaController.GetTugas().FirstOrDefault(Function(t) t.Status = "draft")
+        Dim draft As TugasEvaluasiModel = _tugasList.FirstOrDefault(Function(t) t.Status = "draft")
         If draft IsNot Nothing Then
             RequestNavigate("isi", draft.PengampuanId)
         Else

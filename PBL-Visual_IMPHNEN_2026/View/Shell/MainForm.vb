@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' KERANGKA aplikasi. Hanya menempelkan tiga bagian:
 '''   ucSidebar (kiri) + ucHeader (atas) + pnlContent (halaman aktif).
 ''' Berpindah halaman = NavigateTo(kunci). Halaman lama dibuang, halaman baru ditempel.
@@ -11,6 +11,10 @@ Public Class MainForm
     Private _currentPage As BasePage
 
     Private Sub MainForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Dim appIcon As Icon = AppLogoHelper.GetAppIcon()
+        If appIcon IsNot Nothing Then Me.Icon = appIcon
+
+        AppSession.RefreshAcademicPeriod()
         Dim menu As List(Of MenuItemInfo) = PageFactory.GetMenu(AppSession.Role)
 
         ucSidebar.LoadMenu(menu)
@@ -18,6 +22,12 @@ Public Class MainForm
         ucHeader.RefreshUser()
 
         If menu.Count > 0 Then NavigateTo(menu(0).Key)
+    End Sub
+
+    ''' <summary>Memperbarui tampilan badge periode akademik di Header secara real-time.</summary>
+    Public Sub RefreshHeaderPeriod()
+        AppSession.RefreshAcademicPeriod()
+        ucHeader.RefreshUser()
     End Sub
 
 #Region "Navigasi"
@@ -48,6 +58,7 @@ Public Class MainForm
         pnlContent.ResumeLayout()
 
         ucHeader.SetPage(page.PageTitle, page.PageSubtitle)
+        ucHeader.RefreshUser()
         ucSidebar.SetActive(key)
 
         ' Ditunda sampai halaman selesai di-layout/skala DPI, baru data dimuat.

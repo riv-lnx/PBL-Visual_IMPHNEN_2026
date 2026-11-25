@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Induk semua halaman (Dasbor, Akun, Isi EDOM, dst). Memberi halaman:
 '''   - font Arial dan latar putih seragam
 '''   - PageTitle / PageSubtitle  : teks yang ditampilkan di header kerangka
@@ -14,7 +14,7 @@ Public Class BasePage
 
     Public Sub New()
         Font = New Font("Arial", 9.75F)
-        BackColor = AppTheme.Surface
+        BackColor = Color.FromArgb(244, 246, 250)
         Dock = DockStyle.Fill
         DoubleBuffered = True
     End Sub

@@ -1,12 +1,7 @@
 ''' <summary>
-''' Halaman Data Akademik:
-''' Mengelola 4 fitur utama akademik:
-''' 1. Periode Akademik: Mengatur tahun ajaran dan semester. Hanya satu periode yang boleh berstatus aktif.
-'''    Memilih instrumen EDOM yang dipakai, serta tanggal buka dan tutup pengisian.
-''' 2. Kelas: Mengelola daftar kelas per program studi.
-''' 3. Mata Kuliah: Mengelola daftar mata kuliah dan bobot SKS.
-''' 4. Pengampuan: Menetapkan dosen yang mengajar mata kuliah tertentu di kelas tertentu pada suatu periode.
-'''    Mendukung team teaching (satu kelas diajar >1 dosen), di mana tiap dosen menjadi satu formulir evaluasi tersendiri.
+''' Halaman Manajemen Data Akademik (Periode Akademik, Kelas, Mata Kuliah, Pengampuan Dosen).
+''' Mengikuti style terpadu Manajemen Akun: tab modern, satu card utama, pencarian + filter minimal per tab,
+''' tabel 2 baris modern dengan status dot-pill, tombol Edit & Hapus di kolom AKSI, serta paginasi.
 ''' </summary>
 Public Class DataAkademikPage
 
@@ -19,8 +14,27 @@ Public Class DataAkademikPage
         Pengampuan
     End Enum
 
+    Private Const PageSize As Integer = 10
     Private _activeTab As AcademicTab = AcademicTab.Periode
-    Private _isInitializing As Boolean = True
+    Private _currentPage As Integer = 1
+    Private _suppressSearch As Boolean = False
+
+    ' Cache data aktif tiap tab
+    Private _dataPeriode As New List(Of PeriodeAkademikDetailModel)()
+    Private _dataKelas As New List(Of KelasDetailModel)()
+    Private _dataMatkul As New List(Of MataKuliahDetailModel)()
+    Private _dataPengampuan As New List(Of PengampuanDetailModel)()
+
+    ' State Filter tiap tab
+    Private _fltPeriodeStatus As String = ""    ' "" / "aktif" / "tidak_aktif"
+    Private _fltKelasJurusanId As Long = 0
+    Private _fltKelasProdiId As Long = 0
+    Private _fltMatkulJurusan As String = ""
+    Private _fltMatkulProdi As String = ""
+    Private _fltPengPeriodeId As Long = 0
+    Private _fltPengKelasId As Long = 0
+
+    Private _filterDropDown As ToolStripDropDown
 
 #End Region
 
@@ -32,69 +46,95 @@ Public Class DataAkademikPage
     End Sub
 
     Private Sub SetupSemuaGrid()
-        ' Grid Periode
-        gridPeriode.Columns.Add("colTahunAjaran", "Tahun Ajaran")
-        gridPeriode.Columns.Add("colSemester", "Semester")
-        gridPeriode.Columns.Add("colStatusPeriode", "Status Periode")
-        gridPeriode.Columns.Add("colInstrumen", "Instrumen EDOM")
-        gridPeriode.Columns.Add("colStatusEdom", "Status EDOM")
-        gridPeriode.Columns.Add("colJadwalEdom", "Jadwal Pengisian EDOM")
-        gridPeriode.Columns.Add("colRentangKalender", "Rentang Kalender")
+        ' 1. Grid Periode Akademik
+        gridPeriode.Columns.Add("colPeriode", "PERIODE & SEMESTER")
+        gridPeriode.Columns.Add("colInstrumen", "INSTRUMEN EDOM")
+        gridPeriode.Columns.Add("colJadwal", "JADWAL PENGISIAN & KALENDER")
+        gridPeriode.Columns.Add("colStatusPeriode", "STATUS PERIODE")
+        gridPeriode.Columns.Add("colStatusEdom", "STATUS EDOM")
+        gridPeriode.Columns.Add("colAksi", "AKSI")
 
-        gridPeriode.Columns("colTahunAjaran").FillWeight = 13
-        gridPeriode.Columns("colSemester").FillWeight = 9
+        gridPeriode.Columns("colPeriode").FillWeight = 20
+        gridPeriode.Columns("colInstrumen").FillWeight = 20
+        gridPeriode.Columns("colJadwal").FillWeight = 24
         gridPeriode.Columns("colStatusPeriode").FillWeight = 12
-        gridPeriode.Columns("colInstrumen").FillWeight = 22
-        gridPeriode.Columns("colStatusEdom").FillWeight = 11
-        gridPeriode.Columns("colJadwalEdom").FillWeight = 18
-        gridPeriode.Columns("colRentangKalender").FillWeight = 15
+        gridPeriode.Columns("colStatusEdom").FillWeight = 12
+        gridPeriode.Columns("colAksi").FillWeight = 15
 
-        ' Grid Kelas (Hierarki: Jurusan -> Program Studi -> Kelas)
-        gridKelas.Columns.Add("colJurusanKelas", "Jurusan")
-        gridKelas.Columns.Add("colProdiKelas", "Program Studi")
-        gridKelas.Columns.Add("colNamaKelas", "Nama Kelas")
-        gridKelas.Columns.Add("colJumlahMhs", "Jumlah Mahasiswa")
+        gridPeriode.Columns("colStatusPeriode").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPeriode.Columns("colStatusEdom").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPeriode.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        gridKelas.Columns("colJurusanKelas").FillWeight = 28
-        gridKelas.Columns("colProdiKelas").FillWeight = 32
-        gridKelas.Columns("colNamaKelas").FillWeight = 22
+        GridHelper.StyleModernAccountGrid(gridPeriode)
+        GridHelper.AutoFitHeaderWidths(gridPeriode)
+        gridPeriode.Columns("colAksi").MinimumWidth = 142
+        GridHelper.AttachTwoLineCell(gridPeriode, "colPeriode", "colJadwal")
+        GridHelper.AttachDotStatusPills(gridPeriode, "colStatusPeriode", "colStatusEdom")
+        GridHelper.AttachEditDeleteButtons(gridPeriode, "colAksi")
+
+        ' 2. Grid Kelas
+        gridKelas.Columns.Add("colKelasProdi", "KELAS & PROGRAM STUDI")
+        gridKelas.Columns.Add("colJurusanKelas", "JURUSAN")
+        gridKelas.Columns.Add("colJumlahMhs", "JUMLAH MAHASISWA")
+        gridKelas.Columns.Add("colAksi", "AKSI")
+
+        gridKelas.Columns("colKelasProdi").FillWeight = 34
+        gridKelas.Columns("colJurusanKelas").FillWeight = 30
         gridKelas.Columns("colJumlahMhs").FillWeight = 18
+        gridKelas.Columns("colAksi").FillWeight = 18
 
-        ' Grid Mata Kuliah
-        gridMatkul.Columns.Add("colJurusanMatkul", "Jurusan")
-        gridMatkul.Columns.Add("colProdiMatkul", "Program Studi")
-        gridMatkul.Columns.Add("colKodeMatkul", "Kode Mata Kuliah")
-        gridMatkul.Columns.Add("colNamaMatkul", "Nama Mata Kuliah")
-        gridMatkul.Columns.Add("colSksMatkul", "Bobot SKS")
+        gridKelas.Columns("colJumlahMhs").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridKelas.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        gridMatkul.Columns("colJurusanMatkul").FillWeight = 22
-        gridMatkul.Columns("colProdiMatkul").FillWeight = 24
-        gridMatkul.Columns("colKodeMatkul").FillWeight = 16
-        gridMatkul.Columns("colNamaMatkul").FillWeight = 28
-        gridMatkul.Columns("colSksMatkul").FillWeight = 10
+        GridHelper.StyleModernAccountGrid(gridKelas)
+        GridHelper.AutoFitHeaderWidths(gridKelas)
+        gridKelas.Columns("colAksi").MinimumWidth = 142
+        GridHelper.AttachTwoLineCell(gridKelas, "colKelasProdi")
+        GridHelper.AttachEditDeleteButtons(gridKelas, "colAksi")
 
-        ' Grid Pengampuan
-        gridPengampuan.Columns.Add("colPeriodePeng", "Periode")
-        gridPengampuan.Columns.Add("colKelasPeng", "Kelas")
-        gridPengampuan.Columns.Add("colMatkulPeng", "Mata Kuliah")
-        gridPengampuan.Columns.Add("colDosenPeng", "Dosen Pengampu")
-        gridPengampuan.Columns.Add("colTeamPeng", "Metode Pengajaran")
-        gridPengampuan.Columns.Add("colFormulirPeng", "Formulir Evaluasi")
+        ' 3. Grid Mata Kuliah
+        gridMatkul.Columns.Add("colMatkulKode", "MATA KULIAH & KODE")
+        gridMatkul.Columns.Add("colProdiJurusan", "PROGRAM STUDI & JURUSAN")
+        gridMatkul.Columns.Add("colSksMatkul", "BOBOT SKS")
+        gridMatkul.Columns.Add("colAksi", "AKSI")
 
-        gridPengampuan.Columns("colPeriodePeng").FillWeight = 13
-        gridPengampuan.Columns("colKelasPeng").FillWeight = 9
-        gridPengampuan.Columns("colMatkulPeng").FillWeight = 26
-        gridPengampuan.Columns("colDosenPeng").FillWeight = 26
+        gridMatkul.Columns("colMatkulKode").FillWeight = 36
+        gridMatkul.Columns("colProdiJurusan").FillWeight = 34
+        gridMatkul.Columns("colSksMatkul").FillWeight = 12
+        gridMatkul.Columns("colAksi").FillWeight = 18
+
+        gridMatkul.Columns("colSksMatkul").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMatkul.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+
+        GridHelper.StyleModernAccountGrid(gridMatkul)
+        GridHelper.AutoFitHeaderWidths(gridMatkul)
+        gridMatkul.Columns("colAksi").MinimumWidth = 142
+        GridHelper.AttachTwoLineCell(gridMatkul, "colMatkulKode", "colProdiJurusan")
+        GridHelper.AttachEditDeleteButtons(gridMatkul, "colAksi")
+
+        ' 4. Grid Pengampuan
+        gridPengampuan.Columns.Add("colDosenPeriode", "DOSEN PENGAMPU & PERIODE")
+        gridPengampuan.Columns.Add("colMatkulKelas", "MATA KULIAH & KELAS")
+        gridPengampuan.Columns.Add("colTeamPeng", "METODE")
+        gridPengampuan.Columns.Add("colFormulirPeng", "FORMULIR")
+        gridPengampuan.Columns.Add("colAksi", "AKSI")
+
+        gridPengampuan.Columns("colDosenPeriode").FillWeight = 28
+        gridPengampuan.Columns("colMatkulKelas").FillWeight = 30
         gridPengampuan.Columns("colTeamPeng").FillWeight = 14
-        gridPengampuan.Columns("colFormulirPeng").FillWeight = 12
+        gridPengampuan.Columns("colFormulirPeng").FillWeight = 13
+        gridPengampuan.Columns("colAksi").FillWeight = 15
 
-        GridHelper.StyleGrid(gridPeriode)
-        GridHelper.StyleGrid(gridKelas)
-        GridHelper.StyleGrid(gridMatkul)
-        GridHelper.StyleGrid(gridPengampuan)
+        gridPengampuan.Columns("colTeamPeng").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colFormulirPeng").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        GridHelper.AttachStatusPills(gridPeriode, "colStatusPeriode", "colStatusEdom")
-        GridHelper.AttachStatusPills(gridPengampuan, "colTeamPeng")
+        GridHelper.StyleModernAccountGrid(gridPengampuan)
+        GridHelper.AutoFitHeaderWidths(gridPengampuan)
+        gridPengampuan.Columns("colAksi").MinimumWidth = 142
+        GridHelper.AttachTwoLineCell(gridPengampuan, "colDosenPeriode", "colMatkulKelas")
+        GridHelper.AttachDotStatusPills(gridPengampuan, "colTeamPeng")
+        GridHelper.AttachEditDeleteButtons(gridPengampuan, "colAksi")
     End Sub
 
 #End Region
@@ -114,59 +154,7 @@ Public Class DataAkademikPage
     End Property
 
     Public Overrides Sub OnPageShown()
-        MuatPilihanFilter()
         PilihTab(_activeTab)
-    End Sub
-
-    Private Sub MuatPilihanFilter()
-        _isInitializing = True
-
-        ' Filter Jurusan di tab Kelas
-        Dim listJurusanKelas As New List(Of DropdownItemModel) From {
-            New DropdownItemModel(0, "Semua Jurusan")
-        }
-        listJurusanKelas.AddRange(DataAkademikController.GetPilihanJurusan())
-        cmbFilterJurusanKelas.DisplayMember = "Value"
-        cmbFilterJurusanKelas.ValueMember = "Key"
-        cmbFilterJurusanKelas.DataSource = listJurusanKelas
-
-        ' Filter Prodi di tab Kelas (menyesuaikan Jurusan)
-        PerbaruiFilterProdiKelas()
-
-        ' Filter Periode di tab Pengampuan
-        Dim listPeriodePeng As New List(Of DropdownItemModel) From {
-            New DropdownItemModel(0, "Semua Periode")
-        }
-        listPeriodePeng.AddRange(DataAkademikController.GetPilihanPeriode())
-        cmbFilterPeriodePeng.DisplayMember = "Value"
-        cmbFilterPeriodePeng.ValueMember = "Key"
-        cmbFilterPeriodePeng.DataSource = listPeriodePeng
-
-        ' Filter Kelas di tab Pengampuan
-        Dim listKelasPeng As New List(Of DropdownItemModel) From {
-            New DropdownItemModel(0, "Semua Kelas")
-        }
-        listKelasPeng.AddRange(DataAkademikController.GetPilihanKelas())
-        cmbFilterKelasPeng.DisplayMember = "Value"
-        cmbFilterKelasPeng.ValueMember = "Key"
-        cmbFilterKelasPeng.DataSource = listKelasPeng
-
-        _isInitializing = False
-    End Sub
-
-    Private Sub PerbaruiFilterProdiKelas()
-        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbFilterJurusanKelas)
-        Dim listProdiKelas As New List(Of DropdownItemModel) From {
-            New DropdownItemModel(0, "Semua Program Studi")
-        }
-        If jurusanId > 0 Then
-            listProdiKelas.AddRange(DataAkademikController.GetPilihanProdiByJurusan(jurusanId))
-        Else
-            listProdiKelas.AddRange(DataAkademikController.GetPilihanProdi())
-        End If
-        cmbFilterProdiKelas.DisplayMember = "Value"
-        cmbFilterProdiKelas.ValueMember = "Key"
-        cmbFilterProdiKelas.DataSource = listProdiKelas
     End Sub
 
 #End Region
@@ -175,62 +163,579 @@ Public Class DataAkademikPage
 
     Private Sub PilihTab(tab As AcademicTab)
         _activeTab = tab
+        _currentPage = 1
 
-        ' Reset style tombol tab
-        btnTabPeriode.BackColor = AppTheme.SurfaceMuted
-        btnTabPeriode.ForeColor = AppTheme.TextSecondary
-        btnTabKelas.BackColor = AppTheme.SurfaceMuted
-        btnTabKelas.ForeColor = AppTheme.TextSecondary
-        btnTabMatkul.BackColor = AppTheme.SurfaceMuted
-        btnTabMatkul.ForeColor = AppTheme.TextSecondary
-        btnTabPengampuan.BackColor = AppTheme.SurfaceMuted
-        btnTabPengampuan.ForeColor = AppTheme.TextSecondary
+        _suppressSearch = True
+        txtCari.Clear()
+        _suppressSearch = False
 
-        ' Sembunyikan panel filter & grid
-        pnlFilterPeriode.Visible = False
-        pnlFilterKelas.Visible = False
-        pnlFilterMatkul.Visible = False
-        pnlFilterPengampuan.Visible = False
+        SetTabStyle(btnTabPeriode, tab = AcademicTab.Periode)
+        SetTabStyle(btnTabKelas, tab = AcademicTab.Kelas)
+        SetTabStyle(btnTabMatkul, tab = AcademicTab.MataKuliah)
+        SetTabStyle(btnTabPengampuan, tab = AcademicTab.Pengampuan)
 
-        gridPeriode.Visible = False
-        gridKelas.Visible = False
-        gridMatkul.Visible = False
-        gridPengampuan.Visible = False
+        gridPeriode.Visible = (tab = AcademicTab.Periode)
+        gridKelas.Visible = (tab = AcademicTab.Kelas)
+        gridMatkul.Visible = (tab = AcademicTab.MataKuliah)
+        gridPengampuan.Visible = (tab = AcademicTab.Pengampuan)
+        btnSetAktif.Visible = (tab = AcademicTab.Periode OrElse tab = AcademicTab.Kelas)
 
         Select Case tab
             Case AcademicTab.Periode
-                btnTabPeriode.BackColor = AppTheme.Primary
-                btnTabPeriode.ForeColor = Color.White
-                pnlFilterPeriode.Visible = True
-                gridPeriode.Visible = True
-                hdrAkademik.Title = "Periode Akademik (Hanya Satu Periode Aktif)"
-                MuatDataPeriode()
-
+                txtCari.PlaceholderText = "Cari tahun ajaran, semester, atau instrumen..."
+                lblTabInfo.Text = "Daftar Periode Akademik (Hanya Satu Periode Aktif)"
+                btnTambah.Text = "Tambah Periode"
+                btnSetAktif.Text = "Jadikan Aktif"
+                btnSetAktif.Icon = IconKind.Star
+                btnSetAktif.ForeColor = Color.FromArgb(180, 83, 9)
+                btnSetAktif.BorderColor = Color.FromArgb(217, 119, 6)
+                btnSetAktif.Size = New Size(136, 36)
+                btnSetAktif.Location = New Point(btnTambah.Left - 148, 4)
             Case AcademicTab.Kelas
-                btnTabKelas.BackColor = AppTheme.Primary
-                btnTabKelas.ForeColor = Color.White
-                pnlFilterKelas.Visible = True
-                gridKelas.Visible = True
-                hdrAkademik.Title = "Daftar Kelas per Program Studi"
-                MuatDataKelas()
-
+                txtCari.PlaceholderText = "Cari nama kelas, program studi, atau jurusan..."
+                lblTabInfo.Text = "Daftar Kelas per Program Studi"
+                btnTambah.Text = "Tambah Kelas"
+                btnSetAktif.Text = "Pindah Kelas Mhs"
+                btnSetAktif.Icon = IconKind.Users
+                btnSetAktif.ForeColor = AppTheme.Primary
+                btnSetAktif.BorderColor = AppTheme.Primary
+                btnSetAktif.Size = New Size(156, 36)
+                btnSetAktif.Location = New Point(btnTambah.Left - 168, 4)
             Case AcademicTab.MataKuliah
-                btnTabMatkul.BackColor = AppTheme.Primary
-                btnTabMatkul.ForeColor = Color.White
-                pnlFilterMatkul.Visible = True
-                gridMatkul.Visible = True
-                hdrAkademik.Title = "Daftar Master Mata Kuliah"
-                MuatDataMatkul()
-
+                txtCari.PlaceholderText = "Cari kode atau nama mata kuliah..."
+                lblTabInfo.Text = "Daftar Master Mata Kuliah"
+                btnTambah.Text = "Tambah MK"
             Case AcademicTab.Pengampuan
-                btnTabPengampuan.BackColor = AppTheme.Primary
-                btnTabPengampuan.ForeColor = Color.White
-                pnlFilterPengampuan.Visible = True
-                gridPengampuan.Visible = True
-                hdrAkademik.Title = "Penetapan Pengampuan Dosen (Mendukung Team Teaching)"
-                MuatDataPengampuan()
+                txtCari.PlaceholderText = "Cari nama dosen, mata kuliah, atau kelas..."
+                lblTabInfo.Text = "Penetapan Pengampuan Dosen (Mendukung Team Teaching)"
+                btnTambah.Text = "Tetapkan Dosen"
+        End Select
+
+        UpdateFilterButtonVisual()
+        MuatDataTabAktif()
+    End Sub
+
+    Private Sub SetTabStyle(btn As RoundedButton, active As Boolean)
+        If active Then
+            btn.BackColor = AppTheme.Primary
+            btn.ForeColor = Color.White
+            btn.BorderThickness = 0
+        Else
+            btn.BackColor = Color.White
+            btn.ForeColor = Color.FromArgb(71, 85, 105)
+            btn.BorderColor = Color.FromArgb(203, 213, 225)
+            btn.BorderThickness = 1
+        End If
+    End Sub
+
+    Private Sub UpdateFilterButtonVisual()
+        Dim cnt As Integer = 0
+        Select Case _activeTab
+            Case AcademicTab.Periode
+                If _fltPeriodeStatus <> "" Then cnt += 1
+            Case AcademicTab.Kelas
+                If _fltKelasJurusanId > 0 Then cnt += 1
+                If _fltKelasProdiId > 0 Then cnt += 1
+            Case AcademicTab.MataKuliah
+                If _fltMatkulJurusan <> "" Then cnt += 1
+                If _fltMatkulProdi <> "" Then cnt += 1
+            Case AcademicTab.Pengampuan
+                If _fltPengPeriodeId > 0 Then cnt += 1
+                If _fltPengKelasId > 0 Then cnt += 1
+        End Select
+
+        If cnt > 0 Then
+            btnFilter.Text = "Filter (" & cnt & ")  ▾"
+            btnFilter.BackColor = Color.FromArgb(238, 245, 255)
+            btnFilter.ForeColor = AppTheme.Primary
+        Else
+            btnFilter.Text = "Filter  ▾"
+            btnFilter.BackColor = Color.White
+            btnFilter.ForeColor = Color.FromArgb(30, 41, 59)
+        End If
+    End Sub
+
+#End Region
+
+#Region "Muat & Render Data Per Tab"
+
+    Private Sub MuatDataTabAktif()
+        Select Case _activeTab
+            Case AcademicTab.Periode : MuatDataPeriode()
+            Case AcademicTab.Kelas : MuatDataKelas()
+            Case AcademicTab.MataKuliah : MuatDataMatkul()
+            Case AcademicTab.Pengampuan : MuatDataPengampuan()
         End Select
     End Sub
+
+    Private Sub MuatDataPeriode()
+        Dim kw As String = txtCari.Text.Trim()
+        _dataPeriode = DataAkademikController.GetDaftarPeriode(kw)
+
+        Dim aktifPeriode = _dataPeriode.FirstOrDefault(Function(x) x.Status.ToLowerInvariant() = "aktif")
+        lblActiveCount.Text = If(aktifPeriode IsNot Nothing,
+                                 "PERIODE AKTIF : " & aktifPeriode.NamaPeriode.ToUpper(),
+                                 "PERIODE AKADEMIK : " & _dataPeriode.Count & " DATA")
+
+        RenderPagePeriode()
+    End Sub
+
+    Private Sub RenderPagePeriode()
+        Dim filtered As IEnumerable(Of PeriodeAkademikDetailModel) = _dataPeriode
+        If _fltPeriodeStatus = "aktif" Then
+            filtered = filtered.Where(Function(p) p.Status.ToLowerInvariant() = "aktif")
+        ElseIf _fltPeriodeStatus = "tidak_aktif" Then
+            filtered = filtered.Where(Function(p) p.Status.ToLowerInvariant() <> "aktif")
+        End If
+
+        Dim list = filtered.ToList()
+        Dim pageItems = Paginate(list, "periode")
+
+        gridPeriode.Rows.Clear()
+        For Each p In pageItems
+            Dim periodeText As String = p.TahunAjaran & "|Semester " & KapitalAwal(p.Semester)
+            Dim kalender As String = p.TanggalMulai.ToString("dd MMM yyyy") & " - " & p.TanggalSelesai.ToString("dd MMM yyyy")
+            Dim jadwalText As String = p.RentangWaktuText & "|Kalender: " & kalender
+            Dim rowIndex = gridPeriode.Rows.Add(
+                periodeText,
+                If(String.IsNullOrEmpty(p.NamaInstrumenEdom), "Instrumen Standar", p.NamaInstrumenEdom),
+                jadwalText,
+                p.StatusPeriodeText,
+                p.StatusEdomText,
+                ""
+            )
+            gridPeriode.Rows(rowIndex).Tag = p
+        Next
+        gridPeriode.ClearSelection()
+    End Sub
+
+    Private Sub MuatDataKelas()
+        Dim kw As String = txtCari.Text.Trim()
+        _dataKelas = DataAkademikController.GetDaftarKelas(_fltKelasJurusanId, _fltKelasProdiId, kw)
+        lblActiveCount.Text = "TOTAL KELAS TERDAFTAR : " & _dataKelas.Count & " KELAS"
+        RenderPageKelas()
+    End Sub
+
+    Private Sub RenderPageKelas()
+        Dim pageItems = Paginate(_dataKelas, "kelas")
+
+        gridKelas.Rows.Clear()
+        For Each k In pageItems
+            Dim rowIndex = gridKelas.Rows.Add(
+                k.NamaKelas & "|" & k.NamaProdi,
+                k.NamaJurusan,
+                k.JumlahMahasiswa & " Mahasiswa",
+                ""
+            )
+            gridKelas.Rows(rowIndex).Tag = k
+        Next
+        gridKelas.ClearSelection()
+    End Sub
+
+    Private Sub MuatDataMatkul()
+        Dim kw As String = txtCari.Text.Trim()
+        _dataMatkul = DataAkademikController.GetDaftarMataKuliah(kw)
+        lblActiveCount.Text = "TOTAL MATA KULIAH : " & _dataMatkul.Count & " MK"
+        RenderPageMatkul()
+    End Sub
+
+    Private Sub RenderPageMatkul()
+        Dim filtered As IEnumerable(Of MataKuliahDetailModel) = _dataMatkul
+        If Not String.IsNullOrEmpty(_fltMatkulJurusan) Then
+            filtered = filtered.Where(Function(m) String.Equals(m.NamaJurusan, _fltMatkulJurusan, StringComparison.OrdinalIgnoreCase))
+        End If
+        If Not String.IsNullOrEmpty(_fltMatkulProdi) Then
+            filtered = filtered.Where(Function(m) String.Equals(m.NamaProdi, _fltMatkulProdi, StringComparison.OrdinalIgnoreCase))
+        End If
+
+        Dim list = filtered.ToList()
+        Dim pageItems = Paginate(list, "mata kuliah")
+
+        gridMatkul.Rows.Clear()
+        For Each m In pageItems
+            Dim prodi As String = If(String.IsNullOrEmpty(m.NamaProdi), "-", m.NamaProdi)
+            Dim jur As String = If(String.IsNullOrEmpty(m.NamaJurusan), "-", m.NamaJurusan)
+            Dim rowIndex = gridMatkul.Rows.Add(
+                m.Nama & "|Kode: " & m.Kode,
+                prodi & "|" & jur,
+                m.SksText,
+                ""
+            )
+            gridMatkul.Rows(rowIndex).Tag = m
+        Next
+        gridMatkul.ClearSelection()
+    End Sub
+
+    Private Sub MuatDataPengampuan()
+        Dim kw As String = txtCari.Text.Trim()
+        _dataPengampuan = DataAkademikController.GetDaftarPengampuan(_fltPengPeriodeId, _fltPengKelasId, kw)
+        lblActiveCount.Text = "TOTAL PENGAMPUAN : " & _dataPengampuan.Count & " KELAS"
+        RenderPagePengampuan()
+    End Sub
+
+    Private Sub RenderPagePengampuan()
+        Dim pageItems = Paginate(_dataPengampuan, "pengampuan")
+
+        gridPengampuan.Rows.Clear()
+        For Each p In pageItems
+            Dim rowIndex = gridPengampuan.Rows.Add(
+                p.NamaDosen & "|" & p.NamaPeriode,
+                p.NamaMataKuliah & "|" & p.KodeMataKuliah & " • Kelas " & p.NamaKelas,
+                p.StatusTeamTeachingText,
+                p.InfoFormulirText,
+                ""
+            )
+            gridPengampuan.Rows(rowIndex).Tag = p
+        Next
+        gridPengampuan.ClearSelection()
+    End Sub
+
+    Private Function Paginate(Of T)(source As List(Of T), label As String) As List(Of T)
+        Dim totalPages As Integer = Math.Max(1, CInt(Math.Ceiling(source.Count / CDbl(PageSize))))
+        If _currentPage > totalPages Then _currentPage = totalPages
+        If _currentPage < 1 Then _currentPage = 1
+
+        paginationBar.UpdateState(_currentPage, PageSize, source.Count, label)
+        Return source.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList()
+    End Function
+
+#End Region
+
+#Region "Filter Popup Minimal per Tab"
+
+    Private Sub ShowFilterPopup()
+        Dim pnl As New Panel() With {
+            .BackColor = Color.White,
+            .Padding = New Padding(14)
+        }
+
+        Select Case _activeTab
+            Case AcademicTab.Periode
+                pnl.Size = New Size(256, 132)
+                Dim lblSt As New Label() With {.Text = "Status Periode", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 12)}
+                Dim cmbSt As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 32), .Size = New Size(228, 24)}
+                cmbSt.Items.AddRange(New Object() {"Semua Status", "Aktif", "Tidak Aktif"})
+                cmbSt.SelectedIndex = If(_fltPeriodeStatus = "aktif", 1, If(_fltPeriodeStatus = "tidak_aktif", 2, 0))
+
+                AddFilterActionButtons(pnl, 78,
+                    Sub()
+                        _fltPeriodeStatus = ""
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        RenderPagePeriode()
+                    End Sub,
+                    Sub()
+                        _fltPeriodeStatus = If(cmbSt.SelectedIndex = 1, "aktif", If(cmbSt.SelectedIndex = 2, "tidak_aktif", ""))
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        RenderPagePeriode()
+                    End Sub)
+                pnl.Controls.AddRange({lblSt, cmbSt})
+
+            Case AcademicTab.Kelas
+                pnl.Size = New Size(256, 184)
+                Dim lblJur As New Label() With {.Text = "Jurusan", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 12)}
+                Dim cmbJur As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 30), .Size = New Size(228, 24)}
+                Dim listJur As New List(Of DropdownItemModel) From {New DropdownItemModel(0, "Semua Jurusan")}
+                listJur.AddRange(DataAkademikController.GetPilihanJurusan())
+                cmbJur.DisplayMember = "Value" : cmbJur.ValueMember = "Key" : cmbJur.DataSource = listJur
+                FormHelper.SetSelectedId(cmbJur, _fltKelasJurusanId)
+
+                Dim lblProdi As New Label() With {.Text = "Program Studi", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 66)}
+                Dim cmbProdi As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 84), .Size = New Size(228, 24)}
+                Dim bindProdi = Sub(jurId As Long)
+                                    Dim lp As New List(Of DropdownItemModel) From {New DropdownItemModel(0, "Semua Program Studi")}
+                                    lp.AddRange(If(jurId > 0, DataAkademikController.GetPilihanProdiByJurusan(jurId), DataAkademikController.GetPilihanProdi()))
+                                    cmbProdi.DisplayMember = "Value" : cmbProdi.ValueMember = "Key" : cmbProdi.DataSource = lp
+                                End Sub
+                bindProdi(_fltKelasJurusanId)
+                FormHelper.SetSelectedId(cmbProdi, _fltKelasProdiId)
+                AddHandler cmbJur.SelectedIndexChanged, Sub() bindProdi(FormHelper.GetSelectedId(cmbJur))
+
+                AddFilterActionButtons(pnl, 130,
+                    Sub()
+                        _fltKelasJurusanId = 0 : _fltKelasProdiId = 0
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        MuatDataKelas()
+                    End Sub,
+                    Sub()
+                        _fltKelasJurusanId = FormHelper.GetSelectedId(cmbJur)
+                        _fltKelasProdiId = FormHelper.GetSelectedId(cmbProdi)
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        MuatDataKelas()
+                    End Sub)
+                pnl.Controls.AddRange({lblJur, cmbJur, lblProdi, cmbProdi})
+
+            Case AcademicTab.MataKuliah
+                pnl.Size = New Size(256, 184)
+                Dim lblJur As New Label() With {.Text = "Jurusan", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 12)}
+                Dim cmbJur As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 30), .Size = New Size(228, 24)}
+                cmbJur.Items.Add("Semua Jurusan")
+                For Each j In _dataMatkul.Select(Function(x) x.NamaJurusan).Where(Function(s) Not String.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(Function(s) s)
+                    cmbJur.Items.Add(j)
+                Next
+                cmbJur.SelectedIndex = Math.Max(0, cmbJur.Items.IndexOf(_fltMatkulJurusan))
+
+                Dim lblProdi As New Label() With {.Text = "Program Studi", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 66)}
+                Dim cmbProdi As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 84), .Size = New Size(228, 24)}
+                cmbProdi.Items.Add("Semua Program Studi")
+                For Each p In _dataMatkul.Select(Function(x) x.NamaProdi).Where(Function(s) Not String.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(Function(s) s)
+                    cmbProdi.Items.Add(p)
+                Next
+                cmbProdi.SelectedIndex = Math.Max(0, cmbProdi.Items.IndexOf(_fltMatkulProdi))
+
+                AddFilterActionButtons(pnl, 130,
+                    Sub()
+                        _fltMatkulJurusan = "" : _fltMatkulProdi = ""
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        RenderPageMatkul()
+                    End Sub,
+                    Sub()
+                        _fltMatkulJurusan = If(cmbJur.SelectedIndex > 0, cmbJur.SelectedItem.ToString(), "")
+                        _fltMatkulProdi = If(cmbProdi.SelectedIndex > 0, cmbProdi.SelectedItem.ToString(), "")
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        RenderPageMatkul()
+                    End Sub)
+                pnl.Controls.AddRange({lblJur, cmbJur, lblProdi, cmbProdi})
+
+            Case AcademicTab.Pengampuan
+                pnl.Size = New Size(256, 184)
+                Dim lblPer As New Label() With {.Text = "Periode Akademik", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 12)}
+                Dim cmbPer As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 30), .Size = New Size(228, 24)}
+                Dim listPer As New List(Of DropdownItemModel) From {New DropdownItemModel(0, "Semua Periode")}
+                listPer.AddRange(DataAkademikController.GetPilihanPeriode())
+                cmbPer.DisplayMember = "Value" : cmbPer.ValueMember = "Key" : cmbPer.DataSource = listPer
+                FormHelper.SetSelectedId(cmbPer, _fltPengPeriodeId)
+
+                Dim lblKls As New Label() With {.Text = "Kelas", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 66)}
+                Dim cmbKls As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 84), .Size = New Size(228, 24)}
+                Dim listKls As New List(Of DropdownItemModel) From {New DropdownItemModel(0, "Semua Kelas")}
+                listKls.AddRange(DataAkademikController.GetPilihanKelas())
+                cmbKls.DisplayMember = "Value" : cmbKls.ValueMember = "Key" : cmbKls.DataSource = listKls
+                FormHelper.SetSelectedId(cmbKls, _fltPengKelasId)
+
+                AddFilterActionButtons(pnl, 130,
+                    Sub()
+                        _fltPengPeriodeId = 0 : _fltPengKelasId = 0
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        MuatDataPengampuan()
+                    End Sub,
+                    Sub()
+                        _fltPengPeriodeId = FormHelper.GetSelectedId(cmbPer)
+                        _fltPengKelasId = FormHelper.GetSelectedId(cmbKls)
+                        UpdateFilterButtonVisual()
+                        _currentPage = 1
+                        MuatDataPengampuan()
+                    End Sub)
+                pnl.Controls.AddRange({lblPer, cmbPer, lblKls, cmbKls})
+        End Select
+
+        Dim host As New ToolStripControlHost(pnl) With {.Margin = Padding.Empty, .Padding = Padding.Empty, .AutoSize = False, .Size = pnl.Size}
+        _filterDropDown = New ToolStripDropDown() With {.Padding = New Padding(1), .BackColor = Color.FromArgb(203, 213, 225)}
+        _filterDropDown.Items.Add(host)
+
+        Dim xOffset As Integer = btnFilter.Width - _filterDropDown.Width
+        _filterDropDown.Show(btnFilter, New Point(xOffset, btnFilter.Height + 4))
+    End Sub
+
+    Private Sub AddFilterActionButtons(pnl As Panel, y As Integer, onReset As Action, onApply As Action)
+        Dim btnReset As New RoundedButton() With {
+            .Text = "Reset",
+            .BackColor = Color.White,
+            .ForeColor = AppTheme.TextSecondary,
+            .BorderColor = Color.FromArgb(203, 213, 225),
+            .BorderThickness = 1,
+            .CornerRadius = 7,
+            .ShowShadow = False,
+            .Font = New Font("Segoe UI", 8.5F, FontStyle.Bold),
+            .Location = New Point(14, y),
+            .Size = New Size(90, 32)
+        }
+        AddHandler btnReset.Click, Sub()
+                                       onReset()
+                                       _filterDropDown?.Close()
+                                   End Sub
+
+        Dim btnTerapkan As New RoundedButton() With {
+            .Text = "Terapkan",
+            .BackColor = AppTheme.Primary,
+            .ForeColor = Color.White,
+            .CornerRadius = 7,
+            .ShowShadow = False,
+            .Font = New Font("Segoe UI", 8.5F, FontStyle.Bold),
+            .Location = New Point(112, y),
+            .Size = New Size(130, 32)
+        }
+        AddHandler btnTerapkan.Click, Sub()
+                                          onApply()
+                                          _filterDropDown?.Close()
+                                      End Sub
+
+        pnl.Controls.Add(btnReset)
+        pnl.Controls.Add(btnTerapkan)
+    End Sub
+
+#End Region
+
+#Region "Operasi CRUD"
+
+    Private Sub TambahDataAktif()
+        Select Case _activeTab
+            Case AcademicTab.Periode
+                Using dlg As New FormPeriodeAkademik()
+                    If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
+                        SyncHeaderPeriod()
+                        MuatDataPeriode()
+                    End If
+                End Using
+            Case AcademicTab.Kelas
+                Using dlg As New FormKelas()
+                    If dlg.ShowDialog(FindForm()) = DialogResult.OK Then MuatDataKelas()
+                End Using
+            Case AcademicTab.MataKuliah
+                Using dlg As New FormMataKuliah()
+                    If dlg.ShowDialog(FindForm()) = DialogResult.OK Then MuatDataMatkul()
+                End Using
+            Case AcademicTab.Pengampuan
+                Using dlg As New FormPengampuan()
+                    If dlg.ShowDialog(FindForm()) = DialogResult.OK Then MuatDataPengampuan()
+                End Using
+        End Select
+    End Sub
+
+    Private Sub SyncHeaderPeriod()
+        Dim mainFrm = TryCast(FindForm(), MainForm)
+        If mainFrm IsNot Nothing Then
+            mainFrm.RefreshHeaderPeriod()
+        Else
+            AppSession.RefreshAcademicPeriod()
+        End If
+    End Sub
+
+    Private Sub EditPeriode(p As PeriodeAkademikDetailModel)
+        If p Is Nothing Then Return
+        Using dlg As New FormPeriodeAkademik(p)
+            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
+                SyncHeaderPeriod()
+                MuatDataPeriode()
+            End If
+        End Using
+    End Sub
+
+    Private Sub HapusPeriode(p As PeriodeAkademikDetailModel)
+        If p Is Nothing Then Return
+        If Not FormHelper.Confirm("Hapus periode akademik " & p.NamaPeriode & "?", "Hapus Periode") Then Return
+        Dim hasil = DataAkademikController.HapusPeriodeAkademik(p.Id)
+        If hasil.Success Then
+            SyncHeaderPeriod()
+            FormHelper.ShowInfo(hasil.Message, "Berhasil")
+            MuatDataPeriode()
+        Else
+            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
+        End If
+    End Sub
+
+    Private Sub JadikanAktifPeriode()
+        If gridPeriode.CurrentRow Is Nothing OrElse Not gridPeriode.CurrentRow.Selected Then
+            FormHelper.ShowWarning("Pilih salah satu periode pada tabel terlebih dahulu.")
+            Return
+        End If
+        Dim p = TryCast(gridPeriode.CurrentRow.Tag, PeriodeAkademikDetailModel)
+        If p Is Nothing Then Return
+        If p.Status.ToLowerInvariant() = "aktif" Then
+            FormHelper.ShowInfo("Periode " & p.NamaPeriode & " sudah berstatus aktif.")
+            Return
+        End If
+        If Not FormHelper.Confirm("Aktifkan periode " & p.NamaPeriode & "?" & vbCrLf & "Periode lain akan otomatis dinonaktifkan.", "Aktifkan Periode") Then Return
+        Dim hasil = DataAkademikController.SetPeriodeAktif(p.Id)
+        If hasil.Success Then
+            SyncHeaderPeriod()
+            FormHelper.ShowInfo(hasil.Message, "Periode Diaktifkan")
+            MuatDataPeriode()
+        Else
+            FormHelper.ShowError(hasil.Message, "Gagal Mengaktifkan")
+        End If
+    End Sub
+
+    Private Sub BukaPindahKelasMahasiswa()
+        Dim selectedKelasId As Long = 0
+        If gridKelas.CurrentRow IsNot Nothing AndAlso gridKelas.CurrentRow.Selected Then
+            Dim k = TryCast(gridKelas.CurrentRow.Tag, KelasDetailModel)
+            If k IsNot Nothing Then selectedKelasId = k.Id
+        End If
+        Using dlg As New FormPerbaruiKelasMahasiswa(selectedKelasId)
+            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
+                MuatDataKelas()
+            End If
+        End Using
+    End Sub
+
+    Private Sub EditKelas(k As KelasDetailModel)
+        If k Is Nothing Then Return
+        Using dlg As New FormKelas(k)
+            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then MuatDataKelas()
+        End Using
+    End Sub
+
+    Private Sub HapusKelas(k As KelasDetailModel)
+        If k Is Nothing Then Return
+        If Not FormHelper.Confirm("Hapus kelas " & k.NamaKelas & " (" & k.NamaProdi & ")?", "Hapus Kelas") Then Return
+        Dim hasil = DataAkademikController.HapusKelas(k.Id)
+        If hasil.Success Then
+            FormHelper.ShowInfo(hasil.Message, "Berhasil")
+            MuatDataKelas()
+        Else
+            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
+        End If
+    End Sub
+
+    Private Sub EditMatkul(m As MataKuliahDetailModel)
+        If m Is Nothing Then Return
+        Using dlg As New FormMataKuliah(m)
+            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then MuatDataMatkul()
+        End Using
+    End Sub
+
+    Private Sub HapusMatkul(m As MataKuliahDetailModel)
+        If m Is Nothing Then Return
+        If Not FormHelper.Confirm("Hapus mata kuliah " & m.Kode & " - " & m.Nama & "?", "Hapus Mata Kuliah") Then Return
+        Dim hasil = DataAkademikController.HapusMataKuliah(m.Id)
+        If hasil.Success Then
+            FormHelper.ShowInfo(hasil.Message, "Berhasil")
+            MuatDataMatkul()
+        Else
+            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
+        End If
+    End Sub
+
+    Private Sub EditPengampuan(p As PengampuanDetailModel)
+        If p Is Nothing Then Return
+        Using dlg As New FormPengampuan(p)
+            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then MuatDataPengampuan()
+        End Using
+    End Sub
+
+    Private Sub HapusPengampuan(p As PengampuanDetailModel)
+        If p Is Nothing Then Return
+        Dim pesan As String = "Hapus penetapan pengampuan " & p.NamaDosen & " (" & p.NamaMataKuliah & " - " & p.NamaKelas & ")?"
+        If Not FormHelper.Confirm(pesan, "Hapus Pengampuan") Then Return
+        Dim hasil = DataAkademikController.HapusPengampuan(p.Id)
+        If hasil.Success Then
+            FormHelper.ShowInfo(hasil.Message, "Berhasil")
+            MuatDataPengampuan()
+        Else
+            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
+        End If
+    End Sub
+
+#End Region
+
+#Region "Event Handlers"
 
     Private Sub btnTabPeriode_Click(sender As Object, e As EventArgs) Handles btnTabPeriode.Click
         PilihTab(AcademicTab.Periode)
@@ -248,455 +753,118 @@ Public Class DataAkademikPage
         PilihTab(AcademicTab.Pengampuan)
     End Sub
 
-#End Region
-
-#Region "Fitur 1: Periode Akademik"
-
-    Private Sub MuatDataPeriode()
-        Dim kw As String = txtCariPeriode.Text.Trim()
-        Dim daftar = DataAkademikController.GetDaftarPeriode(kw)
-
-        gridPeriode.Rows.Clear()
-        For Each p In daftar
-            Dim rentangKalender As String = p.TanggalMulai.ToString("dd MMM yyyy") & " s.d. " & p.TanggalSelesai.ToString("dd MMM yyyy")
-            Dim rowIndex = gridPeriode.Rows.Add(
-                p.TahunAjaran,
-                KapitalAwal(p.Semester),
-                p.StatusPeriodeText,
-                If(String.IsNullOrEmpty(p.NamaInstrumenEdom), "Instrumen Standar", p.NamaInstrumenEdom),
-                p.StatusEdomText,
-                p.RentangWaktuText,
-                rentangKalender
-            )
-            gridPeriode.Rows(rowIndex).Tag = p
-
-            If p.Status.ToLower() = "aktif" Then
-                gridPeriode.Rows(rowIndex).DefaultCellStyle.Font = New Font(gridPeriode.Font, FontStyle.Bold)
-            End If
-        Next
-
-        GridHelper.EnableSorting(gridPeriode)
-        gridPeriode.ClearSelection()
-        hdrAkademik.SideText = daftar.Count & " periode terdaftar"
+    Private Sub btnCari_Click(sender As Object, e As EventArgs) Handles btnCari.Click
+        _currentPage = 1
+        MuatDataTabAktif()
     End Sub
 
-    Private Sub TambahPeriode()
-        Using dlg As New FormPeriodeAkademik()
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataPeriode()
-                MuatPilihanFilter()
-            End If
-        End Using
+    Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged
+        If _suppressSearch Then Return
+        _currentPage = 1
+        MuatDataTabAktif()
     End Sub
 
-    Private Sub EditPeriode()
-        Dim terpilih = GetPeriodeTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Using dlg As New FormPeriodeAkademik(terpilih)
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataPeriode()
-                MuatPilihanFilter()
-            End If
-        End Using
-    End Sub
-
-    Private Sub JadikanAktifPeriode()
-        Dim terpilih = GetPeriodeTerpilih()
-        If terpilih Is Nothing Then Return
-
-        If terpilih.Status.ToLower() = "aktif" Then
-            FormHelper.ShowInfo("Periode " & terpilih.NamaPeriode & " sudah berstatus aktif.")
-            Return
+    Private Sub txtCari_KeyDown(sender As Object, e As KeyEventArgs) Handles txtCari.KeyDown
+        If e.KeyCode = Keys.Enter Then
+            e.Handled = True
+            e.SuppressKeyPress = True
+            _currentPage = 1
+            MuatDataTabAktif()
         End If
+    End Sub
 
-        Dim pesan As String = "Aktifkan periode akademik berikut?" & vbCrLf & vbCrLf &
-                              terpilih.NamaPeriode & vbCrLf & vbCrLf &
-                              "Hanya satu periode yang boleh berstatus aktif. Periode lain yang aktif saat ini akan otomatis dinonaktifkan."
-        If Not FormHelper.Confirm(pesan, "Aktifkan Periode Akademik") Then Return
+    Private Sub btnFilter_Click(sender As Object, e As EventArgs) Handles btnFilter.Click
+        ShowFilterPopup()
+    End Sub
 
-        Dim hasil = DataAkademikController.SetPeriodeAktif(terpilih.Id)
-        If hasil.Success Then
-            FormHelper.ShowInfo(hasil.Message, "Periode Diaktifkan")
-            MuatDataPeriode()
-            MuatPilihanFilter()
+    Private Sub btnSetAktif_Click(sender As Object, e As EventArgs) Handles btnSetAktif.Click
+        If _activeTab = AcademicTab.Periode Then
+            JadikanAktifPeriode()
+        ElseIf _activeTab = AcademicTab.Kelas Then
+            BukaPindahKelasMahasiswa()
+        End If
+    End Sub
+
+    Private Sub Grid_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridPeriode.CellDoubleClick, gridKelas.CellDoubleClick, gridMatkul.CellDoubleClick, gridPengampuan.CellDoubleClick
+        If e.RowIndex < 0 Then Return
+        Dim grid = DirectCast(sender, DataGridView)
+        Dim tagObj = grid.Rows(e.RowIndex).Tag
+        If grid Is gridPeriode Then
+            EditPeriode(TryCast(tagObj, PeriodeAkademikDetailModel))
+        ElseIf grid Is gridKelas Then
+            EditKelas(TryCast(tagObj, KelasDetailModel))
+        ElseIf grid Is gridMatkul Then
+            EditMatkul(TryCast(tagObj, MataKuliahDetailModel))
+        ElseIf grid Is gridPengampuan Then
+            EditPengampuan(TryCast(tagObj, PengampuanDetailModel))
+        End If
+    End Sub
+
+    Private Sub btnTambah_Click(sender As Object, e As EventArgs) Handles btnTambah.Click
+        TambahDataAktif()
+    End Sub
+
+    Private Sub paginationBar_PageChanged(newPage As Integer) Handles paginationBar.PageChanged
+        _currentPage = newPage
+        Select Case _activeTab
+            Case AcademicTab.Periode : RenderPagePeriode()
+            Case AcademicTab.Kelas : RenderPageKelas()
+            Case AcademicTab.MataKuliah : RenderPageMatkul()
+            Case AcademicTab.Pengampuan : RenderPagePengampuan()
+        End Select
+    End Sub
+
+    Private Sub Grid_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPeriode.CellMouseClick, gridKelas.CellMouseClick, gridMatkul.CellMouseClick, gridPengampuan.CellMouseClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
+        Dim grid = DirectCast(sender, DataGridView)
+        If grid.Columns(e.ColumnIndex).Name <> "colAksi" Then Return
+
+        Dim cellRect = grid.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, False)
+        Dim action = GridHelper.GetEditDeleteAction(cellRect.Size, e.Location)
+        Dim tagObj = grid.Rows(e.RowIndex).Tag
+
+        If grid Is gridPeriode Then
+            Dim item = TryCast(tagObj, PeriodeAkademikDetailModel)
+            If action = "edit" Then
+                EditPeriode(item)
+            ElseIf action = "hapus" Then
+                HapusPeriode(item)
+            End If
+        ElseIf grid Is gridKelas Then
+            Dim item = TryCast(tagObj, KelasDetailModel)
+            If action = "edit" Then
+                EditKelas(item)
+            ElseIf action = "hapus" Then
+                HapusKelas(item)
+            End If
+        ElseIf grid Is gridMatkul Then
+            Dim item = TryCast(tagObj, MataKuliahDetailModel)
+            If action = "edit" Then
+                EditMatkul(item)
+            ElseIf action = "hapus" Then
+                HapusMatkul(item)
+            End If
+        ElseIf grid Is gridPengampuan Then
+            Dim item = TryCast(tagObj, PengampuanDetailModel)
+            If action = "edit" Then
+                EditPengampuan(item)
+            ElseIf action = "hapus" Then
+                HapusPengampuan(item)
+            End If
+        End If
+    End Sub
+
+    Private Sub Grid_CellMouseEnter(sender As Object, e As DataGridViewCellEventArgs) Handles gridPeriode.CellMouseEnter, gridKelas.CellMouseEnter, gridMatkul.CellMouseEnter, gridPengampuan.CellMouseEnter
+        Dim grid = DirectCast(sender, DataGridView)
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso grid.Columns(e.ColumnIndex).Name = "colAksi" Then
+            grid.Cursor = Cursors.Hand
         Else
-            FormHelper.ShowError(hasil.Message, "Gagal Mengaktifkan")
+            grid.Cursor = Cursors.Default
         End If
     End Sub
 
-    Private Sub HapusPeriode()
-        Dim terpilih = GetPeriodeTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Dim pesan As String = "Hapus periode akademik berikut?" & vbCrLf & vbCrLf &
-                              terpilih.NamaPeriode & vbCrLf & vbCrLf &
-                              "Data periode akademik akan dihapus permanen."
-        If Not FormHelper.Confirm(pesan, "Hapus Periode") Then Return
-
-        Dim hasil = DataAkademikController.HapusPeriodeAkademik(terpilih.Id)
-        If hasil.Success Then
-            FormHelper.ShowInfo(hasil.Message, "Berhasil")
-            MuatDataPeriode()
-            MuatPilihanFilter()
-        Else
-            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
-        End If
-    End Sub
-
-    Private Function GetPeriodeTerpilih() As PeriodeAkademikDetailModel
-        If gridPeriode.CurrentRow Is Nothing OrElse gridPeriode.CurrentRow.Index < 0 Then
-            FormHelper.ShowWarning("Pilih salah satu periode pada tabel terlebih dahulu.")
-            Return Nothing
-        End If
-        Return TryCast(gridPeriode.CurrentRow.Tag, PeriodeAkademikDetailModel)
-    End Function
-
-    Private Sub btnTambahPeriode_Click(sender As Object, e As EventArgs) Handles btnTambahPeriode.Click
-        TambahPeriode()
-    End Sub
-
-    Private Sub btnEditPeriode_Click(sender As Object, e As EventArgs) Handles btnEditPeriode.Click
-        EditPeriode()
-    End Sub
-
-    Private Sub btnSetAktifPeriode_Click(sender As Object, e As EventArgs) Handles btnSetAktifPeriode.Click
-        JadikanAktifPeriode()
-    End Sub
-
-    Private Sub btnHapusPeriode_Click(sender As Object, e As EventArgs) Handles btnHapusPeriode.Click
-        HapusPeriode()
-    End Sub
-
-    Private Sub btnRefreshPeriode_Click(sender As Object, e As EventArgs) Handles btnRefreshPeriode.Click
-        txtCariPeriode.Clear()
-        MuatDataPeriode()
-    End Sub
-
-    Private Sub txtCariPeriode_TextChanged(sender As Object, e As EventArgs) Handles txtCariPeriode.TextChanged
-        MuatDataPeriode()
-    End Sub
-
-    Private Sub gridPeriode_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridPeriode.CellDoubleClick
-        If e.RowIndex >= 0 Then EditPeriode()
-    End Sub
-
-#End Region
-
-#Region "Fitur 2: Kelas per Program Studi"
-
-    Private Sub MuatDataKelas()
-        Dim jurusanId As Long = FormHelper.GetSelectedId(cmbFilterJurusanKelas)
-        Dim prodiId As Long = FormHelper.GetSelectedId(cmbFilterProdiKelas)
-
-        Dim kw As String = txtCariKelas.Text.Trim()
-        Dim daftar = DataAkademikController.GetDaftarKelas(jurusanId, prodiId, kw)
-
-        gridKelas.Rows.Clear()
-        For Each k In daftar
-            Dim rowIndex = gridKelas.Rows.Add(
-                k.NamaJurusan,
-                k.NamaProdi,
-                k.NamaKelas,
-                k.JumlahMahasiswa & " Mahasiswa"
-            )
-            gridKelas.Rows(rowIndex).Tag = k
-        Next
-
-        GridHelper.EnableSorting(gridKelas)
-        gridKelas.ClearSelection()
-        hdrAkademik.SideText = daftar.Count & " kelas terdaftar"
-    End Sub
-
-    Private Sub TambahKelas()
-        Using dlg As New FormKelas()
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataKelas()
-                MuatPilihanFilter()
-            End If
-        End Using
-    End Sub
-
-    Private Sub EditKelas()
-        Dim terpilih = GetKelasTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Using dlg As New FormKelas(terpilih)
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataKelas()
-                MuatPilihanFilter()
-            End If
-        End Using
-    End Sub
-
-    Private Sub HapusKelas()
-        Dim terpilih = GetKelasTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Dim pesan As String = "Hapus kelas berikut?" & vbCrLf & vbCrLf &
-                              terpilih.NamaKelas & " (" & terpilih.NamaProdi & ")"
-        If Not FormHelper.Confirm(pesan, "Hapus Kelas") Then Return
-
-        Dim hasil = DataAkademikController.HapusKelas(terpilih.Id)
-        If hasil.Success Then
-            FormHelper.ShowInfo(hasil.Message, "Berhasil")
-            MuatDataKelas()
-            MuatPilihanFilter()
-        Else
-            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
-        End If
-    End Sub
-
-    Private Function GetKelasTerpilih() As KelasDetailModel
-        If gridKelas.CurrentRow Is Nothing OrElse gridKelas.CurrentRow.Index < 0 Then
-            FormHelper.ShowWarning("Pilih salah satu kelas pada tabel terlebih dahulu.")
-            Return Nothing
-        End If
-        Return TryCast(gridKelas.CurrentRow.Tag, KelasDetailModel)
-    End Function
-
-    Private Sub btnTambahKelas_Click(sender As Object, e As EventArgs) Handles btnTambahKelas.Click
-        TambahKelas()
-    End Sub
-
-    Private Sub btnEditKelas_Click(sender As Object, e As EventArgs) Handles btnEditKelas.Click
-        EditKelas()
-    End Sub
-
-    Private Sub btnHapusKelas_Click(sender As Object, e As EventArgs) Handles btnHapusKelas.Click
-        HapusKelas()
-    End Sub
-
-    Private Sub btnRefreshKelas_Click(sender As Object, e As EventArgs) Handles btnRefreshKelas.Click
-        txtCariKelas.Clear()
-        cmbFilterJurusanKelas.SelectedIndex = 0
-        PerbaruiFilterProdiKelas()
-        cmbFilterProdiKelas.SelectedIndex = 0
-        MuatDataKelas()
-    End Sub
-
-    Private Sub cmbFilterJurusanKelas_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterJurusanKelas.SelectedIndexChanged
-        If Not _isInitializing Then
-            PerbaruiFilterProdiKelas()
-            MuatDataKelas()
-        End If
-    End Sub
-
-    Private Sub cmbFilterProdiKelas_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterProdiKelas.SelectedIndexChanged
-        If Not _isInitializing Then MuatDataKelas()
-    End Sub
-
-    Private Sub txtCariKelas_TextChanged(sender As Object, e As EventArgs) Handles txtCariKelas.TextChanged
-        MuatDataKelas()
-    End Sub
-
-    Private Sub gridKelas_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridKelas.CellDoubleClick
-        If e.RowIndex >= 0 Then EditKelas()
-    End Sub
-
-#End Region
-
-#Region "Fitur 3: Mata Kuliah"
-
-    Private Sub MuatDataMatkul()
-        Dim kw As String = txtCariMatkul.Text.Trim()
-        Dim daftar = DataAkademikController.GetDaftarMataKuliah(kw)
-
-        gridMatkul.Rows.Clear()
-        For Each m In daftar
-            Dim rowIndex = gridMatkul.Rows.Add(
-                If(String.IsNullOrEmpty(m.NamaJurusan), "-", m.NamaJurusan),
-                If(String.IsNullOrEmpty(m.NamaProdi), "-", m.NamaProdi),
-                m.Kode,
-                m.Nama,
-                m.SksText
-            )
-            gridMatkul.Rows(rowIndex).Tag = m
-        Next
-
-        GridHelper.EnableSorting(gridMatkul)
-        gridMatkul.ClearSelection()
-        hdrAkademik.SideText = daftar.Count & " mata kuliah terdaftar"
-    End Sub
-
-    Private Sub TambahMatkul()
-        Using dlg As New FormMataKuliah()
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataMatkul()
-            End If
-        End Using
-    End Sub
-
-    Private Sub EditMatkul()
-        Dim terpilih = GetMatkulTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Using dlg As New FormMataKuliah(terpilih)
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataMatkul()
-            End If
-        End Using
-    End Sub
-
-    Private Sub HapusMatkul()
-        Dim terpilih = GetMatkulTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Dim pesan As String = "Hapus mata kuliah berikut?" & vbCrLf & vbCrLf &
-                              terpilih.Kode & " - " & terpilih.Nama
-        If Not FormHelper.Confirm(pesan, "Hapus Mata Kuliah") Then Return
-
-        Dim hasil = DataAkademikController.HapusMataKuliah(terpilih.Id)
-        If hasil.Success Then
-            FormHelper.ShowInfo(hasil.Message, "Berhasil")
-            MuatDataMatkul()
-        Else
-            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
-        End If
-    End Sub
-
-    Private Function GetMatkulTerpilih() As MataKuliahDetailModel
-        If gridMatkul.CurrentRow Is Nothing OrElse gridMatkul.CurrentRow.Index < 0 Then
-            FormHelper.ShowWarning("Pilih salah satu mata kuliah pada tabel terlebih dahulu.")
-            Return Nothing
-        End If
-        Return TryCast(gridMatkul.CurrentRow.Tag, MataKuliahDetailModel)
-    End Function
-
-    Private Sub btnTambahMatkul_Click(sender As Object, e As EventArgs) Handles btnTambahMatkul.Click
-        TambahMatkul()
-    End Sub
-
-    Private Sub btnEditMatkul_Click(sender As Object, e As EventArgs) Handles btnEditMatkul.Click
-        EditMatkul()
-    End Sub
-
-    Private Sub btnHapusMatkul_Click(sender As Object, e As EventArgs) Handles btnHapusMatkul.Click
-        HapusMatkul()
-    End Sub
-
-    Private Sub btnRefreshMatkul_Click(sender As Object, e As EventArgs) Handles btnRefreshMatkul.Click
-        txtCariMatkul.Clear()
-        MuatDataMatkul()
-    End Sub
-
-    Private Sub txtCariMatkul_TextChanged(sender As Object, e As EventArgs) Handles txtCariMatkul.TextChanged
-        MuatDataMatkul()
-    End Sub
-
-    Private Sub gridMatkul_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridMatkul.CellDoubleClick
-        If e.RowIndex >= 0 Then EditMatkul()
-    End Sub
-
-#End Region
-
-#Region "Fitur 4: Pengampuan Dosen (Team Teaching)"
-
-    Private Sub MuatDataPengampuan()
-        Dim periodeId As Long = FormHelper.GetSelectedId(cmbFilterPeriodePeng)
-        Dim kelasId As Long = FormHelper.GetSelectedId(cmbFilterKelasPeng)
-
-        Dim kw As String = txtCariPeng.Text.Trim()
-        Dim daftar = DataAkademikController.GetDaftarPengampuan(periodeId, kelasId, kw)
-
-        gridPengampuan.Rows.Clear()
-        For Each p In daftar
-            Dim rowIndex = gridPengampuan.Rows.Add(
-                p.NamaPeriode,
-                p.NamaKelas,
-                p.KodeMataKuliah & " - " & p.NamaMataKuliah,
-                p.NamaDosen,
-                p.StatusTeamTeachingText,
-                p.InfoFormulirText
-            )
-            gridPengampuan.Rows(rowIndex).Tag = p
-        Next
-
-        GridHelper.EnableSorting(gridPengampuan)
-        gridPengampuan.ClearSelection()
-        hdrAkademik.SideText = daftar.Count & " penetapan pengampuan"
-    End Sub
-
-    Private Sub TambahPengampuan()
-        Using dlg As New FormPengampuan()
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataPengampuan()
-            End If
-        End Using
-    End Sub
-
-    Private Sub EditPengampuan()
-        Dim terpilih = GetPengampuanTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Using dlg As New FormPengampuan(terpilih)
-            If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
-                MuatDataPengampuan()
-            End If
-        End Using
-    End Sub
-
-    Private Sub HapusPengampuan()
-        Dim terpilih = GetPengampuanTerpilih()
-        If terpilih Is Nothing Then Return
-
-        Dim pesan As String = "Hapus penetapan pengampuan berikut?" & vbCrLf & vbCrLf &
-                              terpilih.NamaDosen & vbCrLf &
-                              "Mata Kuliah: " & terpilih.NamaMataKuliah & vbCrLf &
-                              "Kelas: " & terpilih.NamaKelas & " (" & terpilih.NamaPeriode & ")" & vbCrLf & vbCrLf &
-                              "Formulir evaluasi dosen ini akan dihapus dari mahasiswa terkait."
-        If Not FormHelper.Confirm(pesan, "Hapus Pengampuan") Then Return
-
-        Dim hasil = DataAkademikController.HapusPengampuan(terpilih.Id)
-        If hasil.Success Then
-            FormHelper.ShowInfo(hasil.Message, "Berhasil")
-            MuatDataPengampuan()
-        Else
-            FormHelper.ShowError(hasil.Message, "Gagal Menghapus")
-        End If
-    End Sub
-
-    Private Function GetPengampuanTerpilih() As PengampuanDetailModel
-        If gridPengampuan.CurrentRow Is Nothing OrElse gridPengampuan.CurrentRow.Index < 0 Then
-            FormHelper.ShowWarning("Pilih salah satu penetapan pengampuan pada tabel terlebih dahulu.")
-            Return Nothing
-        End If
-        Return TryCast(gridPengampuan.CurrentRow.Tag, PengampuanDetailModel)
-    End Function
-
-    Private Sub btnTambahPeng_Click(sender As Object, e As EventArgs) Handles btnTambahPeng.Click
-        TambahPengampuan()
-    End Sub
-
-    Private Sub btnEditPeng_Click(sender As Object, e As EventArgs) Handles btnEditPeng.Click
-        EditPengampuan()
-    End Sub
-
-    Private Sub btnHapusPeng_Click(sender As Object, e As EventArgs) Handles btnHapusPeng.Click
-        HapusPengampuan()
-    End Sub
-
-    Private Sub btnRefreshPeng_Click(sender As Object, e As EventArgs) Handles btnRefreshPeng.Click
-        txtCariPeng.Clear()
-        cmbFilterPeriodePeng.SelectedIndex = 0
-        cmbFilterKelasPeng.SelectedIndex = 0
-        MuatDataPengampuan()
-    End Sub
-
-    Private Sub cmbFilterPeriodePeng_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterPeriodePeng.SelectedIndexChanged
-        If Not _isInitializing Then MuatDataPengampuan()
-    End Sub
-
-    Private Sub cmbFilterKelasPeng_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterKelasPeng.SelectedIndexChanged
-        If Not _isInitializing Then MuatDataPengampuan()
-    End Sub
-
-    Private Sub txtCariPeng_TextChanged(sender As Object, e As EventArgs) Handles txtCariPeng.TextChanged
-        MuatDataPengampuan()
-    End Sub
-
-    Private Sub gridPengampuan_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridPengampuan.CellDoubleClick
-        If e.RowIndex >= 0 Then EditPengampuan()
+    Private Sub Grid_CellMouseLeave(sender As Object, e As EventArgs) Handles gridPeriode.CellMouseLeave, gridKelas.CellMouseLeave, gridMatkul.CellMouseLeave, gridPengampuan.CellMouseLeave
+        DirectCast(sender, DataGridView).Cursor = Cursors.Default
     End Sub
 
 #End Region

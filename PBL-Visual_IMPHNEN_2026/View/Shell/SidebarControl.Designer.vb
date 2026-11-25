@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class SidebarControl
     Inherits System.Windows.Forms.UserControl
 
@@ -20,17 +20,15 @@ Partial Class SidebarControl
         pnlMenu = New Panel()
         pnlBottom = New Panel()
         lineTop = New Panel()
-        avatarUser = New AvatarCircle()
-        lblUserName = New Label()
-        lblUserRole = New Label()
         btnLogout = New SidebarButton()
         lblMenuCaption = New Label()
         pnlBrand = New Panel()
-        avatarLogo = New AvatarCircle()
+        picLogo = New PictureBox()
         lblBrand = New Label()
         lblBrandSub = New Label()
         pnlBottom.SuspendLayout()
         pnlBrand.SuspendLayout()
+        CType(picLogo, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         '
         ' pnlMenu  (tombol menu dibuat lewat kode di LoadMenu)
@@ -46,14 +44,11 @@ Partial Class SidebarControl
         '
         pnlBottom.BackColor = AppTheme.Dark
         pnlBottom.Controls.Add(btnLogout)
-        pnlBottom.Controls.Add(lblUserRole)
-        pnlBottom.Controls.Add(lblUserName)
-        pnlBottom.Controls.Add(avatarUser)
         pnlBottom.Controls.Add(lineTop)
         pnlBottom.Dock = DockStyle.Bottom
-        pnlBottom.Location = New Point(0, 568)
+        pnlBottom.Location = New Point(0, 626)
         pnlBottom.Name = "pnlBottom"
-        pnlBottom.Size = New Size(260, 132)
+        pnlBottom.Size = New Size(260, 74)
         pnlBottom.TabIndex = 1
         '
         ' lineTop
@@ -65,49 +60,11 @@ Partial Class SidebarControl
         lineTop.Size = New Size(228, 1)
         lineTop.TabIndex = 0
         '
-        ' avatarUser
-        '
-        avatarUser.BackColor = AppTheme.Tertiary
-        avatarUser.Font = New Font("Arial", 10.0F, FontStyle.Bold)
-        avatarUser.ForeColor = Color.White
-        avatarUser.Initials = "A"
-        avatarUser.Location = New Point(20, 20)
-        avatarUser.Name = "avatarUser"
-        avatarUser.Size = New Size(40, 40)
-        avatarUser.TabIndex = 1
-        '
-        ' lblUserName
-        '
-        lblUserName.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
-        lblUserName.AutoEllipsis = True
-        lblUserName.BackColor = Color.Transparent
-        lblUserName.Font = New Font("Arial", 9.75F, FontStyle.Bold)
-        lblUserName.ForeColor = Color.White
-        lblUserName.Location = New Point(70, 20)
-        lblUserName.Name = "lblUserName"
-        lblUserName.Size = New Size(176, 20)
-        lblUserName.TabIndex = 2
-        lblUserName.Text = "Nama Pengguna"
-        lblUserName.TextAlign = ContentAlignment.MiddleLeft
-        '
-        ' lblUserRole
-        '
-        lblUserRole.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
-        lblUserRole.BackColor = Color.Transparent
-        lblUserRole.Font = New Font("Arial", 8.5F)
-        lblUserRole.ForeColor = AppTheme.SidebarMuted
-        lblUserRole.Location = New Point(70, 41)
-        lblUserRole.Name = "lblUserRole"
-        lblUserRole.Size = New Size(176, 18)
-        lblUserRole.TabIndex = 3
-        lblUserRole.Text = "Peran"
-        lblUserRole.TextAlign = ContentAlignment.MiddleLeft
-        '
         ' btnLogout
         '
         btnLogout.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
         btnLogout.Icon = IconKind.Power
-        btnLogout.Location = New Point(14, 76)
+        btnLogout.Location = New Point(14, 15)
         btnLogout.Name = "btnLogout"
         btnLogout.Size = New Size(232, 44)
         btnLogout.TabIndex = 4
@@ -132,23 +89,22 @@ Partial Class SidebarControl
         pnlBrand.BackColor = AppTheme.Dark
         pnlBrand.Controls.Add(lblBrandSub)
         pnlBrand.Controls.Add(lblBrand)
-        pnlBrand.Controls.Add(avatarLogo)
+        pnlBrand.Controls.Add(picLogo)
         pnlBrand.Dock = DockStyle.Top
         pnlBrand.Location = New Point(0, 0)
         pnlBrand.Name = "pnlBrand"
         pnlBrand.Size = New Size(260, 84)
         pnlBrand.TabIndex = 3
         '
-        ' avatarLogo
+        ' picLogo
         '
-        avatarLogo.BackColor = Color.White
-        avatarLogo.Font = New Font("Arial", 13.0F, FontStyle.Bold)
-        avatarLogo.ForeColor = AppTheme.Primary
-        avatarLogo.Initials = "E"
-        avatarLogo.Location = New Point(20, 22)
-        avatarLogo.Name = "avatarLogo"
-        avatarLogo.Size = New Size(40, 40)
-        avatarLogo.TabIndex = 0
+        picLogo.BackColor = Color.Transparent
+        picLogo.Location = New Point(18, 20)
+        picLogo.Name = "picLogo"
+        picLogo.Size = New Size(44, 44)
+        picLogo.SizeMode = PictureBoxSizeMode.Zoom
+        picLogo.TabIndex = 0
+        picLogo.TabStop = False
         '
         ' lblBrand
         '
@@ -189,6 +145,7 @@ Partial Class SidebarControl
         pnlBottom.ResumeLayout(False)
         pnlBrand.ResumeLayout(False)
         pnlBrand.PerformLayout()
+        CType(picLogo, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
 
     End Sub
@@ -196,13 +153,10 @@ Partial Class SidebarControl
     Friend WithEvents pnlMenu As Panel
     Friend WithEvents pnlBottom As Panel
     Friend WithEvents lineTop As Panel
-    Friend WithEvents avatarUser As AvatarCircle
-    Friend WithEvents lblUserName As Label
-    Friend WithEvents lblUserRole As Label
     Friend WithEvents btnLogout As SidebarButton
     Friend WithEvents lblMenuCaption As Label
     Friend WithEvents pnlBrand As Panel
-    Friend WithEvents avatarLogo As AvatarCircle
+    Friend WithEvents picLogo As PictureBox
     Friend WithEvents lblBrand As Label
     Friend WithEvents lblBrandSub As Label
 

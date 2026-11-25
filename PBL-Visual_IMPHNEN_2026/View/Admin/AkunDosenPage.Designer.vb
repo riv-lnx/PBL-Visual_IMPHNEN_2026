@@ -17,203 +17,278 @@ Partial Class AkunDosenPage
 
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
-        tblMain = New TableLayoutPanel()
-        cardFilter = New RoundedPanel()
-        pnlFilterControls = New Panel()
-        btnRefresh = New RoundedButton()
-        btnHapus = New RoundedButton()
-        btnEdit = New RoundedButton()
+        pnlTopHeader = New Panel()
+        lblPageHeading = New Label()
+        lblPageDesc = New Label()
+        cardStatCount = New RoundedPanel()
+        lblActiveCount = New Label()
+        cardMain = New RoundedPanel()
+        pnlSearchRow = New Panel()
+        txtCari = New ModernInputBox()
+        btnCari = New RoundedButton()
+        btnFilter = New RoundedButton()
+        pnlActionRow = New Panel()
+        chkPilihSemua = New CheckBox()
+        btnUbahStatus = New RoundedButton()
         btnTambah = New RoundedButton()
-        txtCari = New TextBox()
-        lblCari = New Label()
-        hdrDosen = New SectionHeader()
-        cardTable = New RoundedPanel()
         gridDosen = New DataGridView()
-        tblMain.SuspendLayout()
-        cardFilter.SuspendLayout()
-        pnlFilterControls.SuspendLayout()
-        cardTable.SuspendLayout()
+        paginationBar = New PaginationBar()
+        pnlTopHeader.SuspendLayout()
+        cardStatCount.SuspendLayout()
+        cardMain.SuspendLayout()
+        pnlSearchRow.SuspendLayout()
+        pnlActionRow.SuspendLayout()
         CType(gridDosen, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
-        ' 
-        ' tblMain
-        ' 
-        tblMain.ColumnCount = 1
-        tblMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        tblMain.Controls.Add(cardFilter, 0, 0)
-        tblMain.Controls.Add(cardTable, 0, 1)
-        tblMain.Dock = DockStyle.Fill
-        tblMain.Location = New Point(28, 26)
-        tblMain.Name = "tblMain"
-        tblMain.RowCount = 2
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Absolute, 117F))
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblMain.Size = New Size(1122, 632)
-        tblMain.TabIndex = 0
-        ' 
-        ' cardFilter
-        ' 
-        cardFilter.Controls.Add(pnlFilterControls)
-        cardFilter.Controls.Add(hdrDosen)
-        cardFilter.Dock = DockStyle.Fill
-        cardFilter.Location = New Point(0, 0)
-        cardFilter.Margin = New Padding(0, 0, 0, 17)
-        cardFilter.Name = "cardFilter"
-        cardFilter.Padding = New Padding(20, 15, 20, 15)
-        cardFilter.Size = New Size(1122, 100)
-        cardFilter.TabIndex = 0
-        ' 
-        ' pnlFilterControls
-        ' 
-        pnlFilterControls.Controls.Add(btnRefresh)
-        pnlFilterControls.Controls.Add(btnHapus)
-        pnlFilterControls.Controls.Add(btnEdit)
-        pnlFilterControls.Controls.Add(btnTambah)
-        pnlFilterControls.Controls.Add(txtCari)
-        pnlFilterControls.Controls.Add(lblCari)
-        pnlFilterControls.Dock = DockStyle.Fill
-        pnlFilterControls.Location = New Point(20, 53)
-        pnlFilterControls.Name = "pnlFilterControls"
-        pnlFilterControls.Size = New Size(1082, 32)
-        pnlFilterControls.TabIndex = 1
-        ' 
-        ' btnRefresh
-        ' 
-        btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRefresh.BackColor = Color.FromArgb(CByte(96), CByte(106), CByte(119))
-        btnRefresh.FlatStyle = FlatStyle.Flat
-        btnRefresh.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnRefresh.ForeColor = Color.White
-        btnRefresh.Location = New Point(972, 0)
-        btnRefresh.Name = "btnRefresh"
-        btnRefresh.Size = New Size(110, 32)
-        btnRefresh.TabIndex = 5
-        btnRefresh.Icon = IconKind.Refresh
-        btnRefresh.Text = "Refresh"
-        btnRefresh.UseVisualStyleBackColor = False
-        ' 
-        ' btnHapus
-        ' 
-        btnHapus.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnHapus.BackColor = Color.FromArgb(CByte(220), CByte(53), CByte(69))
-        btnHapus.FlatStyle = FlatStyle.Flat
-        btnHapus.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnHapus.ForeColor = Color.White
-        btnHapus.Location = New Point(852, 0)
-        btnHapus.Name = "btnHapus"
-        btnHapus.Size = New Size(110, 32)
-        btnHapus.TabIndex = 4
-        btnHapus.Icon = IconKind.Delete
-        btnHapus.Text = "Hapus"
-        btnHapus.UseVisualStyleBackColor = False
-        ' 
-        ' btnEdit
-        ' 
-        btnEdit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnEdit.BackColor = Color.FromArgb(CByte(0), CByte(166), CByte(166))
-        btnEdit.FlatStyle = FlatStyle.Flat
-        btnEdit.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnEdit.ForeColor = Color.White
-        btnEdit.Location = New Point(732, 0)
-        btnEdit.Name = "btnEdit"
-        btnEdit.Size = New Size(110, 32)
-        btnEdit.TabIndex = 3
-        btnEdit.Icon = IconKind.Edit
-        btnEdit.Text = "Edit"
-        btnEdit.UseVisualStyleBackColor = False
-        ' 
-        ' btnTambah
-        ' 
-        btnTambah.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnTambah.BackColor = Color.FromArgb(CByte(0), CByte(70), CByte(132))
-        btnTambah.FlatStyle = FlatStyle.Flat
-        btnTambah.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnTambah.ForeColor = Color.White
-        btnTambah.Location = New Point(592, 0)
-        btnTambah.Name = "btnTambah"
-        btnTambah.Size = New Size(130, 32)
-        btnTambah.TabIndex = 2
-        btnTambah.Icon = IconKind.Add
-        btnTambah.Text = "Tambah Dosen"
-        btnTambah.UseVisualStyleBackColor = False
-        ' 
+        '
+        ' pnlTopHeader
+        '
+        pnlTopHeader.BackColor = Color.Transparent
+        pnlTopHeader.Controls.Add(cardStatCount)
+        pnlTopHeader.Controls.Add(lblPageDesc)
+        pnlTopHeader.Controls.Add(lblPageHeading)
+        pnlTopHeader.Dock = DockStyle.Top
+        pnlTopHeader.Location = New Point(28, 20)
+        pnlTopHeader.Name = "pnlTopHeader"
+        pnlTopHeader.Padding = New Padding(0, 0, 0, 14)
+        pnlTopHeader.Size = New Size(1122, 68)
+        pnlTopHeader.TabIndex = 0
+        '
+        ' lblPageHeading
+        '
+        lblPageHeading.AutoSize = True
+        lblPageHeading.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
+        lblPageHeading.ForeColor = Color.FromArgb(26, 26, 26)
+        lblPageHeading.Location = New Point(0, 2)
+        lblPageHeading.Name = "lblPageHeading"
+        lblPageHeading.Size = New Size(250, 30)
+        lblPageHeading.TabIndex = 0
+        lblPageHeading.Text = "Manajemen Akun Dosen"
+        '
+        ' lblPageDesc
+        '
+        lblPageDesc.AutoSize = True
+        lblPageDesc.Font = New Font("Segoe UI", 9.0F)
+        lblPageDesc.ForeColor = Color.FromArgb(100, 116, 139)
+        lblPageDesc.Location = New Point(2, 34)
+        lblPageDesc.Name = "lblPageDesc"
+        lblPageDesc.Size = New Size(290, 16)
+        lblPageDesc.TabIndex = 1
+        lblPageDesc.Text = "Sistem EDOM Politeknik Negeri Jakarta"
+        '
+        ' cardStatCount
+        '
+        cardStatCount.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        cardStatCount.BackColor = Color.White
+        cardStatCount.BorderColor = Color.FromArgb(226, 232, 240)
+        cardStatCount.BorderThickness = 1
+        cardStatCount.Controls.Add(lblActiveCount)
+        cardStatCount.CornerRadius = 10
+        cardStatCount.Location = New Point(832, 4)
+        cardStatCount.Name = "cardStatCount"
+        cardStatCount.ShowShadow = False
+        cardStatCount.Size = New Size(290, 48)
+        cardStatCount.TabIndex = 2
+        '
+        ' lblActiveCount
+        '
+        lblActiveCount.Dock = DockStyle.Fill
+        lblActiveCount.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        lblActiveCount.ForeColor = Color.FromArgb(0, 70, 132)
+        lblActiveCount.Location = New Point(0, 0)
+        lblActiveCount.Name = "lblActiveCount"
+        lblActiveCount.Size = New Size(290, 48)
+        lblActiveCount.TabIndex = 0
+        lblActiveCount.Text = "JUMLAH DOSEN AKTIF : 0 AKUN"
+        lblActiveCount.TextAlign = ContentAlignment.MiddleCenter
+        '
+        ' cardMain
+        '
+        cardMain.BackColor = Color.White
+        cardMain.BorderColor = Color.FromArgb(226, 232, 240)
+        cardMain.BorderThickness = 1
+        cardMain.Controls.Add(gridDosen)
+        cardMain.Controls.Add(paginationBar)
+        cardMain.Controls.Add(pnlActionRow)
+        cardMain.Controls.Add(pnlSearchRow)
+        cardMain.CornerRadius = 14
+        cardMain.Dock = DockStyle.Fill
+        cardMain.Location = New Point(28, 88)
+        cardMain.Name = "cardMain"
+        cardMain.Padding = New Padding(22, 20, 22, 16)
+        cardMain.ShowShadow = False
+        cardMain.Size = New Size(1122, 576)
+        cardMain.TabIndex = 1
+        '
+        ' pnlSearchRow
+        '
+        pnlSearchRow.BackColor = Color.White
+        pnlSearchRow.Controls.Add(btnFilter)
+        pnlSearchRow.Controls.Add(btnCari)
+        pnlSearchRow.Controls.Add(txtCari)
+        pnlSearchRow.Dock = DockStyle.Top
+        pnlSearchRow.Location = New Point(22, 20)
+        pnlSearchRow.Name = "pnlSearchRow"
+        pnlSearchRow.Size = New Size(1078, 48)
+        pnlSearchRow.TabIndex = 0
+        '
         ' txtCari
-        ' 
-        txtCari.Font = New Font("Arial", 9.75F)
-        txtCari.Location = New Point(74, 3)
+        '
+        txtCari.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+        txtCari.BackColor = Color.White
+        txtCari.BorderColor = Color.FromArgb(226, 232, 240)
+        txtCari.CornerRadius = 8
+        txtCari.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtCari.Font = New Font("Segoe UI", 9.5F)
+        txtCari.Icon = IconKind.Search
+        txtCari.IconColor = Color.FromArgb(148, 163, 184)
+        txtCari.IsPassword = False
+        txtCari.Location = New Point(0, 2)
         txtCari.Name = "txtCari"
-        txtCari.PlaceholderText = "Ketik NIP, nama, atau email..."
-        txtCari.Size = New Size(300, 22)
-        txtCari.TabIndex = 1
-        ' 
-        ' lblCari
-        ' 
-        lblCari.AutoSize = True
-        lblCari.Font = New Font("Arial", 9.75F)
-        lblCari.ForeColor = Color.FromArgb(CByte(96), CByte(106), CByte(119))
-        lblCari.Location = New Point(0, 5)
-        lblCari.Name = "lblCari"
-        lblCari.Size = New Size(69, 16)
-        lblCari.TabIndex = 0
-        lblCari.Text = "Pencarian:"
-        ' 
-        ' hdrDosen
-        ' 
-        hdrDosen.Dock = DockStyle.Top
-        hdrDosen.Location = New Point(20, 15)
-        hdrDosen.Name = "hdrDosen"
-        hdrDosen.Size = New Size(1082, 38)
-        hdrDosen.TabIndex = 0
-        hdrDosen.Title = "Manajemen Akun Dosen"
-        ' 
-        ' cardTable
-        ' 
-        cardTable.Controls.Add(gridDosen)
-        cardTable.Dock = DockStyle.Fill
-        cardTable.Location = New Point(0, 117)
-        cardTable.Margin = New Padding(0)
-        cardTable.Name = "cardTable"
-        cardTable.Padding = New Padding(16, 17, 16, 17)
-        cardTable.Size = New Size(1122, 515)
-        cardTable.TabIndex = 1
-        ' 
+        txtCari.PlaceholderText = "Cari nama, email, atau NIP dosen..."
+        txtCari.ShowTogglePassword = False
+        txtCari.Size = New Size(786, 38)
+        txtCari.TabIndex = 0
+        '
+        ' btnCari
+        '
+        btnCari.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnCari.BackColor = Color.FromArgb(0, 70, 132)
+        btnCari.CornerRadius = 8
+        btnCari.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnCari.ForeColor = Color.White
+        btnCari.Icon = IconKind.Search
+        btnCari.Location = New Point(798, 2)
+        btnCari.Name = "btnCari"
+        btnCari.ShowShadow = False
+        btnCari.Size = New Size(94, 38)
+        btnCari.TabIndex = 1
+        btnCari.Text = "Cari"
+        '
+        ' btnFilter
+        '
+        btnFilter.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnFilter.BackColor = Color.White
+        btnFilter.BorderColor = Color.FromArgb(0, 70, 132)
+        btnFilter.BorderThickness = 1
+        btnFilter.CornerRadius = 8
+        btnFilter.Font = New Font("Segoe UI", 9.0F, FontStyle.Regular)
+        btnFilter.ForeColor = Color.FromArgb(30, 41, 59)
+        btnFilter.Icon = IconKind.Filter
+        btnFilter.Location = New Point(904, 2)
+        btnFilter.Name = "btnFilter"
+        btnFilter.ShowShadow = False
+        btnFilter.Size = New Size(174, 38)
+        btnFilter.TabIndex = 2
+        btnFilter.Text = "Filter  ▾"
+        '
+        ' pnlActionRow
+        '
+        pnlActionRow.BackColor = Color.White
+        pnlActionRow.Controls.Add(btnTambah)
+        pnlActionRow.Controls.Add(btnUbahStatus)
+        pnlActionRow.Controls.Add(chkPilihSemua)
+        pnlActionRow.Dock = DockStyle.Top
+        pnlActionRow.Location = New Point(22, 68)
+        pnlActionRow.Name = "pnlActionRow"
+        pnlActionRow.Size = New Size(1078, 48)
+        pnlActionRow.TabIndex = 1
+        '
+        ' chkPilihSemua
+        '
+        chkPilihSemua.AutoSize = True
+        chkPilihSemua.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        chkPilihSemua.ForeColor = Color.FromArgb(51, 65, 85)
+        chkPilihSemua.Location = New Point(12, 13)
+        chkPilihSemua.Name = "chkPilihSemua"
+        chkPilihSemua.Size = New Size(96, 19)
+        chkPilihSemua.TabIndex = 0
+        chkPilihSemua.Text = "Pilih Semua"
+        chkPilihSemua.UseVisualStyleBackColor = True
+        '
+        ' btnUbahStatus
+        '
+        btnUbahStatus.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnUbahStatus.BackColor = Color.White
+        btnUbahStatus.BorderColor = Color.FromArgb(148, 163, 184)
+        btnUbahStatus.BorderThickness = 1
+        btnUbahStatus.CornerRadius = 8
+        btnUbahStatus.Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        btnUbahStatus.ForeColor = Color.FromArgb(30, 41, 59)
+        btnUbahStatus.Location = New Point(800, 4)
+        btnUbahStatus.Name = "btnUbahStatus"
+        btnUbahStatus.ShowShadow = False
+        btnUbahStatus.Size = New Size(128, 36)
+        btnUbahStatus.TabIndex = 1
+        btnUbahStatus.Text = "Ubah Status  ▾"
+        '
+        ' btnTambah
+        '
+        btnTambah.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnTambah.BackColor = Color.FromArgb(0, 70, 132)
+        btnTambah.CornerRadius = 8
+        btnTambah.Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        btnTambah.ForeColor = Color.White
+        btnTambah.Icon = IconKind.Add
+        btnTambah.Location = New Point(940, 4)
+        btnTambah.Name = "btnTambah"
+        btnTambah.ShowShadow = False
+        btnTambah.Size = New Size(138, 36)
+        btnTambah.TabIndex = 2
+        btnTambah.Text = "Tambah Data"
+        '
+        ' paginationBar
+        '
+        paginationBar.BackColor = Color.White
+        paginationBar.Dock = DockStyle.Bottom
+        paginationBar.Location = New Point(22, 514)
+        paginationBar.Name = "paginationBar"
+        paginationBar.Size = New Size(1078, 46)
+        paginationBar.TabIndex = 3
+        '
         ' gridDosen
-        ' 
+        '
         gridDosen.Dock = DockStyle.Fill
-        gridDosen.Location = New Point(16, 17)
+        gridDosen.Location = New Point(22, 116)
         gridDosen.Name = "gridDosen"
-        gridDosen.Size = New Size(1090, 481)
-        gridDosen.TabIndex = 0
-        ' 
+        gridDosen.Size = New Size(1078, 398)
+        gridDosen.TabIndex = 2
+        '
         ' AkunDosenPage
-        ' 
-        AutoScaleDimensions = New SizeF(7F, 16F)
+        '
+        AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        Controls.Add(tblMain)
+        Controls.Add(cardMain)
+        Controls.Add(pnlTopHeader)
         Name = "AkunDosenPage"
-        Padding = New Padding(28, 26, 28, 26)
+        Padding = New Padding(28, 20, 28, 20)
         Size = New Size(1178, 684)
-        tblMain.ResumeLayout(False)
-        cardFilter.ResumeLayout(False)
-        pnlFilterControls.ResumeLayout(False)
-        pnlFilterControls.PerformLayout()
-        cardTable.ResumeLayout(False)
+        pnlTopHeader.ResumeLayout(False)
+        pnlTopHeader.PerformLayout()
+        cardStatCount.ResumeLayout(False)
+        cardMain.ResumeLayout(False)
+        pnlSearchRow.ResumeLayout(False)
+        pnlActionRow.ResumeLayout(False)
+        pnlActionRow.PerformLayout()
         CType(gridDosen, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 
-    Friend WithEvents tblMain As TableLayoutPanel
-    Friend WithEvents cardFilter As RoundedPanel
-    Friend WithEvents hdrDosen As SectionHeader
-    Friend WithEvents pnlFilterControls As Panel
-    Friend WithEvents lblCari As Label
-    Friend WithEvents txtCari As TextBox
+    Friend WithEvents pnlTopHeader As Panel
+    Friend WithEvents lblPageHeading As Label
+    Friend WithEvents lblPageDesc As Label
+    Friend WithEvents cardStatCount As RoundedPanel
+    Friend WithEvents lblActiveCount As Label
+    Friend WithEvents cardMain As RoundedPanel
+    Friend WithEvents pnlSearchRow As Panel
+    Friend WithEvents txtCari As ModernInputBox
+    Friend WithEvents btnCari As RoundedButton
+    Friend WithEvents btnFilter As RoundedButton
+    Friend WithEvents pnlActionRow As Panel
+    Friend WithEvents chkPilihSemua As CheckBox
+    Friend WithEvents btnUbahStatus As RoundedButton
     Friend WithEvents btnTambah As RoundedButton
-    Friend WithEvents btnEdit As RoundedButton
-    Friend WithEvents btnHapus As RoundedButton
-    Friend WithEvents btnRefresh As RoundedButton
-    Friend WithEvents cardTable As RoundedPanel
     Friend WithEvents gridDosen As DataGridView
+    Friend WithEvents paginationBar As PaginationBar
 
 End Class
-

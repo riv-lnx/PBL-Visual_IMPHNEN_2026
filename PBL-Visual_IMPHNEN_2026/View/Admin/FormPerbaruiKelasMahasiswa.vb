@@ -1,6 +1,7 @@
 ''' <summary>
 ''' Dialog untuk memperbarui kelas mahasiswa secara massal saat pergantian semester.
-''' Admin dapat memilih kelas asal, kelas semester baru tujuan, dan memilih mahasiswa yang akan dipindahkan.
+''' Admin dapat memfilter berdasarkan Program Studi, memilih kelas asal dan kelas tujuan,
+''' serta menentukan mahasiswa yang akan dipindahkan.
 ''' </summary>
 Public Class FormPerbaruiKelasMahasiswa
 
@@ -15,6 +16,8 @@ Public Class FormPerbaruiKelasMahasiswa
 
     Public Sub New()
         InitializeComponent()
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        FormHelper.SetupModernModal(Me, pnlHeader, lblJudul, lblSubjudul)
     End Sub
 
     Public Sub New(kelasAsalId As Long)
@@ -23,6 +26,12 @@ Public Class FormPerbaruiKelasMahasiswa
     End Sub
 
     Private Sub FormPerbaruiKelasMahasiswa_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        ' Tambahkan jarak vertikal 12px antara cardFilter dan cardGrid
+        cardGrid.Dock = DockStyle.Fill
+        Dim spacer As New Panel() With {.Dock = DockStyle.Top, .Height = 12, .BackColor = Color.Transparent}
+        pnlBody.Controls.Add(spacer)
+        pnlBody.Controls.SetChildIndex(spacer, 1)
+
         SetupGrid()
         MuatPilihanDropdown()
 
@@ -31,93 +40,78 @@ Public Class FormPerbaruiKelasMahasiswa
     End Sub
 
     Private Sub SetupGrid()
-        GridHelper.StyleGrid(gridMahasiswa)
-
-        ' Biarkan grid bisa diedit khusus checkbox
-        gridMahasiswa.ReadOnly = False
+        gridMahasiswa.Columns.Clear()
 
         Dim colCheck As New DataGridViewCheckBoxColumn() With {
             .Name = "colCheck",
-            .HeaderText = "[v]",
-            .FillWeight = 8,
+            .HeaderText = "",
+            .FillWeight = 7,
             .ReadOnly = False
         }
         gridMahasiswa.Columns.Add(colCheck)
 
-        Dim colNim As New DataGridViewTextBoxColumn() With {
-            .Name = "colNim",
-            .HeaderText = "NIM",
-            .FillWeight = 18,
-            .ReadOnly = True
-        }
-        gridMahasiswa.Columns.Add(colNim)
+        gridMahasiswa.Columns.Add("colNamaNim", "NAMA & NIM")
+        gridMahasiswa.Columns.Add("colAngkatan", "ANGKATAN")
+        gridMahasiswa.Columns.Add("colStatus", "STATUS STUDI")
+        gridMahasiswa.Columns.Add("colAkun", "STATUS AKUN")
 
-        Dim colNama As New DataGridViewTextBoxColumn() With {
-            .Name = "colNama",
-            .HeaderText = "Nama Lengkap",
-            .FillWeight = 36,
-            .ReadOnly = True
-        }
-        gridMahasiswa.Columns.Add(colNama)
+        gridMahasiswa.Columns("colNamaNim").FillWeight = 45
+        gridMahasiswa.Columns("colAngkatan").FillWeight = 14
+        gridMahasiswa.Columns("colStatus").FillWeight = 17
+        gridMahasiswa.Columns("colAkun").FillWeight = 17
 
-        Dim colAngkatan As New DataGridViewTextBoxColumn() With {
-            .Name = "colAngkatan",
-            .HeaderText = "Angkatan",
-            .FillWeight = 14,
-            .ReadOnly = True
-        }
-        gridMahasiswa.Columns.Add(colAngkatan)
+        gridMahasiswa.Columns("colAngkatan").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMahasiswa.Columns("colStatus").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridMahasiswa.Columns("colAkun").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        Dim colStatus As New DataGridViewTextBoxColumn() With {
-            .Name = "colStatus",
-            .HeaderText = "Status Studi",
-            .FillWeight = 16,
-            .ReadOnly = True
-        }
-        gridMahasiswa.Columns.Add(colStatus)
-
-        Dim colAkun As New DataGridViewTextBoxColumn() With {
-            .Name = "colAkun",
-            .HeaderText = "Status Akun",
-            .FillWeight = 14,
-            .ReadOnly = True
-        }
-        gridMahasiswa.Columns.Add(colAkun)
+        GridHelper.StyleModernAccountGrid(gridMahasiswa)
+        gridMahasiswa.RowTemplate.Height = RoundedHelper.Px(gridMahasiswa, 50)
+        gridMahasiswa.ReadOnly = True
+        GridHelper.AttachTwoLineCell(gridMahasiswa, "colNamaNim")
+        GridHelper.AttachDotStatusPills(gridMahasiswa, "colStatus", "colAkun")
     End Sub
 
     Private Sub MuatPilihanDropdown()
         _isInitializing = True
 
-        ' Program Studi
+        Dim prodiList As New List(Of DropdownItemModel)()
+        prodiList.Add(New DropdownItemModel(0, "Semua Program Studi"))
+        prodiList.AddRange(DataAkademikController.GetPilihanProdi())
+
         cmbProdi.DisplayMember = "Value"
         cmbProdi.ValueMember = "Key"
-        cmbProdi.DataSource = DataAkademikController.GetPilihanProdi()
+        cmbProdi.DataSource = prodiList
 
-        ' Kelas Asal
-        cmbKelasAsal.DisplayMember = "Value"
-        cmbKelasAsal.ValueMember = "Key"
-        cmbKelasAsal.DataSource = DataAkademikController.GetPilihanKelas()
+        MuatPilihanKelas(0)
 
-        ' Kelas Tujuan (Semester Baru)
-        Dim listTujuan = DataAkademikController.GetPilihanKelas()
-        If listTujuan.Count = 0 Then
+        If cmbKelasTujuan.Items.Count = 0 Then
             FormHelper.ShowWarning("Belum ada data Kelas di database." & vbCrLf &
                                    "Silakan tambahkan data Kelas pada menu Data Akademik terlebih dahulu.", "Data Kelas Belum Ada")
             BeginInvoke(New Action(Sub() Me.Close()))
             Return
         End If
-        cmbKelasTujuan.DisplayMember = "Value"
-        cmbKelasTujuan.ValueMember = "Key"
-        cmbKelasTujuan.DataSource = New List(Of DropdownItemModel)(listTujuan)
 
         If Tag IsNot Nothing AndAlso TypeOf Tag Is Long Then
             Dim targetId As Long = CLng(Tag)
             If targetId > 0 Then FormHelper.SetSelectedId(cmbKelasAsal, targetId)
         End If
+    End Sub
+
+    Private Sub MuatPilihanKelas(prodiId As Long)
+        Dim listKelas As List(Of DropdownItemModel) = If(prodiId > 0,
+            DataAkademikController.GetPilihanKelasByProdi(prodiId),
+            DataAkademikController.GetPilihanKelas())
+
+        cmbKelasAsal.DisplayMember = "Value"
+        cmbKelasAsal.ValueMember = "Key"
+        cmbKelasAsal.DataSource = New List(Of DropdownItemModel)(listKelas)
+
+        cmbKelasTujuan.DisplayMember = "Value"
+        cmbKelasTujuan.ValueMember = "Key"
+        cmbKelasTujuan.DataSource = New List(Of DropdownItemModel)(listKelas)
 
         If cmbKelasTujuan.Items.Count > 1 Then
-            ' Set default kelas tujuan berbeda dengan kelas asal
-            cmbKelasTujuan.SelectedIndex = Math.Min(1, cmbKelasTujuan.Items.Count - 1)
+            cmbKelasTujuan.SelectedIndex = 1
         End If
     End Sub
 
@@ -128,27 +122,28 @@ Public Class FormPerbaruiKelasMahasiswa
     Private Sub MuatMahasiswaKelasAsal()
         If _isInitializing Then Return
         Dim kelasId As Long = FormHelper.GetSelectedId(cmbKelasAsal)
-        If kelasId <= 0 Then Return
-        Dim semuaMhs = AkunMahasiswaController.GetDaftarMahasiswa()
+        gridMahasiswa.Rows.Clear()
 
+        If kelasId <= 0 Then
+            PerbaruiRingkasan()
+            Return
+        End If
+
+        Dim semuaMhs = AkunMahasiswaController.GetDaftarMahasiswa()
         _daftarMahasiswaKelas = semuaMhs.Where(Function(m) m.KelasId = kelasId).ToList()
 
-        gridMahasiswa.Rows.Clear()
         For Each m In _daftarMahasiswaKelas
             Dim rowIndex As Integer = gridMahasiswa.Rows.Add(
                 True,
-                m.Nim,
-                m.Nama,
+                m.Nama & "|NIM: " & m.Nim,
                 m.Angkatan.ToString(),
                 KapitalAwal(m.StatusMahasiswa),
                 m.StatusText
             )
             gridMahasiswa.Rows(rowIndex).Tag = m
-            If m.StatusAkun.ToLower() <> "aktif" Then
-                gridMahasiswa.Rows(rowIndex).DefaultCellStyle.ForeColor = AppTheme.Danger
-            End If
         Next
 
+        gridMahasiswa.ClearSelection()
         PerbaruiRingkasan()
     End Sub
 
@@ -161,9 +156,8 @@ Public Class FormPerbaruiKelasMahasiswa
             End If
         Next
 
-        Dim namaKelasAsal As String = If(cmbKelasAsal.Text, "")
-        Dim namaKelasTujuan As String = If(cmbKelasTujuan.Text, "")
-        lblRingkasan.Text = terpilih & " dari " & total & " mahasiswa dipilih untuk dipindahkan ke kelas " & namaKelasTujuan & "."
+        Dim namaKelasTujuan As String = If(cmbKelasTujuan.Text, "-")
+        lblRingkasan.Text = String.Format("{0} dari {1} mahasiswa dipilih untuk dipindahkan ke {2}.", terpilih, total, namaKelasTujuan)
     End Sub
 
     Private Shared Function KapitalAwal(teks As String) As String
@@ -173,7 +167,16 @@ Public Class FormPerbaruiKelasMahasiswa
 
 #End Region
 
-#Region "Aksi Pilihan Checkbox"
+#Region "Aksi Pilihan Checkbox & Filter"
+
+    Private Sub cmbProdi_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbProdi.SelectedIndexChanged
+        If _isInitializing Then Return
+        _isInitializing = True
+        Dim prodiId As Long = FormHelper.GetSelectedId(cmbProdi)
+        MuatPilihanKelas(prodiId)
+        _isInitializing = False
+        MuatMahasiswaKelasAsal()
+    End Sub
 
     Private Sub btnPilihSemua_Click(sender As Object, e As EventArgs) Handles btnPilihSemua.Click
         For Each row As DataGridViewRow In gridMahasiswa.Rows
@@ -189,15 +192,12 @@ Public Class FormPerbaruiKelasMahasiswa
         PerbaruiRingkasan()
     End Sub
 
-    Private Sub gridMahasiswa_CellValueChanged(sender As Object, e As DataGridViewCellEventArgs) Handles gridMahasiswa.CellValueChanged
-        If e.RowIndex >= 0 AndAlso e.ColumnIndex = 0 Then
+    Private Sub gridMahasiswa_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridMahasiswa.CellMouseClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
+        If gridMahasiswa.Columns(e.ColumnIndex).Name = "colCheck" Then
+            Dim cur As Boolean = Convert.ToBoolean(gridMahasiswa.Rows(e.RowIndex).Cells("colCheck").Value)
+            gridMahasiswa.Rows(e.RowIndex).Cells("colCheck").Value = Not cur
             PerbaruiRingkasan()
-        End If
-    End Sub
-
-    Private Sub gridMahasiswa_CurrentCellDirtyStateChanged(sender As Object, e As EventArgs) Handles gridMahasiswa.CurrentCellDirtyStateChanged
-        If gridMahasiswa.IsCurrentCellDirty Then
-            gridMahasiswa.CommitEdit(DataGridViewDataErrorContexts.Commit)
         End If
     End Sub
 
@@ -261,6 +261,11 @@ Public Class FormPerbaruiKelasMahasiswa
     End Sub
 
     Private Sub btnBatal_Click(sender As Object, e As EventArgs) Handles btnBatal.Click
+        DialogResult = DialogResult.Cancel
+        Close()
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
         DialogResult = DialogResult.Cancel
         Close()
     End Sub

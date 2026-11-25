@@ -17,9 +17,29 @@ Partial Class FormMahasiswa
 
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
+        pnlHeader = New Panel()
+        pnlAccent = New Panel()
         lblJudul = New Label()
         lblSubjudul = New Label()
-        tblForm = New TableLayoutPanel()
+        btnClose = New Button()
+        lineHeader = New Panel()
+        pnlFooter = New Panel()
+        lineFooter = New Panel()
+        lblWajibNote = New Label()
+        btnBatal = New RoundedButton()
+        btnSimpan = New RoundedButton()
+        pnlBody = New Panel()
+        cardDataUtama = New RoundedPanel()
+        lblSec1 = New Label()
+        lblBadge1 = New Label()
+        lblNama = New Label()
+        txtNama = New ModernInputBox()
+        lblNim = New Label()
+        txtNim = New ModernInputBox()
+        btnGenerateNim = New RoundedButton()
+        lblEmail = New Label()
+        txtEmail = New ModernInputBox()
+        btnGenerateEmail = New RoundedButton()
         lblJurusan = New Label()
         cmbJurusan = New ComboBox()
         lblProdi = New Label()
@@ -30,450 +50,629 @@ Partial Class FormMahasiswa
         numAngkatan = New NumericUpDown()
         lblJalur = New Label()
         cmbJalur = New ComboBox()
-        lblNim = New Label()
-        pnlNim = New Panel()
-        txtNim = New TextBox()
-        btnGenerateNim = New RoundedButton()
-        lblNama = New Label()
-        txtNama = New TextBox()
-        lblEmail = New Label()
-        pnlEmail = New Panel()
-        txtEmail = New TextBox()
-        btnGenerateEmail = New RoundedButton()
+        cardStatusAkun = New RoundedPanel()
+        lblSec2 = New Label()
+        lblBadge2 = New Label()
+        lblStatusAkun = New Label()
+        statusAkun = New StatusSelector()
         lblStatusMhs = New Label()
         cmbStatusMhs = New ComboBox()
-        lblStatusAkun = New Label()
-        cmbStatusAkun = New ComboBox()
         lblPassword = New Label()
-        pnlPassword = New Panel()
-        txtPassword = New TextBox()
-        btnTogglePassword = New Button()
+        txtPassword = New ModernInputBox()
         btnGeneratePassword = New RoundedButton()
         lblInfoPassword = New Label()
-        pnlTombol = New Panel()
-        btnBatal = New RoundedButton()
-        btnSimpan = New RoundedButton()
-        tblForm.SuspendLayout()
+        pnlHeader.SuspendLayout()
+        pnlFooter.SuspendLayout()
+        pnlBody.SuspendLayout()
+        cardDataUtama.SuspendLayout()
+        cardStatusAkun.SuspendLayout()
         CType(numAngkatan, ComponentModel.ISupportInitialize).BeginInit()
-        pnlNim.SuspendLayout()
-        pnlEmail.SuspendLayout()
-        pnlTombol.SuspendLayout()
         SuspendLayout()
-        ' 
+        '
+        ' pnlHeader
+        '
+        pnlHeader.BackColor = Color.White
+        pnlHeader.Controls.Add(btnClose)
+        pnlHeader.Controls.Add(lblSubjudul)
+        pnlHeader.Controls.Add(lblJudul)
+        pnlHeader.Controls.Add(pnlAccent)
+        pnlHeader.Controls.Add(lineHeader)
+        pnlHeader.Dock = DockStyle.Top
+        pnlHeader.Location = New Point(1, 1)
+        pnlHeader.Name = "pnlHeader"
+        pnlHeader.Size = New Size(698, 70)
+        pnlHeader.TabIndex = 0
+        '
+        ' pnlAccent
+        '
+        pnlAccent.BackColor = Color.FromArgb(0, 70, 132)
+        pnlAccent.Location = New Point(22, 16)
+        pnlAccent.Name = "pnlAccent"
+        pnlAccent.Size = New Size(4, 38)
+        pnlAccent.TabIndex = 0
+        '
         ' lblJudul
-        ' 
-        lblJudul.Dock = DockStyle.Top
-        lblJudul.Font = New Font("Arial", 14F, FontStyle.Bold)
+        '
+        lblJudul.AutoSize = True
+        lblJudul.Font = New Font("Segoe UI", 13.5F, FontStyle.Bold)
         lblJudul.ForeColor = Color.FromArgb(0, 43, 80)
-        lblJudul.Location = New Point(24, 20)
+        lblJudul.Location = New Point(36, 13)
         lblJudul.Name = "lblJudul"
-        lblJudul.Size = New Size(472, 30)
-        lblJudul.TabIndex = 0
-        lblJudul.Text = "Tambah Mahasiswa"
-        ' 
+        lblJudul.Size = New Size(260, 25)
+        lblJudul.TabIndex = 1
+        lblJudul.Text = "Formulir Tambah Akun Mahasiswa"
+        '
         ' lblSubjudul
-        ' 
-        lblSubjudul.Dock = DockStyle.Top
-        lblSubjudul.ForeColor = Color.FromArgb(96, 106, 119)
-        lblSubjudul.Location = New Point(24, 50)
+        '
+        lblSubjudul.AutoSize = True
+        lblSubjudul.Font = New Font("Segoe UI", 8.5F)
+        lblSubjudul.ForeColor = Color.FromArgb(100, 116, 139)
+        lblSubjudul.Location = New Point(37, 39)
         lblSubjudul.Name = "lblSubjudul"
-        lblSubjudul.Size = New Size(472, 30)
-        lblSubjudul.TabIndex = 1
-        lblSubjudul.Text = "NIM dipakai sebagai username untuk login."
-        ' 
-        ' tblForm
-        ' 
-        tblForm.ColumnCount = 2
-        tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 130F))
-        tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        tblForm.Controls.Add(lblJurusan, 0, 0)
-        tblForm.Controls.Add(cmbJurusan, 1, 0)
-        tblForm.Controls.Add(lblProdi, 0, 1)
-        tblForm.Controls.Add(cmbProdi, 1, 1)
-        tblForm.Controls.Add(lblKelas, 0, 2)
-        tblForm.Controls.Add(cmbKelas, 1, 2)
-        tblForm.Controls.Add(lblAngkatan, 0, 3)
-        tblForm.Controls.Add(numAngkatan, 1, 3)
-        tblForm.Controls.Add(lblJalur, 0, 4)
-        tblForm.Controls.Add(cmbJalur, 1, 4)
-        tblForm.Controls.Add(lblNim, 0, 5)
-        tblForm.Controls.Add(pnlNim, 1, 5)
-        tblForm.Controls.Add(lblNama, 0, 6)
-        tblForm.Controls.Add(txtNama, 1, 6)
-        tblForm.Controls.Add(lblEmail, 0, 7)
-        tblForm.Controls.Add(pnlEmail, 1, 7)
-        tblForm.Controls.Add(lblStatusMhs, 0, 8)
-        tblForm.Controls.Add(cmbStatusMhs, 1, 8)
-        tblForm.Controls.Add(lblStatusAkun, 0, 9)
-        tblForm.Controls.Add(cmbStatusAkun, 1, 9)
-        tblForm.Controls.Add(lblPassword, 0, 10)
-        tblForm.Controls.Add(pnlPassword, 1, 10)
-        tblForm.Controls.Add(lblInfoPassword, 1, 11)
-        tblForm.Dock = DockStyle.Fill
-        tblForm.Location = New Point(24, 80)
-        tblForm.Name = "tblForm"
-        tblForm.RowCount = 12
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 36F))
-        tblForm.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblForm.Size = New Size(492, 470)
-        tblForm.TabIndex = 2
-        ' 
+        lblSubjudul.Size = New Size(320, 15)
+        lblSubjudul.TabIndex = 2
+        lblSubjudul.Text = "Sistem EDOM PNJ • Kelola Data & Akun Terdaftar"
+        '
+        ' btnClose
+        '
+        btnClose.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnClose.BackColor = Color.White
+        btnClose.Cursor = Cursors.Hand
+        btnClose.FlatAppearance.BorderSize = 0
+        btnClose.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 226, 226)
+        btnClose.FlatStyle = FlatStyle.Flat
+        btnClose.Font = New Font("Segoe UI", 10.5F, FontStyle.Bold)
+        btnClose.ForeColor = Color.FromArgb(220, 53, 69)
+        btnClose.Location = New Point(648, 17)
+        btnClose.Name = "btnClose"
+        btnClose.Size = New Size(32, 32)
+        btnClose.TabIndex = 3
+        btnClose.TabStop = False
+        btnClose.Text = "✕"
+        btnClose.UseVisualStyleBackColor = False
+        '
+        ' lineHeader
+        '
+        lineHeader.BackColor = Color.FromArgb(226, 232, 240)
+        lineHeader.Dock = DockStyle.Bottom
+        lineHeader.Location = New Point(0, 69)
+        lineHeader.Name = "lineHeader"
+        lineHeader.Size = New Size(698, 1)
+        lineHeader.TabIndex = 4
+        '
+        ' pnlFooter
+        '
+        pnlFooter.BackColor = Color.White
+        pnlFooter.Controls.Add(btnSimpan)
+        pnlFooter.Controls.Add(btnBatal)
+        pnlFooter.Controls.Add(lblWajibNote)
+        pnlFooter.Controls.Add(lineFooter)
+        pnlFooter.Dock = DockStyle.Bottom
+        pnlFooter.Location = New Point(1, 623)
+        pnlFooter.Name = "pnlFooter"
+        pnlFooter.Size = New Size(698, 66)
+        pnlFooter.TabIndex = 2
+        '
+        ' lineFooter
+        '
+        lineFooter.BackColor = Color.FromArgb(226, 232, 240)
+        lineFooter.Dock = DockStyle.Top
+        lineFooter.Location = New Point(0, 0)
+        lineFooter.Name = "lineFooter"
+        lineFooter.Size = New Size(698, 1)
+        lineFooter.TabIndex = 0
+        '
+        ' lblWajibNote
+        '
+        lblWajibNote.AutoSize = True
+        lblWajibNote.Font = New Font("Segoe UI", 8.5F)
+        lblWajibNote.ForeColor = Color.FromArgb(100, 116, 139)
+        lblWajibNote.Location = New Point(24, 24)
+        lblWajibNote.Name = "lblWajibNote"
+        lblWajibNote.Size = New Size(220, 15)
+        lblWajibNote.TabIndex = 1
+        lblWajibNote.Text = "ⓘ  Bidang bertanda bintang (*) wajib diisi"
+        '
+        ' btnBatal
+        '
+        btnBatal.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnBatal.BackColor = Color.FromArgb(220, 53, 69)
+        btnBatal.CornerRadius = 8
+        btnBatal.DialogResult = DialogResult.Cancel
+        btnBatal.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnBatal.ForeColor = Color.White
+        btnBatal.Location = New Point(372, 15)
+        btnBatal.Name = "btnBatal"
+        btnBatal.ShowShadow = False
+        btnBatal.Size = New Size(90, 38)
+        btnBatal.TabIndex = 3
+        btnBatal.Text = "Batal"
+        '
+        ' btnSimpan
+        '
+        btnSimpan.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnSimpan.BackColor = Color.FromArgb(0, 70, 132)
+        btnSimpan.CornerRadius = 8
+        btnSimpan.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnSimpan.ForeColor = Color.White
+        btnSimpan.Icon = IconKind.Check
+        btnSimpan.Location = New Point(474, 15)
+        btnSimpan.Name = "btnSimpan"
+        btnSimpan.ShowShadow = False
+        btnSimpan.Size = New Size(202, 38)
+        btnSimpan.TabIndex = 2
+        btnSimpan.Text = "Simpan Data Mahasiswa"
+        '
+        ' pnlBody
+        '
+        pnlBody.AutoScroll = True
+        pnlBody.BackColor = Color.FromArgb(244, 246, 250)
+        pnlBody.Controls.Add(cardStatusAkun)
+        pnlBody.Controls.Add(cardDataUtama)
+        pnlBody.Dock = DockStyle.Fill
+        pnlBody.Location = New Point(1, 71)
+        pnlBody.Name = "pnlBody"
+        pnlBody.Padding = New Padding(20, 14, 20, 14)
+        pnlBody.Size = New Size(698, 552)
+        pnlBody.TabIndex = 1
+        '
+        ' cardDataUtama
+        '
+        cardDataUtama.BackColor = Color.White
+        cardDataUtama.BorderColor = Color.FromArgb(226, 232, 240)
+        cardDataUtama.BorderThickness = 1
+        cardDataUtama.Controls.Add(cmbJalur)
+        cardDataUtama.Controls.Add(lblJalur)
+        cardDataUtama.Controls.Add(numAngkatan)
+        cardDataUtama.Controls.Add(lblAngkatan)
+        cardDataUtama.Controls.Add(cmbKelas)
+        cardDataUtama.Controls.Add(lblKelas)
+        cardDataUtama.Controls.Add(cmbProdi)
+        cardDataUtama.Controls.Add(lblProdi)
+        cardDataUtama.Controls.Add(cmbJurusan)
+        cardDataUtama.Controls.Add(lblJurusan)
+        cardDataUtama.Controls.Add(btnGenerateEmail)
+        cardDataUtama.Controls.Add(txtEmail)
+        cardDataUtama.Controls.Add(lblEmail)
+        cardDataUtama.Controls.Add(btnGenerateNim)
+        cardDataUtama.Controls.Add(txtNim)
+        cardDataUtama.Controls.Add(lblNim)
+        cardDataUtama.Controls.Add(txtNama)
+        cardDataUtama.Controls.Add(lblNama)
+        cardDataUtama.Controls.Add(lblBadge1)
+        cardDataUtama.Controls.Add(lblSec1)
+        cardDataUtama.CornerRadius = 12
+        cardDataUtama.Location = New Point(20, 14)
+        cardDataUtama.Name = "cardDataUtama"
+        cardDataUtama.ShowShadow = False
+        cardDataUtama.Size = New Size(658, 320)
+        cardDataUtama.TabIndex = 0
+        '
+        ' lblSec1
+        '
+        lblSec1.AutoSize = True
+        lblSec1.Font = New Font("Segoe UI", 11.0F, FontStyle.Bold)
+        lblSec1.ForeColor = Color.FromArgb(0, 43, 80)
+        lblSec1.Location = New Point(20, 16)
+        lblSec1.Name = "lblSec1"
+        lblSec1.Size = New Size(130, 20)
+        lblSec1.TabIndex = 0
+        lblSec1.Text = "Data Mahasiswa"
+        '
+        ' lblBadge1
+        '
+        lblBadge1.BackColor = Color.FromArgb(238, 245, 255)
+        lblBadge1.Font = New Font("Segoe UI", 8.0F, FontStyle.Bold)
+        lblBadge1.ForeColor = Color.FromArgb(0, 70, 132)
+        lblBadge1.Location = New Point(536, 15)
+        lblBadge1.Name = "lblBadge1"
+        lblBadge1.Size = New Size(102, 24)
+        lblBadge1.TabIndex = 1
+        lblBadge1.Text = "Bagian 1 dari 2"
+        lblBadge1.TextAlign = ContentAlignment.MiddleCenter
+        '
+        ' lblNama
+        '
+        lblNama.AutoSize = True
+        lblNama.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblNama.ForeColor = Color.FromArgb(0, 70, 132)
+        lblNama.Location = New Point(20, 50)
+        lblNama.Name = "lblNama"
+        lblNama.Size = New Size(100, 15)
+        lblNama.TabIndex = 2
+        lblNama.Text = "Nama Lengkap *"
+        '
+        ' txtNama
+        '
+        txtNama.BackColor = Color.FromArgb(248, 250, 252)
+        txtNama.BorderColor = Color.FromArgb(226, 232, 240)
+        txtNama.CornerRadius = 8
+        txtNama.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtNama.Font = New Font("Segoe UI", 9.5F)
+        txtNama.Location = New Point(20, 68)
+        txtNama.Name = "txtNama"
+        txtNama.PlaceholderText = "Contoh: Ahmad Rizky Pratama"
+        txtNama.Size = New Size(618, 36)
+        txtNama.TabIndex = 3
+        '
+        ' lblNim
+        '
+        lblNim.AutoSize = True
+        lblNim.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblNim.ForeColor = Color.FromArgb(0, 70, 132)
+        lblNim.Location = New Point(20, 114)
+        lblNim.Name = "lblNim"
+        lblNim.Size = New Size(42, 15)
+        lblNim.TabIndex = 4
+        lblNim.Text = "NIM *"
+        '
+        ' txtNim
+        '
+        txtNim.BackColor = Color.FromArgb(248, 250, 252)
+        txtNim.BorderColor = Color.FromArgb(226, 232, 240)
+        txtNim.CornerRadius = 8
+        txtNim.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtNim.Font = New Font("Segoe UI", 9.5F)
+        txtNim.Location = New Point(20, 132)
+        txtNim.Name = "txtNim"
+        txtNim.PlaceholderText = "2507411010"
+        txtNim.Size = New Size(220, 36)
+        txtNim.TabIndex = 5
+        '
+        ' btnGenerateNim
+        '
+        btnGenerateNim.BackColor = Color.FromArgb(238, 245, 255)
+        btnGenerateNim.BorderColor = Color.FromArgb(186, 215, 242)
+        btnGenerateNim.BorderThickness = 1
+        btnGenerateNim.CornerRadius = 8
+        btnGenerateNim.Font = New Font("Segoe UI", 8.25F, FontStyle.Bold)
+        btnGenerateNim.ForeColor = Color.FromArgb(0, 70, 132)
+        btnGenerateNim.Icon = IconKind.Refresh
+        btnGenerateNim.Location = New Point(246, 132)
+        btnGenerateNim.Name = "btnGenerateNim"
+        btnGenerateNim.ShowShadow = False
+        btnGenerateNim.Size = New Size(74, 36)
+        btnGenerateNim.TabIndex = 6
+        btnGenerateNim.Text = "Auto"
+        '
+        ' lblEmail
+        '
+        lblEmail.AutoSize = True
+        lblEmail.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblEmail.ForeColor = Color.FromArgb(0, 70, 132)
+        lblEmail.Location = New Point(338, 114)
+        lblEmail.Name = "lblEmail"
+        lblEmail.Size = New Size(40, 15)
+        lblEmail.TabIndex = 7
+        lblEmail.Text = "Email"
+        '
+        ' txtEmail
+        '
+        txtEmail.BackColor = Color.FromArgb(248, 250, 252)
+        txtEmail.BorderColor = Color.FromArgb(226, 232, 240)
+        txtEmail.CornerRadius = 8
+        txtEmail.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtEmail.Font = New Font("Segoe UI", 9.5F)
+        txtEmail.Location = New Point(338, 132)
+        txtEmail.Name = "txtEmail"
+        txtEmail.PlaceholderText = "nama.tik25@stu.pnj.ac.id"
+        txtEmail.Size = New Size(220, 36)
+        txtEmail.TabIndex = 8
+        '
+        ' btnGenerateEmail
+        '
+        btnGenerateEmail.BackColor = Color.FromArgb(238, 245, 255)
+        btnGenerateEmail.BorderColor = Color.FromArgb(186, 215, 242)
+        btnGenerateEmail.BorderThickness = 1
+        btnGenerateEmail.CornerRadius = 8
+        btnGenerateEmail.Font = New Font("Segoe UI", 8.25F, FontStyle.Bold)
+        btnGenerateEmail.ForeColor = Color.FromArgb(0, 70, 132)
+        btnGenerateEmail.Icon = IconKind.Refresh
+        btnGenerateEmail.Location = New Point(564, 132)
+        btnGenerateEmail.Name = "btnGenerateEmail"
+        btnGenerateEmail.ShowShadow = False
+        btnGenerateEmail.Size = New Size(74, 36)
+        btnGenerateEmail.TabIndex = 9
+        btnGenerateEmail.Text = "Auto"
+        '
         ' lblJurusan
-        ' 
-        lblJurusan.Anchor = AnchorStyles.Left
+        '
         lblJurusan.AutoSize = True
+        lblJurusan.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblJurusan.ForeColor = Color.FromArgb(0, 70, 132)
+        lblJurusan.Location = New Point(20, 178)
         lblJurusan.Name = "lblJurusan"
-        lblJurusan.TabIndex = 0
+        lblJurusan.Size = New Size(60, 15)
+        lblJurusan.TabIndex = 10
         lblJurusan.Text = "Jurusan *"
-        ' 
+        '
         ' cmbJurusan
-        ' 
-        cmbJurusan.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        '
         cmbJurusan.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbJurusan.Font = New Font("Segoe UI", 9.5F)
+        cmbJurusan.Location = New Point(20, 198)
         cmbJurusan.Name = "cmbJurusan"
-        cmbJurusan.TabIndex = 1
-        ' 
+        cmbJurusan.Size = New Size(300, 24)
+        cmbJurusan.TabIndex = 11
+        '
         ' lblProdi
-        ' 
-        lblProdi.Anchor = AnchorStyles.Left
+        '
         lblProdi.AutoSize = True
+        lblProdi.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblProdi.ForeColor = Color.FromArgb(0, 70, 132)
+        lblProdi.Location = New Point(338, 178)
         lblProdi.Name = "lblProdi"
-        lblProdi.TabIndex = 2
+        lblProdi.Size = New Size(96, 15)
+        lblProdi.TabIndex = 12
         lblProdi.Text = "Program Studi *"
-        ' 
+        '
         ' cmbProdi
-        ' 
-        cmbProdi.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        '
         cmbProdi.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbProdi.Font = New Font("Segoe UI", 9.5F)
+        cmbProdi.Location = New Point(338, 198)
         cmbProdi.Name = "cmbProdi"
-        cmbProdi.TabIndex = 3
-        ' 
+        cmbProdi.Size = New Size(300, 24)
+        cmbProdi.TabIndex = 13
+        '
         ' lblKelas
-        ' 
-        lblKelas.Anchor = AnchorStyles.Left
+        '
         lblKelas.AutoSize = True
+        lblKelas.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblKelas.ForeColor = Color.FromArgb(0, 70, 132)
+        lblKelas.Location = New Point(20, 242)
         lblKelas.Name = "lblKelas"
-        lblKelas.TabIndex = 4
+        lblKelas.Size = New Size(46, 15)
+        lblKelas.TabIndex = 14
         lblKelas.Text = "Kelas *"
-        ' 
+        '
         ' cmbKelas
-        ' 
-        cmbKelas.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        '
         cmbKelas.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbKelas.Font = New Font("Segoe UI", 9.5F)
+        cmbKelas.Location = New Point(20, 262)
         cmbKelas.Name = "cmbKelas"
-        cmbKelas.TabIndex = 5
-        ' 
+        cmbKelas.Size = New Size(220, 24)
+        cmbKelas.TabIndex = 15
+        '
         ' lblAngkatan
-        ' 
-        lblAngkatan.Anchor = AnchorStyles.Left
+        '
         lblAngkatan.AutoSize = True
+        lblAngkatan.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblAngkatan.ForeColor = Color.FromArgb(0, 70, 132)
+        lblAngkatan.Location = New Point(256, 242)
         lblAngkatan.Name = "lblAngkatan"
-        lblAngkatan.TabIndex = 6
+        lblAngkatan.Size = New Size(68, 15)
+        lblAngkatan.TabIndex = 16
         lblAngkatan.Text = "Angkatan *"
-        ' 
+        '
         ' numAngkatan
-        ' 
-        numAngkatan.Anchor = AnchorStyles.Left
+        '
+        numAngkatan.Font = New Font("Segoe UI", 9.5F)
+        numAngkatan.Location = New Point(256, 262)
         numAngkatan.Maximum = New Decimal(New Integer() {2100, 0, 0, 0})
         numAngkatan.Minimum = New Decimal(New Integer() {2000, 0, 0, 0})
         numAngkatan.Name = "numAngkatan"
-        numAngkatan.Size = New Size(120, 22)
-        numAngkatan.TabIndex = 7
-        numAngkatan.Value = New Decimal(New Integer() {2024, 0, 0, 0})
-        ' 
+        numAngkatan.Size = New Size(110, 24)
+        numAngkatan.TabIndex = 17
+        numAngkatan.Value = New Decimal(New Integer() {2025, 0, 0, 0})
+        '
         ' lblJalur
-        ' 
-        lblJalur.Anchor = AnchorStyles.Left
+        '
         lblJalur.AutoSize = True
+        lblJalur.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblJalur.ForeColor = Color.FromArgb(0, 70, 132)
+        lblJalur.Location = New Point(382, 242)
         lblJalur.Name = "lblJalur"
-        lblJalur.TabIndex = 8
+        lblJalur.Size = New Size(82, 15)
+        lblJalur.TabIndex = 18
         lblJalur.Text = "Jalur Masuk *"
-        ' 
+        '
         ' cmbJalur
-        ' 
-        cmbJalur.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        '
         cmbJalur.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbJalur.Font = New Font("Segoe UI", 9.5F)
+        cmbJalur.Location = New Point(382, 262)
         cmbJalur.Name = "cmbJalur"
-        cmbJalur.TabIndex = 9
-        ' 
-        ' lblNim
-        ' 
-        lblNim.Anchor = AnchorStyles.Left
-        lblNim.AutoSize = True
-        lblNim.Name = "lblNim"
-        lblNim.TabIndex = 10
-        lblNim.Text = "NIM *"
-        ' 
-        ' pnlNim
-        ' 
-        pnlNim.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        pnlNim.Controls.Add(btnGenerateNim)
-        pnlNim.Controls.Add(txtNim)
-        pnlNim.Location = New Point(133, 183)
-        pnlNim.Name = "pnlNim"
-        pnlNim.Size = New Size(356, 30)
-        pnlNim.TabIndex = 11
-        ' 
-        ' txtNim
-        ' 
-        txtNim.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        txtNim.Location = New Point(0, 4)
-        txtNim.MaxLength = 20
-        txtNim.Name = "txtNim"
-        txtNim.Size = New Size(230, 22)
-        txtNim.TabIndex = 0
-        ' 
-        ' btnGenerateNim
-        ' 
-        btnGenerateNim.Anchor = AnchorStyles.Right
-        btnGenerateNim.BackColor = Color.FromArgb(0, 70, 132)
-        btnGenerateNim.Font = New Font("Arial", 8.5F, FontStyle.Bold)
-        btnGenerateNim.ForeColor = Color.White
-        btnGenerateNim.Icon = IconKind.Refresh
-        btnGenerateNim.Location = New Point(236, 1)
-        btnGenerateNim.Name = "btnGenerateNim"
-        btnGenerateNim.Size = New Size(120, 28)
-        btnGenerateNim.TabIndex = 1
-        btnGenerateNim.Text = "Auto NIM"
-        ' 
-        ' lblNama
-        ' 
-        lblNama.Anchor = AnchorStyles.Left
-        lblNama.AutoSize = True
-        lblNama.Name = "lblNama"
-        lblNama.TabIndex = 12
-        lblNama.Text = "Nama Lengkap *"
-        ' 
-        ' txtNama
-        ' 
-        txtNama.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        txtNama.MaxLength = 100
-        txtNama.Name = "txtNama"
-        txtNama.TabIndex = 13
-        ' 
-        ' lblEmail
-        ' 
-        lblEmail.Anchor = AnchorStyles.Left
-        lblEmail.AutoSize = True
-        lblEmail.Name = "lblEmail"
-        lblEmail.TabIndex = 14
-        lblEmail.Text = "Email"
-        ' 
-        ' pnlEmail
-        ' 
-        pnlEmail.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        pnlEmail.Controls.Add(btnGenerateEmail)
-        pnlEmail.Controls.Add(txtEmail)
-        pnlEmail.Location = New Point(133, 255)
-        pnlEmail.Name = "pnlEmail"
-        pnlEmail.Size = New Size(356, 30)
-        pnlEmail.TabIndex = 15
-        ' 
-        ' txtEmail
-        ' 
-        txtEmail.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        txtEmail.Location = New Point(0, 4)
-        txtEmail.MaxLength = 100
-        txtEmail.Name = "txtEmail"
-        txtEmail.Size = New Size(230, 22)
-        txtEmail.TabIndex = 0
-        ' 
-        ' btnGenerateEmail
-        ' 
-        btnGenerateEmail.Anchor = AnchorStyles.Right
-        btnGenerateEmail.BackColor = Color.FromArgb(0, 70, 132)
-        btnGenerateEmail.Font = New Font("Arial", 8.5F, FontStyle.Bold)
-        btnGenerateEmail.ForeColor = Color.White
-        btnGenerateEmail.Icon = IconKind.Refresh
-        btnGenerateEmail.Location = New Point(236, 1)
-        btnGenerateEmail.Name = "btnGenerateEmail"
-        btnGenerateEmail.Size = New Size(120, 28)
-        btnGenerateEmail.TabIndex = 1
-        btnGenerateEmail.Text = "Auto Email"
-        ' 
-        ' lblStatusMhs
-        ' 
-        lblStatusMhs.Anchor = AnchorStyles.Left
-        lblStatusMhs.AutoSize = True
-        lblStatusMhs.Name = "lblStatusMhs"
-        lblStatusMhs.TabIndex = 16
-        lblStatusMhs.Text = "Status Studi"
-        ' 
-        ' cmbStatusMhs
-        ' 
-        cmbStatusMhs.Anchor = AnchorStyles.Left
-        cmbStatusMhs.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbStatusMhs.Items.AddRange(New Object() {"Aktif", "Cuti", "Lulus", "Nonaktif"})
-        cmbStatusMhs.Name = "cmbStatusMhs"
-        cmbStatusMhs.Size = New Size(160, 24)
-        cmbStatusMhs.TabIndex = 17
-        ' 
+        cmbJalur.Size = New Size(256, 24)
+        cmbJalur.TabIndex = 19
+        '
+        ' cardStatusAkun
+        '
+        cardStatusAkun.BackColor = Color.White
+        cardStatusAkun.BorderColor = Color.FromArgb(226, 232, 240)
+        cardStatusAkun.BorderThickness = 1
+        cardStatusAkun.Controls.Add(lblInfoPassword)
+        cardStatusAkun.Controls.Add(btnGeneratePassword)
+        cardStatusAkun.Controls.Add(txtPassword)
+        cardStatusAkun.Controls.Add(lblPassword)
+        cardStatusAkun.Controls.Add(cmbStatusMhs)
+        cardStatusAkun.Controls.Add(lblStatusMhs)
+        cardStatusAkun.Controls.Add(statusAkun)
+        cardStatusAkun.Controls.Add(lblStatusAkun)
+        cardStatusAkun.Controls.Add(lblBadge2)
+        cardStatusAkun.Controls.Add(lblSec2)
+        cardStatusAkun.CornerRadius = 12
+        cardStatusAkun.Location = New Point(20, 348)
+        cardStatusAkun.Name = "cardStatusAkun"
+        cardStatusAkun.ShowShadow = False
+        cardStatusAkun.Size = New Size(658, 212)
+        cardStatusAkun.TabIndex = 1
+        '
+        ' lblSec2
+        '
+        lblSec2.AutoSize = True
+        lblSec2.Font = New Font("Segoe UI", 11.0F, FontStyle.Bold)
+        lblSec2.ForeColor = Color.FromArgb(0, 43, 80)
+        lblSec2.Location = New Point(20, 16)
+        lblSec2.Name = "lblSec2"
+        lblSec2.Size = New Size(200, 20)
+        lblSec2.TabIndex = 0
+        lblSec2.Text = "Status & Kredensial Akun"
+        '
+        ' lblBadge2
+        '
+        lblBadge2.BackColor = Color.FromArgb(238, 245, 255)
+        lblBadge2.Font = New Font("Segoe UI", 8.0F, FontStyle.Bold)
+        lblBadge2.ForeColor = Color.FromArgb(0, 70, 132)
+        lblBadge2.Location = New Point(536, 15)
+        lblBadge2.Name = "lblBadge2"
+        lblBadge2.Size = New Size(102, 24)
+        lblBadge2.TabIndex = 1
+        lblBadge2.Text = "Bagian 2 dari 2"
+        lblBadge2.TextAlign = ContentAlignment.MiddleCenter
+        '
         ' lblStatusAkun
-        ' 
-        lblStatusAkun.Anchor = AnchorStyles.Left
+        '
         lblStatusAkun.AutoSize = True
+        lblStatusAkun.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblStatusAkun.ForeColor = Color.FromArgb(0, 70, 132)
+        lblStatusAkun.Location = New Point(20, 48)
         lblStatusAkun.Name = "lblStatusAkun"
-        lblStatusAkun.TabIndex = 18
-        lblStatusAkun.Text = "Status Akun"
-        ' 
-        ' cmbStatusAkun
-        ' 
-        cmbStatusAkun.Anchor = AnchorStyles.Left
-        cmbStatusAkun.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbStatusAkun.Items.AddRange(New Object() {"Aktif", "Nonaktif"})
-        cmbStatusAkun.Name = "cmbStatusAkun"
-        cmbStatusAkun.Size = New Size(160, 24)
-        cmbStatusAkun.TabIndex = 19
-        ' 
+        lblStatusAkun.Size = New Size(82, 15)
+        lblStatusAkun.TabIndex = 2
+        lblStatusAkun.Text = "Status Akun *"
+        '
+        ' statusAkun
+        '
+        statusAkun.BackColor = Color.White
+        statusAkun.Location = New Point(20, 68)
+        statusAkun.Name = "statusAkun"
+        statusAkun.SelectedStatus = "aktif"
+        statusAkun.Size = New Size(618, 42)
+        statusAkun.TabIndex = 3
+        '
+        ' lblStatusMhs
+        '
+        lblStatusMhs.AutoSize = True
+        lblStatusMhs.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblStatusMhs.ForeColor = Color.FromArgb(0, 70, 132)
+        lblStatusMhs.Location = New Point(20, 122)
+        lblStatusMhs.Name = "lblStatusMhs"
+        lblStatusMhs.Size = New Size(76, 15)
+        lblStatusMhs.TabIndex = 4
+        lblStatusMhs.Text = "Status Studi"
+        '
+        ' cmbStatusMhs
+        '
+        cmbStatusMhs.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbStatusMhs.Font = New Font("Segoe UI", 9.5F)
+        cmbStatusMhs.Items.AddRange(New Object() {"Aktif", "Cuti", "Lulus", "Nonaktif"})
+        cmbStatusMhs.Location = New Point(20, 144)
+        cmbStatusMhs.Name = "cmbStatusMhs"
+        cmbStatusMhs.Size = New Size(220, 24)
+        cmbStatusMhs.TabIndex = 5
+        '
         ' lblPassword
-        ' 
-        lblPassword.Anchor = AnchorStyles.Left
+        '
         lblPassword.AutoSize = True
+        lblPassword.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblPassword.ForeColor = Color.FromArgb(0, 70, 132)
+        lblPassword.Location = New Point(256, 122)
         lblPassword.Name = "lblPassword"
-        lblPassword.TabIndex = 20
+        lblPassword.Size = New Size(64, 15)
+        lblPassword.TabIndex = 6
         lblPassword.Text = "Password"
-        ' 
-        ' pnlPassword
-        ' 
-        pnlPassword.Controls.Add(txtPassword)
-        pnlPassword.Controls.Add(btnTogglePassword)
-        pnlPassword.Controls.Add(btnGeneratePassword)
-        pnlPassword.Dock = DockStyle.Fill
-        pnlPassword.Location = New Point(133, 363)
-        pnlPassword.Margin = New Padding(3, 3, 3, 3)
-        pnlPassword.Name = "pnlPassword"
-        pnlPassword.Size = New Size(356, 30)
-        pnlPassword.TabIndex = 21
-        ' 
+        '
         ' txtPassword
-        ' 
-        txtPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        txtPassword.Location = New Point(0, 4)
-        txtPassword.MaxLength = 50
+        '
+        txtPassword.BackColor = Color.FromArgb(248, 250, 252)
+        txtPassword.BorderColor = Color.FromArgb(226, 232, 240)
+        txtPassword.CornerRadius = 8
+        txtPassword.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtPassword.Font = New Font("Segoe UI", 9.5F)
+        txtPassword.Icon = IconKind.Lock
+        txtPassword.IsPassword = True
+        txtPassword.Location = New Point(256, 140)
         txtPassword.Name = "txtPassword"
-        txtPassword.Size = New Size(196, 22)
-        txtPassword.TabIndex = 0
-        txtPassword.UseSystemPasswordChar = False
-        ' 
-        ' btnTogglePassword
-        ' 
-        btnTogglePassword.Anchor = AnchorStyles.Right
-        btnTogglePassword.BackColor = Color.FromArgb(240, 243, 246)
-        btnTogglePassword.FlatStyle = FlatStyle.Flat
-        btnTogglePassword.FlatAppearance.BorderColor = Color.FromArgb(210, 215, 220)
-        btnTogglePassword.Font = New Font("Segoe UI", 8.5F)
-        btnTogglePassword.ForeColor = Color.FromArgb(50, 50, 50)
-        btnTogglePassword.Location = New Point(200, 1)
-        btnTogglePassword.Name = "btnTogglePassword"
-        btnTogglePassword.Size = New Size(32, 28)
-        btnTogglePassword.TabIndex = 1
-        btnTogglePassword.Text = "👁"
-        btnTogglePassword.UseVisualStyleBackColor = False
-        ' 
+        txtPassword.PlaceholderText = "Minimal 6 karakter"
+        txtPassword.ShowTogglePassword = True
+        txtPassword.Size = New Size(276, 36)
+        txtPassword.TabIndex = 7
+        '
         ' btnGeneratePassword
-        ' 
-        btnGeneratePassword.Anchor = AnchorStyles.Right
-        btnGeneratePassword.BackColor = Color.FromArgb(0, 70, 132)
-        btnGeneratePassword.Font = New Font("Arial", 8.5F, FontStyle.Bold)
-        btnGeneratePassword.ForeColor = Color.White
+        '
+        btnGeneratePassword.BackColor = Color.FromArgb(238, 245, 255)
+        btnGeneratePassword.BorderColor = Color.FromArgb(186, 215, 242)
+        btnGeneratePassword.BorderThickness = 1
+        btnGeneratePassword.CornerRadius = 8
+        btnGeneratePassword.Font = New Font("Segoe UI", 8.25F, FontStyle.Bold)
+        btnGeneratePassword.ForeColor = Color.FromArgb(0, 70, 132)
         btnGeneratePassword.Icon = IconKind.Refresh
-        btnGeneratePassword.Location = New Point(236, 1)
+        btnGeneratePassword.Location = New Point(538, 140)
         btnGeneratePassword.Name = "btnGeneratePassword"
-        btnGeneratePassword.Size = New Size(120, 28)
-        btnGeneratePassword.TabIndex = 2
+        btnGeneratePassword.ShowShadow = False
+        btnGeneratePassword.Size = New Size(100, 36)
+        btnGeneratePassword.TabIndex = 8
         btnGeneratePassword.Text = "Auto Pass"
-        ' 
+        '
         ' lblInfoPassword
-        ' 
-        lblInfoPassword.Dock = DockStyle.Fill
-        lblInfoPassword.Font = New Font("Arial", 8.25F, FontStyle.Italic)
-        lblInfoPassword.ForeColor = Color.FromArgb(110, 110, 110)
+        '
+        lblInfoPassword.AutoSize = False
+        lblInfoPassword.Font = New Font("Segoe UI", 8.0F, FontStyle.Italic)
+        lblInfoPassword.ForeColor = Color.FromArgb(100, 116, 139)
+        lblInfoPassword.Location = New Point(256, 180)
         lblInfoPassword.Name = "lblInfoPassword"
-        lblInfoPassword.TabIndex = 22
-        lblInfoPassword.Text = "Kosongkan untuk memakai password bawaan: password123"
-        ' 
-        ' pnlTombol
-        ' 
-        pnlTombol.Controls.Add(btnBatal)
-        pnlTombol.Controls.Add(btnSimpan)
-        pnlTombol.Dock = DockStyle.Bottom
-        pnlTombol.Location = New Point(24, 550)
-        pnlTombol.Name = "pnlTombol"
-        pnlTombol.Size = New Size(472, 46)
-        pnlTombol.TabIndex = 3
-        ' 
-        ' btnBatal
-        ' 
-        btnBatal.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnBatal.BackColor = Color.FromArgb(96, 106, 119)
-        btnBatal.DialogResult = DialogResult.Cancel
-        btnBatal.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnBatal.ForeColor = Color.White
-        btnBatal.Location = New Point(232, 6)
-        btnBatal.Name = "btnBatal"
-        btnBatal.Size = New Size(110, 36)
-        btnBatal.TabIndex = 1
-        btnBatal.Icon = IconKind.Cancel
-        btnBatal.Text = "Batal"
-        ' 
-        ' btnSimpan
-        ' 
-        btnSimpan.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnSimpan.BackColor = Color.FromArgb(0, 70, 132)
-        btnSimpan.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnSimpan.ForeColor = Color.White
-        btnSimpan.Location = New Point(352, 6)
-        btnSimpan.Name = "btnSimpan"
-        btnSimpan.Size = New Size(120, 36)
-        btnSimpan.TabIndex = 0
-        btnSimpan.Icon = IconKind.Save
-        btnSimpan.Text = "Simpan"
-        ' 
+        lblInfoPassword.Size = New Size(382, 22)
+        lblInfoPassword.TabIndex = 9
+        lblInfoPassword.Text = "Password otomatis dibuat. Anda dapat menyalin atau mengubahnya."
+        '
         ' FormMahasiswa
-        ' 
+        '
         AcceptButton = btnSimpan
-        AutoScaleDimensions = New SizeF(7F, 16F)
+        AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.White
+        BackColor = Color.FromArgb(244, 246, 250)
         CancelButton = btnBatal
-        ClientSize = New Size(540, 630)
-        Controls.Add(tblForm)
-        Controls.Add(pnlTombol)
-        Controls.Add(lblSubjudul)
-        Controls.Add(lblJudul)
-        Font = New Font("Arial", 9.75F)
-        FormBorderStyle = FormBorderStyle.FixedDialog
+        ClientSize = New Size(700, 690)
+        Controls.Add(pnlBody)
+        Controls.Add(pnlFooter)
+        Controls.Add(pnlHeader)
+        Font = New Font("Segoe UI", 9.25F)
+        FormBorderStyle = FormBorderStyle.None
         MaximizeBox = False
         MinimizeBox = False
         Name = "FormMahasiswa"
-        Padding = New Padding(24, 20, 24, 20)
+        Padding = New Padding(1)
         ShowInTaskbar = False
         StartPosition = FormStartPosition.CenterParent
-        Text = "Akun Mahasiswa"
-        tblForm.ResumeLayout(False)
-        tblForm.PerformLayout()
+        Text = "Formulir Akun Mahasiswa"
+        pnlHeader.ResumeLayout(False)
+        pnlHeader.PerformLayout()
+        pnlFooter.ResumeLayout(False)
+        pnlFooter.PerformLayout()
+        pnlBody.ResumeLayout(False)
+        cardDataUtama.ResumeLayout(False)
+        cardDataUtama.PerformLayout()
+        cardStatusAkun.ResumeLayout(False)
+        cardStatusAkun.PerformLayout()
         CType(numAngkatan, ComponentModel.ISupportInitialize).EndInit()
-        pnlNim.ResumeLayout(False)
-        pnlNim.PerformLayout()
-        pnlEmail.ResumeLayout(False)
-        pnlEmail.PerformLayout()
-        pnlTombol.ResumeLayout(False)
         ResumeLayout(False)
     End Sub
 
+    Friend WithEvents pnlHeader As Panel
+    Friend WithEvents pnlAccent As Panel
     Friend WithEvents lblJudul As Label
     Friend WithEvents lblSubjudul As Label
-    Friend WithEvents tblForm As TableLayoutPanel
+    Friend WithEvents btnClose As Button
+    Friend WithEvents lineHeader As Panel
+    Friend WithEvents pnlFooter As Panel
+    Friend WithEvents lineFooter As Panel
+    Friend WithEvents lblWajibNote As Label
+    Friend WithEvents btnBatal As RoundedButton
+    Friend WithEvents btnSimpan As RoundedButton
+    Friend WithEvents pnlBody As Panel
+    Friend WithEvents cardDataUtama As RoundedPanel
+    Friend WithEvents lblSec1 As Label
+    Friend WithEvents lblBadge1 As Label
+    Friend WithEvents lblNama As Label
+    Friend WithEvents txtNama As ModernInputBox
+    Friend WithEvents lblNim As Label
+    Friend WithEvents txtNim As ModernInputBox
+    Friend WithEvents btnGenerateNim As RoundedButton
+    Friend WithEvents lblEmail As Label
+    Friend WithEvents txtEmail As ModernInputBox
+    Friend WithEvents btnGenerateEmail As RoundedButton
     Friend WithEvents lblJurusan As Label
     Friend WithEvents cmbJurusan As ComboBox
     Friend WithEvents lblProdi As Label
@@ -484,28 +683,16 @@ Partial Class FormMahasiswa
     Friend WithEvents numAngkatan As NumericUpDown
     Friend WithEvents lblJalur As Label
     Friend WithEvents cmbJalur As ComboBox
-    Friend WithEvents lblNim As Label
-    Friend WithEvents pnlNim As Panel
-    Friend WithEvents txtNim As TextBox
-    Friend WithEvents btnGenerateNim As RoundedButton
-    Friend WithEvents lblNama As Label
-    Friend WithEvents txtNama As TextBox
-    Friend WithEvents lblEmail As Label
-    Friend WithEvents pnlEmail As Panel
-    Friend WithEvents txtEmail As TextBox
-    Friend WithEvents btnGenerateEmail As RoundedButton
+    Friend WithEvents cardStatusAkun As RoundedPanel
+    Friend WithEvents lblSec2 As Label
+    Friend WithEvents lblBadge2 As Label
+    Friend WithEvents lblStatusAkun As Label
+    Friend WithEvents statusAkun As StatusSelector
     Friend WithEvents lblStatusMhs As Label
     Friend WithEvents cmbStatusMhs As ComboBox
-    Friend WithEvents lblStatusAkun As Label
-    Friend WithEvents cmbStatusAkun As ComboBox
     Friend WithEvents lblPassword As Label
-    Friend WithEvents pnlPassword As Panel
-    Friend WithEvents txtPassword As TextBox
-    Friend WithEvents btnTogglePassword As Button
+    Friend WithEvents txtPassword As ModernInputBox
     Friend WithEvents btnGeneratePassword As RoundedButton
     Friend WithEvents lblInfoPassword As Label
-    Friend WithEvents pnlTombol As Panel
-    Friend WithEvents btnBatal As RoundedButton
-    Friend WithEvents btnSimpan As RoundedButton
 
 End Class

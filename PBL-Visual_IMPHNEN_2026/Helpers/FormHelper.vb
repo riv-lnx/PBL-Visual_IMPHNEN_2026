@@ -1,8 +1,50 @@
+Imports System.Runtime.InteropServices
+
 ''' <summary>
-''' Fungsi umum untuk Form: dialog pesan seragam dan fullscreen.
+''' Fungsi umum untuk Form: dialog pesan seragam, helper modal modern (drag & border), dan fullscreen.
 ''' Gunakan ini, bukan MessageBox.Show(...) langsung, agar judul dan ikon konsisten.
 ''' </summary>
 Public Module FormHelper
+
+    <DllImport("user32.dll")>
+    Private Function ReleaseCapture() As Boolean
+    End Function
+
+    <DllImport("user32.dll")>
+    Private Function SendMessage(hWnd As IntPtr, msg As Integer, wParam As Integer, lParam As Integer) As IntPtr
+    End Function
+
+    Private Const WM_NCLBUTTONDOWN As Integer = &HA1
+    Private Const HTCAPTION As Integer = 2
+
+    ''' <summary>
+    ''' Mengaktifkan drag jendela pada header modal tanpa border (FormBorderStyle.None),
+    ''' serta menutup form saat tombol Escape ditekan.
+    ''' </summary>
+    Public Sub SetupModernModal(form As Form, ParamArray dragControls() As Control)
+        If form Is Nothing Then Return
+        form.KeyPreview = True
+        AddHandler form.KeyDown, Sub(s, e)
+                                     If e.KeyCode = Keys.Escape Then
+                                         form.DialogResult = DialogResult.Cancel
+                                         form.Close()
+                                     End If
+                                 End Sub
+        AddHandler form.Paint, Sub(s, e)
+                                   Using pen As New Pen(Color.FromArgb(203, 213, 225), 1)
+                                       e.Graphics.DrawRectangle(pen, 0, 0, form.ClientSize.Width - 1, form.ClientSize.Height - 1)
+                                   End Using
+                               End Sub
+        For Each ctrl In dragControls
+            If ctrl Is Nothing Then Continue For
+            AddHandler ctrl.MouseDown, Sub(s, e)
+                                           If e.Button = MouseButtons.Left Then
+                                               ReleaseCapture()
+                                               SendMessage(form.Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0)
+                                           End If
+                                       End Sub
+        Next
+    End Sub
 
 #Region "Dialog Pesan"
 

@@ -24,6 +24,13 @@ Public Class FormPengampuan
 
         _dataLama = data
         _isNew = (data Is Nothing)
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        FormHelper.SetupModernModal(Me, pnlHeader, lblJudul, lblSubjudul)
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
+        DialogResult = DialogResult.Cancel
+        Close()
     End Sub
 
     Private Sub FormPengampuan_Load(sender As Object, e As EventArgs) Handles MyBase.Load

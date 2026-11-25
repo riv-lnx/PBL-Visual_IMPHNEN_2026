@@ -51,14 +51,15 @@ Partial Class HeaderControl
         ' lblPeriod
         ' 
         lblPeriod.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        lblPeriod.Font = New Font("Arial", 9.0F)
-        lblPeriod.ForeColor = Color.FromArgb(CByte(96), CByte(106), CByte(119))
-        lblPeriod.Location = New Point(398, 26)
+        lblPeriod.BackColor = Color.FromArgb(238, 245, 255)
+        lblPeriod.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblPeriod.ForeColor = Color.FromArgb(0, 70, 132)
+        lblPeriod.Location = New Point(488, 22)
         lblPeriod.Name = "lblPeriod"
-        lblPeriod.Size = New Size(350, 20)
+        lblPeriod.Size = New Size(256, 28)
         lblPeriod.TabIndex = 2
         lblPeriod.Text = "Periode"
-        lblPeriod.TextAlign = ContentAlignment.MiddleRight
+        lblPeriod.TextAlign = ContentAlignment.MiddleCenter
         ' 
         ' avatarUser
         ' 

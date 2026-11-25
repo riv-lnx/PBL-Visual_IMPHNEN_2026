@@ -5,6 +5,7 @@ Public Class HeaderControl
 
     Public Sub New()
         InitializeComponent()
+        RoundedHelper.ApplyRegion(lblPeriod, 10)
     End Sub
 
     ''' <summary>Dipanggil kerangka setiap berpindah halaman.</summary>

@@ -1,11 +1,19 @@
 ''' <summary>
-''' Halaman Hasil EDOM Admin: menampilkan daftar rekapitulasi penilaian tingkat Dosen
-''' (NIP, Nama Dosen, Jurusan, Jumlah Pengampuan, Total Responden, dan Rata-rata Skor).
-''' Dilengkapi tombol aksi "Lihat Detail" untuk membuka rincian per mata kuliah/kelas yang diampu.
+''' Halaman Hasil EDOM Admin bergaya modern seragam dengan Manajemen Akun:
+''' 3 KPI StatCard di atas dan satu card putih terpadu berisi pencarian, filter minimal,
+''' tabel 2 baris dengan status dot-pill, tombol Lihat Detail, dan paginasi.
 ''' </summary>
 Public Class HasilEdomAdminPage
 
-    Private _daftarRingkasan As New List(Of RingkasanDosenHasilEdomModel)()
+    Private _allRingkasan As New List(Of RingkasanDosenHasilEdomModel)()
+    Private _filteredRingkasan As New List(Of RingkasanDosenHasilEdomModel)()
+
+    Private _currentPage As Integer = 1
+    Private Const PageSize As Integer = 10
+
+    Private _sortMode As String = "Skor Tertinggi"
+    Private _filterStatusEdom As String = "Semua"
+    Private _filterKonfirmasi As String = "Semua"
 
 #Region "Konstruktor & Inisialisasi"
 
@@ -16,46 +24,34 @@ Public Class HasilEdomAdminPage
 
     Private Sub SetupGridColumns()
         gridHasil.Columns.Clear()
-        gridHasil.Columns.Add("colNo", "No")
-        gridHasil.Columns.Add("colNip", "NIP")
-        gridHasil.Columns.Add("colDosen", "Nama Dosen")
-        gridHasil.Columns.Add("colJurusan", "Jurusan & Program Studi")
-        gridHasil.Columns.Add("colPengampuan", "Pengampuan")
-        gridHasil.Columns.Add("colStatusIsi", "Status EDOM")
-        gridHasil.Columns.Add("colStatusKirim", "Status Konfirmasi")
-        gridHasil.Columns.Add("colSkor", "Rata-Rata Skor")
+        gridHasil.Columns.Add("colDosenNip", "DOSEN & NIP")
+        gridHasil.Columns.Add("colJurusan", "JURUSAN & PRODI")
+        gridHasil.Columns.Add("colPengampuan", "KELAS & RESPONDEN")
+        gridHasil.Columns.Add("colStatusIsi", "STATUS EDOM")
+        gridHasil.Columns.Add("colStatusKirim", "KONFIRMASI")
+        gridHasil.Columns.Add("colSkor", "RATA-RATA")
+        gridHasil.Columns.Add("colDetail", "DETAIL")
 
-        ' Kolom Tombol Aksi
-        Dim colAksi As New DataGridViewButtonColumn With {
-            .Name = "colAksi",
-            .HeaderText = "Aksi",
-            .Text = "Lihat Detail",
-            .UseColumnTextForButtonValue = True,
-            .FlatStyle = FlatStyle.Flat
-        }
-        gridHasil.Columns.Add(colAksi)
-
-        gridHasil.Columns("colNo").FillWeight = 4
-        gridHasil.Columns("colNip").FillWeight = 11
-        gridHasil.Columns("colDosen").FillWeight = 18
-        gridHasil.Columns("colJurusan").FillWeight = 20
-        gridHasil.Columns("colPengampuan").FillWeight = 9
-        gridHasil.Columns("colStatusIsi").FillWeight = 13
-        gridHasil.Columns("colStatusKirim").FillWeight = 13
+        gridHasil.Columns("colDosenNip").FillWeight = 24
+        gridHasil.Columns("colJurusan").FillWeight = 22
+        gridHasil.Columns("colPengampuan").FillWeight = 14
+        gridHasil.Columns("colStatusIsi").FillWeight = 14
+        gridHasil.Columns("colStatusKirim").FillWeight = 14
         gridHasil.Columns("colSkor").FillWeight = 9
-        gridHasil.Columns("colAksi").FillWeight = 9
+        gridHasil.Columns("colDetail").FillWeight = 10
 
-        gridHasil.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-        gridHasil.Columns("colPengampuan").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridHasil.Columns("colStatusIsi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridHasil.Columns("colStatusKirim").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridHasil.Columns("colSkor").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-        gridHasil.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridHasil.Columns("colDetail").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        GridHelper.StyleGrid(gridHasil)
-        GridHelper.AutoFitHeaderWidths(gridHasil)
-        GridHelper.AttachStatusPills(gridHasil, "colStatusIsi", "colStatusKirim")
-        GridHelper.AttachActionButton(gridHasil, "colAksi", "Lihat Detail →")
+        gridHasil.Columns("colSkor").DefaultCellStyle.Font = New Font("Segoe UI", 9.5F, FontStyle.Bold)
+        gridHasil.Columns("colSkor").DefaultCellStyle.ForeColor = AppTheme.Primary
+
+        GridHelper.StyleModernAccountGrid(gridHasil)
+        GridHelper.AttachTwoLineCell(gridHasil, "colDosenNip", "colJurusan", "colPengampuan")
+        GridHelper.AttachDotStatusPills(gridHasil, "colStatusIsi", "colStatusKirim")
+        GridHelper.AttachLihatButton(gridHasil, "colDetail")
     End Sub
 
 #End Region
@@ -70,132 +66,302 @@ Public Class HasilEdomAdminPage
 
     Public Overrides ReadOnly Property PageSubtitle As String
         Get
-            Return "Rekapitulasi penilaian evaluasi dosen oleh mahasiswa tingkat universitas & jurusan"
+            Return "Rekapitulasi penilaian evaluasi dosen oleh mahasiswa tingkat institusi & jurusan"
         End Get
     End Property
 
     Public Overrides Sub OnPageShown()
-        If cmbSort.SelectedIndex < 0 Then cmbSort.SelectedIndex = 0
-        LoadData()
+        LoadData(resetPage:=True)
     End Sub
 
 #End Region
 
-#Region "Muat Data"
+#Region "Muat Data & Paginasi"
 
-    Private Sub LoadData()
+    Private Sub LoadData(Optional resetPage As Boolean = True)
         Dim keyword As String = txtCari.Text.Trim()
-        _daftarRingkasan = HasilEdomAdminController.GetDaftarRingkasanDosen(0, keyword)
+        _allRingkasan = HasilEdomAdminController.GetDaftarRingkasanDosen(0, keyword)
 
-        ' Terapkan opsi pengurutan (Sorting ComboBox)
-        Select Case cmbSort.SelectedIndex
-            Case 0 ' Skor Tertinggi
-                _daftarRingkasan = _daftarRingkasan.OrderByDescending(Function(x) x.SkorRataRata).ThenBy(Function(x) x.NamaDosen).ToList()
-            Case 1 ' Skor Terendah
-                _daftarRingkasan = _daftarRingkasan.OrderBy(Function(x) If(x.SkorRataRata = 0, 999.0, x.SkorRataRata)).ThenBy(Function(x) x.NamaDosen).ToList()
-            Case 2 ' Nama A-Z
-                _daftarRingkasan = _daftarRingkasan.OrderBy(Function(x) x.NamaDosen).ToList()
-            Case 3 ' Nama Z-A
-                _daftarRingkasan = _daftarRingkasan.OrderByDescending(Function(x) x.NamaDosen).ToList()
-            Case 4 ' Responden Terbanyak
-                _daftarRingkasan = _daftarRingkasan.OrderByDescending(Function(x) x.TotalResponden).ThenBy(Function(x) x.NamaDosen).ToList()
-            Case 5 ' Pengampuan Terbanyak
-                _daftarRingkasan = _daftarRingkasan.OrderByDescending(Function(x) x.JumlahPengampuan).ThenBy(Function(x) x.NamaDosen).ToList()
+        ' Terapkan filter minimal
+        Dim q As IEnumerable(Of RingkasanDosenHasilEdomModel) = _allRingkasan
+
+        If _filterStatusEdom <> "Semua" Then
+            Dim target = _filterStatusEdom.ToLowerInvariant()
+            q = q.Where(Function(x) x.StatusPengisian IsNot Nothing AndAlso x.StatusPengisian.ToLowerInvariant().Contains(target))
+        End If
+
+        If _filterKonfirmasi = "Sudah Dikirim" Then
+            q = q.Where(Function(x) x.StatusKonfirmasiText IsNot Nothing AndAlso (x.StatusKonfirmasiText.ToLowerInvariant().Contains("terkirim") OrElse x.StatusKonfirmasiText.ToLowerInvariant().Contains("sudah dikirim")))
+        ElseIf _filterKonfirmasi = "Belum Dikirim" Then
+            q = q.Where(Function(x) x.StatusKonfirmasiText Is Nothing OrElse Not (x.StatusKonfirmasiText.ToLowerInvariant().Contains("terkirim") OrElse x.StatusKonfirmasiText.ToLowerInvariant().Contains("sudah dikirim")))
+        End If
+
+        Select Case _sortMode
+            Case "Skor Tertinggi"
+                _filteredRingkasan = q.OrderByDescending(Function(x) x.SkorRataRata).ThenBy(Function(x) x.NamaDosen).ToList()
+            Case "Skor Terendah"
+                _filteredRingkasan = q.OrderBy(Function(x) If(x.SkorRataRata = 0, 999.0, x.SkorRataRata)).ThenBy(Function(x) x.NamaDosen).ToList()
+            Case "Nama Dosen (A - Z)"
+                _filteredRingkasan = q.OrderBy(Function(x) x.NamaDosen).ToList()
+            Case "Nama Dosen (Z - A)"
+                _filteredRingkasan = q.OrderByDescending(Function(x) x.NamaDosen).ToList()
+            Case "Responden Terbanyak"
+                _filteredRingkasan = q.OrderByDescending(Function(x) x.TotalResponden).ThenBy(Function(x) x.NamaDosen).ToList()
+            Case Else
+                _filteredRingkasan = q.OrderByDescending(Function(x) x.JumlahPengampuan).ThenBy(Function(x) x.NamaDosen).ToList()
         End Select
 
-        gridHasil.Rows.Clear()
-        Dim nomor As Integer = 1
-
-        For Each d In _daftarRingkasan
-            Dim skorTeks As String = d.SkorText
-            Dim pengampuanTeks As String = d.JumlahPengampuan & " Kelas"
-
-            Dim rowIndex As Integer = gridHasil.Rows.Add(
-                nomor.ToString(),
-                d.Nip,
-                d.NamaDosen,
-                d.JurusanProdiText,
-                pengampuanTeks,
-                d.StatusPengisian,
-                d.StatusKonfirmasiText,
-                skorTeks,
-                "Lihat Detail"
-            )
-            gridHasil.Rows(rowIndex).Tag = d
-
-            nomor += 1
-        Next
-
-        GridHelper.EnableSorting(gridHasil)
-        gridHasil.ClearSelection()
-        hdrHasil.SideText = _daftarRingkasan.Count & " dosen terdaftar"
-
-        ' Perbarui kartu ringkasan eksekutif
-        Dim totalDosen As Integer = _daftarRingkasan.Count
-        Dim totalResponden As Integer = _daftarRingkasan.Sum(Function(x) x.TotalResponden)
-        Dim bernilai = _daftarRingkasan.Where(Function(x) x.SkorRataRata > 0).ToList()
+        ' Perbarui StatCard ringkasan berdasarkan data hasil pencarian
+        Dim totalDosen As Integer = _filteredRingkasan.Count
+        Dim totalResponden As Integer = _filteredRingkasan.Sum(Function(x) x.TotalResponden)
+        Dim bernilai = _filteredRingkasan.Where(Function(x) x.SkorRataRata > 0).ToList()
         Dim rataRata As Double = If(bernilai.Count > 0, Math.Round(bernilai.Average(Function(x) x.SkorRataRata), 2), 0.0)
 
-        statTotalDosen.Value = totalDosen.ToString() & " Dosen"
+        statTotalDosen.Value = totalDosen.ToString("N0") & " Dosen"
+        statTotalDosen.Subtitle = If(totalDosen > 0, bernilai.Count & " dosen sudah memiliki nilai", "Belum ada data evaluasi")
+
         statTotalResponden.Value = totalResponden.ToString("N0") & " Mhs"
-        statRataRataSkor.Value = If(rataRata > 0, rataRata.ToString("0.00") & " / 5.00", "-")
+        statTotalResponden.Subtitle = "Total partisipasi evaluasi terkumpul"
+
+        statRataRataSkor.Value = If(rataRata > 0, rataRata.ToString("0.00") & " / 5.00", "- / 5.00")
+        statRataRataSkor.Subtitle = If(rataRata > 0, "Predikat: " & DashboardDosenController.TentukanPredikat(rataRata), "Skala penilaian 1.00 - 5.00")
+
+        UpdateFilterButtonLabel()
+
+        If resetPage Then _currentPage = 1
+        RenderCurrentPage()
+    End Sub
+
+    Private Sub RenderCurrentPage()
+        Dim totalItems As Integer = _filteredRingkasan.Count
+        Dim totalPages As Integer = Math.Max(1, CInt(Math.Ceiling(totalItems / CDbl(PageSize))))
+        If _currentPage > totalPages Then _currentPage = totalPages
+
+        Dim slice = _filteredRingkasan.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList()
+
+        gridHasil.Rows.Clear()
+        For Each d In slice
+            Dim dosenCell As String = d.NamaDosen & "|NIP: " & If(String.IsNullOrWhiteSpace(d.Nip), "-", d.Nip)
+            Dim jurCell As String = FormatJurusanTwoLine(d.JurusanProdiText)
+            Dim kelasCell As String = d.JumlahPengampuan & " Kelas|" & d.TotalResponden & " Responden"
+
+            Dim rowIndex As Integer = gridHasil.Rows.Add(
+                dosenCell,
+                jurCell,
+                kelasCell,
+                d.StatusPengisian,
+                d.StatusKonfirmasiText,
+                d.SkorText,
+                "Lihat"
+            )
+            gridHasil.Rows(rowIndex).Tag = d
+        Next
+
+        gridHasil.ClearSelection()
+        paginationBar.UpdateState(_currentPage, PageSize, totalItems, "dosen")
+    End Sub
+
+    Private Shared Function FormatJurusanTwoLine(raw As String) As String
+        If String.IsNullOrWhiteSpace(raw) Then Return "-|-"
+        Dim idx As Integer = raw.IndexOf(" - ", StringComparison.Ordinal)
+        If idx > 0 Then
+            Return raw.Substring(0, idx).Trim() & "|" & raw.Substring(idx + 3).Trim()
+        End If
+        Return raw.Trim()
+    End Function
+
+    Private Sub UpdateFilterButtonLabel()
+        Dim activeCount As Integer = 0
+        If _sortMode <> "Skor Tertinggi" Then activeCount += 1
+        If _filterStatusEdom <> "Semua" Then activeCount += 1
+        If _filterKonfirmasi <> "Semua" Then activeCount += 1
+
+        If activeCount > 0 Then
+            btnFilter.Text = String.Format("Filter ({0})  ▾", activeCount)
+            btnFilter.BackColor = Color.FromArgb(238, 245, 255)
+            btnFilter.ForeColor = AppTheme.Primary
+        Else
+            btnFilter.Text = "Filter  ▾"
+            btnFilter.BackColor = Color.White
+            btnFilter.ForeColor = Color.FromArgb(30, 41, 59)
+        End If
     End Sub
 
 #End Region
 
-#Region "Detail & Aksi"
+#Region "Popup Filter Minimal"
 
-    Private Sub BukaDetailTerpilih()
-        If gridHasil.CurrentRow Is Nothing Then
-            FormHelper.ShowWarning("Silakan pilih dosen terlebih dahulu untuk melihat rincian pengampuannya.", "Pilih Dosen")
-            Return
-        End If
+    Private Sub btnFilter_Click(sender As Object, e As EventArgs) Handles btnFilter.Click
+        Dim popup As New ToolStripDropDown() With {
+            .Padding = Padding.Empty,
+            .Margin = Padding.Empty,
+            .BackColor = Color.White
+        }
 
-        Dim dosen As RingkasanDosenHasilEdomModel = TryCast(gridHasil.CurrentRow.Tag, RingkasanDosenHasilEdomModel)
-        If dosen IsNot Nothing Then
-            BukaFormDetail(dosen)
-        End If
+        Dim pnl As New Panel() With {
+            .Size = New Size(286, 266),
+            .BackColor = Color.White,
+            .Padding = New Padding(16, 14, 16, 14)
+        }
+
+        Dim lblTitle As New Label() With {
+            .Text = "Filter & Urutkan Hasil EDOM",
+            .Font = New Font("Segoe UI", 9.5F, FontStyle.Bold),
+            .ForeColor = AppTheme.Dark,
+            .Location = New Point(16, 12),
+            .AutoSize = True
+        }
+
+        Dim lblSort As New Label() With {
+            .Text = "Urutkan Berdasarkan",
+            .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold),
+            .ForeColor = AppTheme.TextSecondary,
+            .Location = New Point(16, 40),
+            .AutoSize = True
+        }
+        Dim cmbSort As New ComboBox() With {
+            .DropDownStyle = ComboBoxStyle.DropDownList,
+            .Font = New Font("Segoe UI", 9.0F),
+            .Location = New Point(16, 58),
+            .Width = 254
+        }
+        cmbSort.Items.AddRange(New Object() {
+            "Skor Tertinggi", "Skor Terendah", "Nama Dosen (A - Z)",
+            "Nama Dosen (Z - A)", "Responden Terbanyak", "Pengampuan Terbanyak"
+        })
+        cmbSort.SelectedItem = _sortMode
+
+        Dim lblStatus As New Label() With {
+            .Text = "Status Pengisian EDOM",
+            .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold),
+            .ForeColor = AppTheme.TextSecondary,
+            .Location = New Point(16, 94),
+            .AutoSize = True
+        }
+        Dim cmbStatus As New ComboBox() With {
+            .DropDownStyle = ComboBoxStyle.DropDownList,
+            .Font = New Font("Segoe UI", 9.0F),
+            .Location = New Point(16, 112),
+            .Width = 254
+        }
+        cmbStatus.Items.AddRange(New Object() {"Semua", "Lengkap", "Berlangsung", "Belum"})
+        cmbStatus.SelectedItem = _filterStatusEdom
+
+        Dim lblKonf As New Label() With {
+            .Text = "Status Konfirmasi ke Dosen",
+            .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold),
+            .ForeColor = AppTheme.TextSecondary,
+            .Location = New Point(16, 148),
+            .AutoSize = True
+        }
+        Dim cmbKonf As New ComboBox() With {
+            .DropDownStyle = ComboBoxStyle.DropDownList,
+            .Font = New Font("Segoe UI", 9.0F),
+            .Location = New Point(16, 166),
+            .Width = 254
+        }
+        cmbKonf.Items.AddRange(New Object() {"Semua", "Sudah Dikirim", "Belum Dikirim"})
+        cmbKonf.SelectedItem = _filterKonfirmasi
+
+        Dim btnReset As New RoundedButton() With {
+            .Text = "Reset",
+            .Location = New Point(16, 214),
+            .Size = New Size(118, 34),
+            .CornerRadius = 7,
+            .BackColor = Color.White,
+            .ForeColor = AppTheme.TextSecondary,
+            .BorderColor = Color.FromArgb(203, 213, 225),
+            .BorderThickness = 1,
+            .ShowShadow = False,
+            .Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        }
+
+        Dim btnTerapkan As New RoundedButton() With {
+            .Text = "Terapkan",
+            .Location = New Point(146, 214),
+            .Size = New Size(124, 34),
+            .CornerRadius = 7,
+            .BackColor = AppTheme.Primary,
+            .ForeColor = Color.White,
+            .ShowShadow = False,
+            .Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        }
+
+        AddHandler btnReset.Click, Sub()
+                                       _sortMode = "Skor Tertinggi"
+                                       _filterStatusEdom = "Semua"
+                                       _filterKonfirmasi = "Semua"
+                                       popup.Close()
+                                       LoadData(resetPage:=True)
+                                   End Sub
+
+        AddHandler btnTerapkan.Click, Sub()
+                                          _sortMode = If(cmbSort.SelectedItem IsNot Nothing, cmbSort.SelectedItem.ToString(), "Skor Tertinggi")
+                                          _filterStatusEdom = If(cmbStatus.SelectedItem IsNot Nothing, cmbStatus.SelectedItem.ToString(), "Semua")
+                                          _filterKonfirmasi = If(cmbKonf.SelectedItem IsNot Nothing, cmbKonf.SelectedItem.ToString(), "Semua")
+                                          popup.Close()
+                                          LoadData(resetPage:=True)
+                                      End Sub
+
+        pnl.Controls.AddRange(New Control() {lblTitle, lblSort, cmbSort, lblStatus, cmbStatus, lblKonf, cmbKonf, btnReset, btnTerapkan})
+        Dim host As New ToolStripControlHost(pnl) With {.Margin = Padding.Empty, .Padding = Padding.Empty}
+        popup.Items.Add(host)
+        popup.Show(btnFilter, New Point(btnFilter.Width - pnl.Width, btnFilter.Height + 6))
     End Sub
 
+#End Region
+
+#Region "Event Grid & Pencarian"
+
     Private Sub BukaFormDetail(dosen As RingkasanDosenHasilEdomModel)
+        If dosen Is Nothing Then Return
         Using dlg As New FormDetailHasilEdomDosen(dosen)
             dlg.ShowDialog(FindForm())
         End Using
-        LoadData()
+        LoadData(resetPage:=False)
     End Sub
 
-    Private Sub gridHasil_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridHasil.CellContentClick
-        If e.RowIndex < 0 Then Return
-
-        ' Cek jika kolom tombol 'Aksi' diklik
-        If e.ColumnIndex = gridHasil.Columns("colAksi").Index Then
-            Dim dosen As RingkasanDosenHasilEdomModel = TryCast(gridHasil.Rows(e.RowIndex).Tag, RingkasanDosenHasilEdomModel)
-            If dosen IsNot Nothing Then
-                BukaFormDetail(dosen)
-            End If
+    Private Sub gridHasil_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridHasil.CellMouseClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
+        If gridHasil.Columns(e.ColumnIndex).Name = "colDetail" Then
+            Dim dosen = TryCast(gridHasil.Rows(e.RowIndex).Tag, RingkasanDosenHasilEdomModel)
+            BukaFormDetail(dosen)
         End If
     End Sub
 
     Private Sub gridHasil_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridHasil.CellDoubleClick
         If e.RowIndex < 0 Then Return
-        Dim dosen As RingkasanDosenHasilEdomModel = TryCast(gridHasil.Rows(e.RowIndex).Tag, RingkasanDosenHasilEdomModel)
-        If dosen IsNot Nothing Then
-            BukaFormDetail(dosen)
+        Dim dosen = TryCast(gridHasil.Rows(e.RowIndex).Tag, RingkasanDosenHasilEdomModel)
+        BukaFormDetail(dosen)
+    End Sub
+
+    Private Sub gridHasil_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridHasil.CellMouseMove
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso gridHasil.Columns(e.ColumnIndex).Name = "colDetail" Then
+            gridHasil.Cursor = Cursors.Hand
+        Else
+            gridHasil.Cursor = Cursors.Default
         End If
     End Sub
 
-    Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged
-        LoadData()
+    Private Sub paginationBar_PageChanged(newPage As Integer) Handles paginationBar.PageChanged
+        _currentPage = newPage
+        RenderCurrentPage()
     End Sub
 
-    Private Sub cmbSort_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbSort.SelectedIndexChanged
-        LoadData()
+    Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged
+        LoadData(resetPage:=True)
+    End Sub
+
+    Private Sub btnCari_Click(sender As Object, e As EventArgs) Handles btnCari.Click
+        LoadData(resetPage:=True)
     End Sub
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
-        txtCari.Clear()
-        cmbSort.SelectedIndex = 0
-        LoadData()
+        txtCari.Text = ""
+        _sortMode = "Skor Tertinggi"
+        _filterStatusEdom = "Semua"
+        _filterKonfirmasi = "Semua"
+        LoadData(resetPage:=True)
     End Sub
 
 #End Region

@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class MainForm
     Inherits System.Windows.Forms.Form
 
@@ -24,7 +24,7 @@ Partial Class MainForm
         ' 
         ' pnlContent
         ' 
-        pnlContent.BackColor = Color.White
+        pnlContent.BackColor = Color.FromArgb(CByte(244), CByte(246), CByte(250))
         pnlContent.Dock = DockStyle.Fill
         pnlContent.Location = New Point(260, 72)
         pnlContent.Name = "pnlContent"

@@ -1,11 +1,25 @@
+Imports System.Runtime.InteropServices
+
 ''' <summary>
-''' Dialog Tambah / Edit akun dosen.
-'''   New FormDosen()          -> mode Tambah
-'''   New FormDosen(data)      -> mode Edit (data tidak diubah langsung; perubahan dikirim lewat model baru)
-''' Mengembalikan DialogResult.OK bila data berhasil disimpan.
-''' Mendukung pemetaan Jurusan dan Program Studi untuk setiap Dosen.
+''' Dialog Tambah / Edit akun dosen bergaya modal modern dengan card terstruktur,
+''' pilihan status radio-card, dan generasi Email/Password otomatis resmi PNJ.
 ''' </summary>
 Public Class FormDosen
+
+#Region "Win32 Drag Support"
+
+    <DllImport("user32.dll")>
+    Private Shared Function ReleaseCapture() As Boolean
+    End Function
+
+    <DllImport("user32.dll")>
+    Private Shared Function SendMessage(hWnd As IntPtr, msg As Integer, wParam As Integer, lParam As Integer) As IntPtr
+    End Function
+
+    Private Const WM_NCLBUTTONDOWN As Integer = &HA1
+    Private Const HTCAPTION As Integer = 2
+
+#End Region
 
 #Region "Fields / State"
 
@@ -13,9 +27,6 @@ Public Class FormDosen
     Private ReadOnly _isNew As Boolean
     Private _isInitializing As Boolean = True
     Private _isAutoEmail As Boolean = True
-
-    ' Urutan item ComboBox status = urutan nilai di database
-    Private ReadOnly _statusAkunDb As String() = {"aktif", "nonaktif"}
 
 #End Region
 
@@ -30,12 +41,40 @@ Public Class FormDosen
 
         _dataLama = data
         _isNew = (data Is Nothing)
+
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        RoundedHelper.ApplyRegion(lblBadge1, 6)
+        RoundedHelper.ApplyRegion(lblBadge2, 6)
+
+        txtNip.InnerTextBox.MaxLength = 30
+        txtNama.InnerTextBox.MaxLength = 100
+        txtEmail.InnerTextBox.MaxLength = 100
+        txtPassword.InnerTextBox.MaxLength = 50
+        AddHandler txtNip.InnerTextBox.KeyPress, AddressOf txtNip_KeyPress
+
+        AddHandler pnlHeader.MouseDown, AddressOf Header_MouseDown
+        AddHandler lblJudul.MouseDown, AddressOf Header_MouseDown
+        AddHandler lblSubjudul.MouseDown, AddressOf Header_MouseDown
+
+        KeyPreview = True
+        AddHandler Me.KeyDown, Sub(s, e)
+                                   If e.KeyCode = Keys.Escape Then
+                                       DialogResult = DialogResult.Cancel
+                                       Close()
+                                   End If
+                               End Sub
+    End Sub
+
+    Protected Overrides Sub OnPaint(e As PaintEventArgs)
+        MyBase.OnPaint(e)
+        Using pen As New Pen(Color.FromArgb(203, 213, 225), 1)
+            e.Graphics.DrawRectangle(pen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1)
+        End Using
     End Sub
 
     Private Sub FormDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         _isInitializing = True
 
-        ' Muat daftar Jurusan resmi PNJ
         cmbJurusan.DisplayMember = "Value"
         cmbJurusan.ValueMember = "Key"
         cmbJurusan.DataSource = DataAkademikController.GetPilihanJurusan()
@@ -47,7 +86,7 @@ Public Class FormDosen
         End If
 
         _isInitializing = False
-        txtNip.Select()
+        txtNama.Focus()
     End Sub
 
     Private Sub FormDosen_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
@@ -85,14 +124,15 @@ Public Class FormDosen
     Private Sub GeneratePasswordOtomatis()
         Dim passBaru As String = PasswordHelper.GeneratePasswordDosen(10)
         txtPassword.Text = passBaru
-        txtPassword.UseSystemPasswordChar = False
+        txtPassword.PasswordRevealed = True
     End Sub
 
     Private Sub SiapkanModeTambah()
-        Text = "Tambah Dosen"
-        lblJudul.Text = "Tambah Dosen"
-        lblSubjudul.Text = "NIP dipakai sebagai username, email resmi PNJ dan password dibuat otomatis."
-        cmbStatusAkun.SelectedIndex = 0
+        Text = "Formulir Tambah Akun Dosen"
+        lblJudul.Text = "Formulir Tambah Akun Dosen"
+        lblSubjudul.Text = "Sistem EDOM PNJ • Kelola Data & Akun Dosen"
+        btnSimpan.Text = "Simpan Data Dosen"
+        statusAkun.SelectedStatus = "aktif"
 
         _isAutoEmail = True
         If cmbJurusan.Items.Count > 0 Then
@@ -105,18 +145,18 @@ Public Class FormDosen
     End Sub
 
     Private Sub SiapkanModeEdit(data As DosenDetailModel)
-        Text = "Edit Dosen"
-        lblJudul.Text = "Edit Dosen"
-        lblSubjudul.Text = "Mengubah data " & data.Nip & " - " & data.Nama
+        Text = "Formulir Edit Akun Dosen"
+        lblJudul.Text = "Formulir Edit Akun Dosen"
+        lblSubjudul.Text = "Mengubah data " & data.Nip & " • " & data.Nama
+        btnSimpan.Text = "Perbarui Data Dosen"
 
         txtNip.Text = data.Nip
         txtNama.Text = data.Nama
         txtEmail.Text = data.Email
         txtPassword.Text = ""
-        txtPassword.UseSystemPasswordChar = True
-        lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah, atau klik Auto Pass untuk membuat password baru."
+        txtPassword.PasswordRevealed = False
+        lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah, atau klik Auto Pass."
 
-        ' Deteksi jurusan dari model atau inferensi kode/domain email dosen (contoh: @tik.pnj.ac.id -> TIK)
         Dim targetJurusanId As Long = data.JurusanId
         If targetJurusanId <= 0 AndAlso Not String.IsNullOrEmpty(data.KodeJurusan) Then
             For Each obj In cmbJurusan.Items
@@ -150,9 +190,7 @@ Public Class FormDosen
             FormHelper.SetSelectedId(cmbProdi, data.ProgramStudiId)
         End If
 
-        cmbStatusAkun.SelectedIndex = Math.Max(0, Array.IndexOf(_statusAkunDb, data.StatusAkun.ToLower()))
-        lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah."
-
+        statusAkun.SelectedStatus = data.StatusAkun
         _isAutoEmail = False
     End Sub
 
@@ -160,7 +198,6 @@ Public Class FormDosen
 
 #Region "Simpan"
 
-    ''' <summary>Menyusun model dari isian form (data lama tidak diubah sampai simpan berhasil).</summary>
     Private Function BacaIsianForm() As DosenDetailModel
         Return New DosenDetailModel With {
             .DosenId = If(_isNew, 0, _dataLama.DosenId),
@@ -174,7 +211,7 @@ Public Class FormDosen
             .NamaProdi = cmbProdi.Text,
             .Email = txtEmail.Text.Trim(),
             .Password = txtPassword.Text,
-            .StatusAkun = _statusAkunDb(Math.Max(0, cmbStatusAkun.SelectedIndex))
+            .StatusAkun = statusAkun.SelectedStatus
         }
     End Function
 
@@ -208,6 +245,18 @@ Public Class FormDosen
 
 #Region "Event Handlers"
 
+    Private Sub Header_MouseDown(sender As Object, e As MouseEventArgs)
+        If e.Button = MouseButtons.Left Then
+            ReleaseCapture()
+            SendMessage(Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0)
+        End If
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
+        DialogResult = DialogResult.Cancel
+        Close()
+    End Sub
+
     Private Sub txtNama_TextChanged(sender As Object, e As EventArgs) Handles txtNama.TextChanged
         If Not _isInitializing AndAlso _isNew AndAlso _isAutoEmail Then
             GenerateEmailOtomatis()
@@ -229,7 +278,7 @@ Public Class FormDosen
     End Sub
 
     Private Sub txtEmail_TextChanged(sender As Object, e As EventArgs) Handles txtEmail.TextChanged
-        If ActiveControl Is txtEmail Then
+        If ActiveControl Is txtEmail OrElse txtEmail.InnerTextBox.Focused Then
             _isAutoEmail = False
         End If
     End Sub
@@ -237,10 +286,6 @@ Public Class FormDosen
     Private Sub btnGeneratePassword_Click(sender As Object, e As EventArgs) Handles btnGeneratePassword.Click
         GeneratePasswordOtomatis()
         lblInfoPassword.Text = "Password baru 10-digit berhasil di-generate."
-    End Sub
-
-    Private Sub btnTogglePassword_Click(sender As Object, e As EventArgs) Handles btnTogglePassword.Click
-        txtPassword.UseSystemPasswordChar = Not txtPassword.UseSystemPasswordChar
     End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
@@ -252,8 +297,7 @@ Public Class FormDosen
         Close()
     End Sub
 
-    ''' <summary>NIP hanya menerima angka.</summary>
-    Private Sub txtNip_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtNip.KeyPress
+    Private Sub txtNip_KeyPress(sender As Object, e As KeyPressEventArgs)
         If Not Char.IsControl(e.KeyChar) AndAlso Not Char.IsDigit(e.KeyChar) Then e.Handled = True
     End Sub
 

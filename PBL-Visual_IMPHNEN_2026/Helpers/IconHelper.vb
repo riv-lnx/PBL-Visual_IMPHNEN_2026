@@ -25,6 +25,8 @@ Public Enum IconKind
     Export
     Filter
     Search
+    Eye
+    EyeSlash
 End Enum
 
 ''' <summary>
@@ -86,6 +88,8 @@ Public Module IconHelper
             Case IconKind.Export : Return ChrW(&HEDE1)
             Case IconKind.Filter : Return ChrW(&HE71C)
             Case IconKind.Search : Return ChrW(&HE721)
+            Case IconKind.Eye : Return ChrW(&HE890)
+            Case IconKind.EyeSlash : Return ChrW(&HED1A)
             Case Else : Return ""
         End Select
     End Function

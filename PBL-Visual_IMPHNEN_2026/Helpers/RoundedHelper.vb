@@ -113,4 +113,19 @@ Public Module RoundedHelper
         Return CInt(Math.Round(value * ctrl.DeviceDpi / 96.0))
     End Function
 
+    ''' <summary>
+    ''' Mengambil warna latar efektif dari hierarki parent (melewati parent yang BackColor-nya Transparent)
+    ''' agar Graphics.Clear tidak menggambar sudut hitam di luar kurva kontrol rounded WinForms.
+    ''' </summary>
+    Public Function GetParentBackColor(ctrl As Control, fallback As Color) As Color
+        Dim p As Control = If(ctrl IsNot Nothing, ctrl.Parent, Nothing)
+        While p IsNot Nothing
+            If p.BackColor <> Color.Empty AndAlso p.BackColor.A = 255 Then
+                Return p.BackColor
+            End If
+            p = p.Parent
+        End While
+        Return fallback
+    End Function
+
 End Module

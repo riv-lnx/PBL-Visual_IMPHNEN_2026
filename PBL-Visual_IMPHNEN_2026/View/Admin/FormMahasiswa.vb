@@ -1,10 +1,25 @@
+Imports System.Runtime.InteropServices
+
 ''' <summary>
-''' Dialog Tambah / Edit akun mahasiswa.
-'''   New FormMahasiswa()          -> mode Tambah
-'''   New FormMahasiswa(data)      -> mode Edit (data tidak diubah langsung; perubahan dikirim lewat model baru)
-''' Mengembalikan DialogResult.OK bila data berhasil disimpan.
+''' Dialog Tambah / Edit akun mahasiswa bergaya modal modern dengan card terstruktur,
+''' pilihan status radio-card, dan generasi NIM/Email/Password otomatis.
 ''' </summary>
 Public Class FormMahasiswa
+
+#Region "Win32 Drag Support"
+
+    <DllImport("user32.dll")>
+    Private Shared Function ReleaseCapture() As Boolean
+    End Function
+
+    <DllImport("user32.dll")>
+    Private Shared Function SendMessage(hWnd As IntPtr, msg As Integer, wParam As Integer, lParam As Integer) As IntPtr
+    End Function
+
+    Private Const WM_NCLBUTTONDOWN As Integer = &HA1
+    Private Const HTCAPTION As Integer = 2
+
+#End Region
 
 #Region "Fields / State"
 
@@ -14,9 +29,7 @@ Public Class FormMahasiswa
     Private _isAutoNim As Boolean = True
     Private _isAutoEmail As Boolean = True
 
-    ' Urutan item ComboBox status = urutan nilai di database
     Private ReadOnly _statusMhsDb As String() = {"aktif", "cuti", "lulus", "nonaktif"}
-    Private ReadOnly _statusAkunDb As String() = {"aktif", "nonaktif"}
 
 #End Region
 
@@ -31,9 +44,37 @@ Public Class FormMahasiswa
 
         _dataLama = data
         _isNew = (data Is Nothing)
+
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        RoundedHelper.ApplyRegion(lblBadge1, 6)
+        RoundedHelper.ApplyRegion(lblBadge2, 6)
+
+        txtNim.InnerTextBox.MaxLength = 20
+        txtNama.InnerTextBox.MaxLength = 100
+        txtEmail.InnerTextBox.MaxLength = 100
+        txtPassword.InnerTextBox.MaxLength = 50
+        AddHandler txtNim.InnerTextBox.KeyPress, AddressOf txtNim_KeyPress
+
+        AddHandler pnlHeader.MouseDown, AddressOf Header_MouseDown
+        AddHandler lblJudul.MouseDown, AddressOf Header_MouseDown
+        AddHandler lblSubjudul.MouseDown, AddressOf Header_MouseDown
+
+        KeyPreview = True
+        AddHandler Me.KeyDown, Sub(s, e)
+                                   If e.KeyCode = Keys.Escape Then
+                                       DialogResult = DialogResult.Cancel
+                                       Close()
+                                   End If
+                               End Sub
     End Sub
 
-    ''' <summary>Isi form saat Load (ComboBox ber-DataSource baru bisa dipilih setelah form siap).</summary>
+    Protected Overrides Sub OnPaint(e As PaintEventArgs)
+        MyBase.OnPaint(e)
+        Using pen As New Pen(Color.FromArgb(203, 213, 225), 1)
+            e.Graphics.DrawRectangle(pen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1)
+        End Using
+    End Sub
+
     Private Sub FormMahasiswa_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         _isInitializing = True
         IsiPilihanDropdown()
@@ -52,7 +93,7 @@ Public Class FormMahasiswa
         End If
 
         _isInitializing = False
-        txtNama.Select()
+        txtNama.Focus()
     End Sub
 
     Private Sub FormMahasiswa_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
@@ -67,12 +108,10 @@ Public Class FormMahasiswa
     End Sub
 
     Private Sub IsiPilihanDropdown()
-        ' Jurusan
         cmbJurusan.DisplayMember = "Value"
         cmbJurusan.ValueMember = "Key"
         cmbJurusan.DataSource = DataAkademikController.GetPilihanJurusan()
 
-        ' Jalur Masuk (Digit 6 NIM)
         cmbJalur.Items.Clear()
         cmbJalur.Items.Add("1 - Reguler (SNBP / SNBT)")
         cmbJalur.Items.Add("2 - Mandiri (SIMAK PNJ)")
@@ -126,16 +165,17 @@ Public Class FormMahasiswa
     Private Sub GeneratePasswordOtomatis()
         Dim passBaru As String = PasswordHelper.GeneratePasswordMahasiswa(8)
         txtPassword.Text = passBaru
-        txtPassword.UseSystemPasswordChar = False
+        txtPassword.PasswordRevealed = True
     End Sub
 
     Private Sub SiapkanModeTambah()
-        Text = "Tambah Mahasiswa"
-        lblJudul.Text = "Tambah Mahasiswa"
-        lblSubjudul.Text = "NIM, Email, dan Password dibuat otomatis berdasarkan data akademik."
+        Text = "Formulir Tambah Akun Mahasiswa"
+        lblJudul.Text = "Formulir Tambah Akun Mahasiswa"
+        lblSubjudul.Text = "Sistem EDOM PNJ • Kelola Data & Akun Terdaftar"
+        btnSimpan.Text = "Simpan Data Mahasiswa"
         numAngkatan.Value = Math.Min(numAngkatan.Maximum, Date.Today.Year)
         cmbStatusMhs.SelectedIndex = 0
-        cmbStatusAkun.SelectedIndex = 0
+        statusAkun.SelectedStatus = "aktif"
 
         _isAutoNim = True
         _isAutoEmail = True
@@ -145,11 +185,11 @@ Public Class FormMahasiswa
     End Sub
 
     Private Sub SiapkanModeEdit(data As MahasiswaDetailModel)
-        Text = "Edit Mahasiswa"
-        lblJudul.Text = "Edit Mahasiswa"
-        lblSubjudul.Text = "Mengubah data " & data.Nim & " - " & data.Nama
+        Text = "Formulir Edit Akun Mahasiswa"
+        lblJudul.Text = "Formulir Edit Akun Mahasiswa"
+        lblSubjudul.Text = "Mengubah data " & data.Nim & " • " & data.Nama
+        btnSimpan.Text = "Perbarui Data Mahasiswa"
 
-        ' Cari JurusanId jika belum terisi di model
         Dim targetJurusanId As Long = data.JurusanId
         If targetJurusanId <= 0 AndAlso data.ProgramStudiId > 0 Then
             Try
@@ -168,7 +208,6 @@ Public Class FormMahasiswa
         FormHelper.SetSelectedId(cmbKelas, data.KelasId)
         numAngkatan.Value = Math.Max(numAngkatan.Minimum, Math.Min(numAngkatan.Maximum, data.Angkatan))
 
-        ' Deteksi jalur dari digit ke-6 NIM
         If data.Nim.Length >= 6 Then
             Dim c As Char = data.Nim(5)
             Select Case c
@@ -184,10 +223,10 @@ Public Class FormMahasiswa
         txtNama.Text = data.Nama
         txtEmail.Text = data.Email
         txtPassword.Text = ""
-        txtPassword.UseSystemPasswordChar = True
+        txtPassword.PasswordRevealed = False
         cmbStatusMhs.SelectedIndex = Math.Max(0, Array.IndexOf(_statusMhsDb, data.StatusMahasiswa.ToLower()))
-        cmbStatusAkun.SelectedIndex = Math.Max(0, Array.IndexOf(_statusAkunDb, data.StatusAkun.ToLower()))
-        lblInfoPassword.Text = "Kosongkan bila password tidak ingin diubah, atau klik Auto Pass untuk membuat password baru."
+        statusAkun.SelectedStatus = data.StatusAkun
+        lblInfoPassword.Text = "Kosongkan bila password tidak diubah, atau klik Auto Pass."
 
         _isAutoNim = False
         _isAutoEmail = False
@@ -197,7 +236,6 @@ Public Class FormMahasiswa
 
 #Region "Simpan"
 
-    ''' <summary>Menyusun model dari isian form (data lama tidak diubah sampai simpan berhasil).</summary>
     Private Function BacaIsianForm() As MahasiswaDetailModel
         Return New MahasiswaDetailModel With {
             .MahasiswaId = If(_isNew, 0, _dataLama.MahasiswaId),
@@ -214,7 +252,7 @@ Public Class FormMahasiswa
             .NamaKelas = cmbKelas.Text,
             .Angkatan = CInt(numAngkatan.Value),
             .StatusMahasiswa = _statusMhsDb(Math.Max(0, cmbStatusMhs.SelectedIndex)),
-            .StatusAkun = _statusAkunDb(Math.Max(0, cmbStatusAkun.SelectedIndex))
+            .StatusAkun = statusAkun.SelectedStatus
         }
     End Function
 
@@ -233,6 +271,18 @@ Public Class FormMahasiswa
 #End Region
 
 #Region "Event Handlers"
+
+    Private Sub Header_MouseDown(sender As Object, e As MouseEventArgs)
+        If e.Button = MouseButtons.Left Then
+            ReleaseCapture()
+            SendMessage(Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0)
+        End If
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
+        DialogResult = DialogResult.Cancel
+        Close()
+    End Sub
 
     Private Sub cmbJurusan_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbJurusan.SelectedIndexChanged
         If Not _isInitializing Then
@@ -275,7 +325,7 @@ Public Class FormMahasiswa
     End Sub
 
     Private Sub txtNim_TextChanged(sender As Object, e As EventArgs) Handles txtNim.TextChanged
-        If ActiveControl Is txtNim Then
+        If ActiveControl Is txtNim OrElse txtNim.InnerTextBox.Focused Then
             _isAutoNim = False
         End If
     End Sub
@@ -286,7 +336,7 @@ Public Class FormMahasiswa
     End Sub
 
     Private Sub txtEmail_TextChanged(sender As Object, e As EventArgs) Handles txtEmail.TextChanged
-        If ActiveControl Is txtEmail Then
+        If ActiveControl Is txtEmail OrElse txtEmail.InnerTextBox.Focused Then
             _isAutoEmail = False
         End If
     End Sub
@@ -294,10 +344,6 @@ Public Class FormMahasiswa
     Private Sub btnGeneratePassword_Click(sender As Object, e As EventArgs) Handles btnGeneratePassword.Click
         GeneratePasswordOtomatis()
         lblInfoPassword.Text = "Password baru 8-digit berhasil di-generate."
-    End Sub
-
-    Private Sub btnTogglePassword_Click(sender As Object, e As EventArgs) Handles btnTogglePassword.Click
-        txtPassword.UseSystemPasswordChar = Not txtPassword.UseSystemPasswordChar
     End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
@@ -309,8 +355,7 @@ Public Class FormMahasiswa
         Close()
     End Sub
 
-    ''' <summary>NIM hanya menerima angka.</summary>
-    Private Sub txtNim_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtNim.KeyPress
+    Private Sub txtNim_KeyPress(sender As Object, e As KeyPressEventArgs)
         If Not Char.IsControl(e.KeyChar) AndAlso Not Char.IsDigit(e.KeyChar) Then e.Handled = True
     End Sub
 

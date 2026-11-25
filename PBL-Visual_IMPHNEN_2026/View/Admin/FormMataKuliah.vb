@@ -23,6 +23,15 @@ Public Class FormMataKuliah
 
         _dataLama = data
         _isNew = (data Is Nothing)
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        txtKode.InnerTextBox.MaxLength = 20
+        txtNama.InnerTextBox.MaxLength = 150
+        FormHelper.SetupModernModal(Me, pnlHeader, lblJudul, lblSubjudul)
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
+        DialogResult = DialogResult.Cancel
+        Close()
     End Sub
 
     Private Sub FormMataKuliah_Load(sender As Object, e As EventArgs) Handles MyBase.Load

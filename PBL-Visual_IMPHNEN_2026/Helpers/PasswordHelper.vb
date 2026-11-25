@@ -4,6 +4,22 @@
 ''' </summary>
 Public Class PasswordHelper
 
+    Private Shared ReadOnly _sessionPlainCache As New Dictionary(Of Long, String)()
+
+    ''' <summary>Simpan sementara password plaintext hasil tambah/edit/reset di sesi admin aktif.</summary>
+    Public Shared Sub CacheSessionPassword(akunId As Long, plainPassword As String)
+        If akunId > 0 AndAlso Not String.IsNullOrEmpty(plainPassword) Then
+            _sessionPlainCache(akunId) = plainPassword
+        End If
+    End Sub
+
+    ''' <summary>Ambil password plaintext dari cache sesi jika tersedia.</summary>
+    Public Shared Function GetCachedSessionPassword(akunId As Long) As String
+        Dim val As String = Nothing
+        If _sessionPlainCache.TryGetValue(akunId, val) Then Return val
+        Return ""
+    End Function
+
     ''' <summary>
     ''' Memverifikasi kecocokan password plaintext terhadap hash BCrypt (atau teks langsung).
     ''' </summary>

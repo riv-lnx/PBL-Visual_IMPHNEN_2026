@@ -1,4 +1,4 @@
-﻿Imports System.ComponentModel
+Imports System.ComponentModel
 
 ''' <summary>
 ''' Tombol menu sidebar: ikon + teks, dengan keadaan aktif dan hover.
@@ -44,7 +44,7 @@ Public Class SidebarButton
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
-        g.Clear(If(Parent IsNot Nothing, Parent.BackColor, AppTheme.Dark))
+        g.Clear(RoundedHelper.GetParentBackColor(Me, AppTheme.Dark))
         If Width < 4 OrElse Height < 4 Then Return
         RoundedHelper.HighQuality(g)
 

@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Bar bertingkat (stacked bar) dengan legenda di bawahnya.
 ''' Isi lewat kode:  bar.SetSegments(New SegmentItem("Layak", 14, AppTheme.Success), ...)
 ''' Tinggi kontrol yang disarankan: 50 px (bar + legenda).
@@ -20,7 +20,7 @@ Public Class SegmentBar
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
-        g.Clear(If(Parent IsNot Nothing, Parent.BackColor, Color.White))
+        g.Clear(RoundedHelper.GetParentBackColor(Me, Color.White))
         If Width < 10 OrElse Height < 10 Then Return
         RoundedHelper.HighQuality(g)
 

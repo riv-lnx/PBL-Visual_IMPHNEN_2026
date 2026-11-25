@@ -2,8 +2,8 @@ Imports System.IO
 
 ''' <summary>
 ''' Dialog rincian detail evaluasi EDOM untuk satu mata kuliah/kelas tertentu pada sisi Dosen.
-''' Menampilkan capaian 4 pilar kompetensi, rincian penilaian per butir kuesioner,
-''' masukan/ulasan tertulis dari mahasiswa, serta ekspor CSV khusus kelas terpilih.
+''' Bergaya modal modern seragam dengan StatCard, tab pill modern, tabel butir evaluasi yang rapi,
+''' kartu masukan anonim mahasiswa, serta ekspor CSV khusus kelas terpilih.
 ''' </summary>
 Public Class FormDetailHasilEdomMatkulDosen
 
@@ -12,30 +12,40 @@ Public Class FormDetailHasilEdomMatkulDosen
     Public Sub New(pengampuan As HasilEdomDosenModel)
         InitializeComponent()
         _pengampuan = pengampuan
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        RoundedHelper.ApplyRegion(lblStatusBadge, 10)
+        FormHelper.SetupModernModal(Me, pnlHeader, lblTitle, lblSubtitle)
         SetupGridColumns()
     End Sub
 
     Private Sub SetupGridColumns()
         gridButir.Columns.Clear()
-        gridButir.Columns.Add("colNo", "No")
-        gridButir.Columns.Add("colKompetensi", "Kompetensi")
-        gridButir.Columns.Add("colPertanyaan", "Indikator / Pernyataan Evaluasi")
-        gridButir.Columns.Add("colSkor", "Skor Rata-rata")
-        gridButir.Columns.Add("colPredikat", "Kategori Nilai")
+        gridButir.Columns.Add("colNo", "NO")
+        gridButir.Columns.Add("colKompetensi", "KOMPETENSI")
+        gridButir.Columns.Add("colPertanyaan", "INDIKATOR / PERNYATAAN EVALUASI")
+        gridButir.Columns.Add("colSkor", "SKOR")
+        gridButir.Columns.Add("colPredikat", "KATEGORI")
 
         gridButir.Columns("colNo").FillWeight = 6
         gridButir.Columns("colKompetensi").FillWeight = 18
         gridButir.Columns("colPertanyaan").FillWeight = 52
-        gridButir.Columns("colSkor").FillWeight = 12
-        gridButir.Columns("colPredikat").FillWeight = 12
+        gridButir.Columns("colSkor").FillWeight = 10
+        gridButir.Columns("colPredikat").FillWeight = 14
 
         gridButir.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridButir.Columns("colSkor").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridButir.Columns("colPredikat").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        GridHelper.StyleGrid(gridButir)
-        GridHelper.AutoFitHeaderWidths(gridButir)
-        GridHelper.AttachStatusPills(gridButir, "colPredikat")
+        gridButir.Columns("colSkor").DefaultCellStyle.Font = New Font("Segoe UI", 9.5F, FontStyle.Bold)
+        gridButir.Columns("colSkor").DefaultCellStyle.ForeColor = AppTheme.Primary
+        gridButir.Columns("colPertanyaan").DefaultCellStyle.Font = New Font("Segoe UI", 9.5F)
+        gridButir.Columns("colPertanyaan").DefaultCellStyle.Padding = New Padding(10, 8, 10, 8)
+
+        GridHelper.StyleModernAccountGrid(gridButir)
+        gridButir.Columns("colPertanyaan").DefaultCellStyle.WrapMode = DataGridViewTriState.True
+        gridButir.RowTemplate.Height = RoundedHelper.Px(gridButir, 50)
+        gridButir.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCells
+        GridHelper.AttachDotStatusPills(gridButir, "colPredikat")
     End Sub
 
     Private Sub FormDetailHasilEdomMatkulDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -45,40 +55,66 @@ Public Class FormDetailHasilEdomMatkulDosen
             Return
         End If
 
-        ' Perbesar dialog secara proporsional sesuai layar
         Dim screenArea = Screen.FromControl(Me).WorkingArea
-        Dim targetW = Math.Min(1440, Math.Max(1200, CInt(screenArea.Width * 0.90)))
-        Dim targetH = Math.Min(880, Math.Max(720, CInt(screenArea.Height * 0.86)))
+        Dim targetW = Math.Min(1320, Math.Max(1060, CInt(screenArea.Width * 0.88)))
+        Dim targetH = Math.Min(820, Math.Max(660, CInt(screenArea.Height * 0.85)))
         Me.Size = New Size(targetW, targetH)
         Me.CenterToScreen()
 
         Text = "Detail Hasil EDOM - " & _pengampuan.MataKuliah & " (" & _pengampuan.Kelas & ")"
         lblTitle.Text = "Detail Hasil Evaluasi: " & _pengampuan.MataKuliah
-        lblSubtitle.Text = "Kelas: " & _pengampuan.Kelas & "  •  Kode MK: " & _pengampuan.KodeMataKuliah & "  •  Dosen: " & _pengampuan.NamaDosen & "  •  Semester Aktif"
+        lblSubtitle.Text = "Kelas " & _pengampuan.Kelas & "  •  Kode MK: " & _pengampuan.KodeMataKuliah & "  •  " & _pengampuan.NamaDosen
 
         If _pengampuan.IsDikonfirmasi Then
-            lblDosenInfo.Text = "Status: Terkirim ke Dosen ✓"
-            lblDosenInfo.ForeColor = Color.FromArgb(220, 252, 231)
+            lblStatusBadge.Text = "● Terkirim ke Dosen"
+            lblStatusBadge.BackColor = Color.FromArgb(220, 252, 231)
+            lblStatusBadge.ForeColor = Color.FromArgb(21, 128, 61)
         Else
-            lblDosenInfo.Text = "Status: Menunggu Konfirmasi Admin"
-            lblDosenInfo.ForeColor = Color.FromArgb(254, 218, 106)
+            lblStatusBadge.Text = "● Menunggu Konfirmasi Admin"
+            lblStatusBadge.BackColor = Color.FromArgb(254, 243, 199)
+            lblStatusBadge.ForeColor = Color.FromArgb(180, 83, 9)
         End If
 
-        ' Statistik Ringkasan
         Dim persen As Double = If(_pengampuan.JumlahPeserta > 0, (_pengampuan.JumlahResponden / CDbl(_pengampuan.JumlahPeserta)) * 100.0, 0.0)
-        lblStatVal1.Text = _pengampuan.JumlahResponden & " / " & _pengampuan.JumlahPeserta & " Mahasiswa (" & persen.ToString("0.#") & "%)"
+        statResponden.Value = _pengampuan.JumlahResponden & " / " & _pengampuan.JumlahPeserta & " Mhs"
+        statResponden.Subtitle = String.Format("Tingkat partisipasi {0:0.#}%", persen)
 
         If _pengampuan.SkorRataRata > 0 Then
             Dim skor100 = HasilEdomDosenController.FormatSkor100(_pengampuan.SkorRataRata)
-            lblStatVal2.Text = skor100 & " / 100 (" & _pengampuan.SkorRataRata.ToString("0.00") & " / 5.00)"
+            statNilai.Value = skor100 & " / 100"
+            statNilai.Subtitle = String.Format("Skala 5: {0:0.00} / 5.00", _pengampuan.SkorRataRata)
         Else
-            lblStatVal2.Text = "- / 100"
+            statNilai.Value = "- / 100"
+            statNilai.Subtitle = "Belum ada respon evaluasi"
         End If
 
-        lblStatVal3.Text = If(String.IsNullOrEmpty(_pengampuan.Predikat), "Belum Ada Nilai", _pengampuan.Predikat)
+        statPredikat.Value = If(String.IsNullOrEmpty(_pengampuan.Predikat), "Belum Ada Nilai", _pengampuan.Predikat)
 
         LoadDataGrid()
         LoadKomentarMahasiswa()
+        SwitchTab(0)
+    End Sub
+
+    Private Sub SwitchTab(tabIndex As Integer)
+        Dim showButir As Boolean = (tabIndex = 0)
+        gridButir.Visible = showButir
+        pnlKomentar.Visible = Not showButir
+
+        btnTabButir.BackColor = If(showButir, AppTheme.Primary, Color.White)
+        btnTabButir.ForeColor = If(showButir, Color.White, Color.FromArgb(71, 85, 105))
+        btnTabButir.BorderThickness = If(showButir, 0, 1)
+
+        btnTabKomentar.BackColor = If(Not showButir, AppTheme.Primary, Color.White)
+        btnTabKomentar.ForeColor = If(Not showButir, Color.White, Color.FromArgb(71, 85, 105))
+        btnTabKomentar.BorderThickness = If(Not showButir, 0, 1)
+    End Sub
+
+    Private Sub btnTabButir_Click(sender As Object, e As EventArgs) Handles btnTabButir.Click
+        SwitchTab(0)
+    End Sub
+
+    Private Sub btnTabKomentar_Click(sender As Object, e As EventArgs) Handles btnTabKomentar.Click
+        SwitchTab(1)
     End Sub
 
     Private Sub LoadDataGrid()
@@ -99,14 +135,13 @@ Public Class FormDetailHasilEdomMatkulDosen
 
             gridButir.Rows.Add(
                 b.NomorButir.ToString(),
-                b.Kompetensi,
+                b.Kompetensi.Replace("Kompetensi ", "").Trim(),
                 b.Pertanyaan,
                 If(b.SkorRataRata > 0, b.SkorRataRata.ToString("0.00"), "-"),
                 predikat
             )
         Next
 
-        GridHelper.EnableSorting(gridButir)
         gridButir.ClearSelection()
     End Sub
 
@@ -115,14 +150,14 @@ Public Class FormDetailHasilEdomMatkulDosen
         pnlKomentar.Controls.Clear()
 
         Dim daftar = HasilEdomDosenController.GetDaftarKomentarPengampuan(_pengampuan.PengampuanId)
-        tabKomentar.Text = " Masukan & Ulasan Mahasiswa (" & daftar.Count & ") "
+        btnTabKomentar.Text = String.Format("Masukan & Ulasan Mahasiswa ({0})", daftar.Count)
 
         If daftar.Count = 0 Then
             Dim lblEmpty As New Label With {
                 .Text = "Belum ada saran atau ulasan tertulis dari mahasiswa untuk mata kuliah dan kelas ini.",
                 .Dock = DockStyle.Fill,
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .Font = New Font("Arial", 10.0F, FontStyle.Italic),
+                .Font = New Font("Segoe UI", 10.0F, FontStyle.Italic),
                 .ForeColor = Color.FromArgb(148, 163, 184)
             }
             pnlKomentar.Controls.Add(lblEmpty)
@@ -161,6 +196,10 @@ Public Class FormDetailHasilEdomMatkulDosen
     End Sub
 
     Private Sub btnTutup_Click(sender As Object, e As EventArgs) Handles btnTutup.Click
+        Close()
+    End Sub
+
+    Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
         Close()
     End Sub
 

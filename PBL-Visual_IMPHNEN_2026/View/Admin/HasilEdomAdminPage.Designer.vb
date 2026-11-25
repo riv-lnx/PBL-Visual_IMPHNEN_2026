@@ -17,48 +17,82 @@ Partial Class HasilEdomAdminPage
 
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
-        tblMain = New TableLayoutPanel()
+        pnlTopHeader = New Panel()
+        lblPageHeading = New Label()
+        lblPageDesc = New Label()
+        btnRefresh = New RoundedButton()
         tblStats = New TableLayoutPanel()
         statTotalDosen = New StatCard()
         statTotalResponden = New StatCard()
         statRataRataSkor = New StatCard()
-        cardFilter = New RoundedPanel()
-        pnlFilterControls = New Panel()
-        btnRefresh = New RoundedButton()
-        cmbSort = New ComboBox()
-        lblSort = New Label()
-        txtCari = New TextBox()
-        lblCari = New Label()
-        hdrHasil = New SectionHeader()
-        cardTable = New RoundedPanel()
+        cardMain = New RoundedPanel()
+        pnlSearchRow = New Panel()
+        txtCari = New ModernInputBox()
+        btnCari = New RoundedButton()
+        btnFilter = New RoundedButton()
         gridHasil = New DataGridView()
-        tblMain.SuspendLayout()
+        paginationBar = New PaginationBar()
+        pnlTopHeader.SuspendLayout()
         tblStats.SuspendLayout()
-        cardFilter.SuspendLayout()
-        pnlFilterControls.SuspendLayout()
-        cardTable.SuspendLayout()
+        cardMain.SuspendLayout()
+        pnlSearchRow.SuspendLayout()
         CType(gridHasil, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
-        ' 
-        ' tblMain
-        ' 
-        tblMain.ColumnCount = 1
-        tblMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        tblMain.Controls.Add(tblStats, 0, 0)
-        tblMain.Controls.Add(cardFilter, 0, 1)
-        tblMain.Controls.Add(cardTable, 0, 2)
-        tblMain.Dock = DockStyle.Fill
-        tblMain.Location = New Point(28, 20)
-        tblMain.Name = "tblMain"
-        tblMain.RowCount = 3
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Absolute, 116F))
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Absolute, 94F))
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblMain.Size = New Size(1470, 607)
-        tblMain.TabIndex = 0
-        ' 
+        '
+        ' pnlTopHeader
+        '
+        pnlTopHeader.BackColor = Color.Transparent
+        pnlTopHeader.Controls.Add(btnRefresh)
+        pnlTopHeader.Controls.Add(lblPageDesc)
+        pnlTopHeader.Controls.Add(lblPageHeading)
+        pnlTopHeader.Dock = DockStyle.Top
+        pnlTopHeader.Location = New Point(28, 18)
+        pnlTopHeader.Name = "pnlTopHeader"
+        pnlTopHeader.Size = New Size(1122, 60)
+        pnlTopHeader.TabIndex = 0
+        '
+        ' lblPageHeading
+        '
+        lblPageHeading.AutoSize = True
+        lblPageHeading.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
+        lblPageHeading.ForeColor = Color.FromArgb(26, 26, 26)
+        lblPageHeading.Location = New Point(0, 0)
+        lblPageHeading.Name = "lblPageHeading"
+        lblPageHeading.Size = New Size(260, 30)
+        lblPageHeading.TabIndex = 0
+        lblPageHeading.Text = "Rekapitulasi Hasil EDOM"
+        '
+        ' lblPageDesc
+        '
+        lblPageDesc.AutoSize = True
+        lblPageDesc.Font = New Font("Segoe UI", 9.0F)
+        lblPageDesc.ForeColor = Color.FromArgb(100, 116, 139)
+        lblPageDesc.Location = New Point(2, 32)
+        lblPageDesc.Name = "lblPageDesc"
+        lblPageDesc.Size = New Size(440, 16)
+        lblPageDesc.TabIndex = 1
+        lblPageDesc.Text = "Ringkasan penilaian evaluasi dosen oleh mahasiswa tingkat institusi & jurusan"
+        '
+        ' btnRefresh
+        '
+        btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnRefresh.BackColor = Color.White
+        btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+        btnRefresh.BorderThickness = 1
+        btnRefresh.CornerRadius = 8
+        btnRefresh.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnRefresh.ForeColor = Color.FromArgb(30, 41, 59)
+        btnRefresh.Icon = IconKind.Refresh
+        btnRefresh.Location = New Point(1006, 8)
+        btnRefresh.Name = "btnRefresh"
+        btnRefresh.ShowShadow = False
+        btnRefresh.Size = New Size(116, 38)
+        btnRefresh.TabIndex = 2
+        btnRefresh.Text = "Refresh"
+        '
         ' tblStats
-        ' 
+        '
+        tblStats.BackColor = Color.Transparent
         tblStats.ColumnCount = 3
         tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
         tblStats.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
@@ -66,193 +100,185 @@ Partial Class HasilEdomAdminPage
         tblStats.Controls.Add(statTotalDosen, 0, 0)
         tblStats.Controls.Add(statTotalResponden, 1, 0)
         tblStats.Controls.Add(statRataRataSkor, 2, 0)
-        tblStats.Dock = DockStyle.Fill
-        tblStats.Location = New Point(0, 0)
-        tblStats.Margin = New Padding(0, 0, 0, 12)
+        tblStats.Dock = DockStyle.Top
+        tblStats.Location = New Point(28, 78)
         tblStats.Name = "tblStats"
+        tblStats.Padding = New Padding(0, 4, 0, 14)
         tblStats.RowCount = 1
         tblStats.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblStats.Size = New Size(1470, 104)
-        tblStats.TabIndex = 0
-        ' 
+        tblStats.Size = New Size(1122, 122)
+        tblStats.TabIndex = 1
+        '
         ' statTotalDosen
-        ' 
+        '
         statTotalDosen.AccentColor = Color.FromArgb(0, 70, 132)
-        statTotalDosen.Caption = "Dosen aktif dievaluasi"
+        statTotalDosen.Caption = "DOSEN TEREVALUASI"
         statTotalDosen.Dock = DockStyle.Fill
-        statTotalDosen.Location = New Point(0, 0)
+        statTotalDosen.Icon = IconKind.School
+        statTotalDosen.Location = New Point(0, 4)
         statTotalDosen.Margin = New Padding(0, 0, 14, 0)
         statTotalDosen.Name = "statTotalDosen"
-        statTotalDosen.Size = New Size(480, 104)
+        statTotalDosen.Size = New Size(360, 104)
+        statTotalDosen.Subtitle = "Dosen aktif terdaftar"
         statTotalDosen.TabIndex = 0
         statTotalDosen.Value = "0 Dosen"
-        ' 
+        '
         ' statTotalResponden
-        ' 
-        statTotalResponden.AccentColor = Color.FromArgb(16, 185, 129)
-        statTotalResponden.Caption = "Partisipasi mahasiswa"
+        '
+        statTotalResponden.AccentColor = Color.FromArgb(5, 150, 105)
+        statTotalResponden.Caption = "TOTAL RESPONDEN"
         statTotalResponden.Dock = DockStyle.Fill
-        statTotalResponden.Location = New Point(494, 0)
+        statTotalResponden.Icon = IconKind.Users
+        statTotalResponden.Location = New Point(374, 4)
         statTotalResponden.Margin = New Padding(0, 0, 14, 0)
         statTotalResponden.Name = "statTotalResponden"
-        statTotalResponden.Size = New Size(480, 104)
+        statTotalResponden.Size = New Size(360, 104)
+        statTotalResponden.Subtitle = "Suara evaluasi mahasiswa terkumpul"
         statTotalResponden.TabIndex = 1
-        statTotalResponden.Value = "0 Responden"
-        ' 
+        statTotalResponden.Value = "0 Mhs"
+        '
         ' statRataRataSkor
-        ' 
-        statRataRataSkor.AccentColor = Color.FromArgb(0, 102, 204)
-        statRataRataSkor.Caption = "Rata-rata indeks kepuasan"
+        '
+        statRataRataSkor.AccentColor = Color.FromArgb(0, 166, 166)
+        statRataRataSkor.Caption = "RATA-RATA SKOR INSTITUSI"
         statRataRataSkor.Dock = DockStyle.Fill
-        statRataRataSkor.Location = New Point(988, 0)
+        statRataRataSkor.Icon = IconKind.Star
+        statRataRataSkor.Location = New Point(748, 4)
         statRataRataSkor.Margin = New Padding(0)
         statRataRataSkor.Name = "statRataRataSkor"
-        statRataRataSkor.Size = New Size(482, 104)
+        statRataRataSkor.Size = New Size(374, 104)
+        statRataRataSkor.Subtitle = "Skala penilaian 1.00 - 5.00"
         statRataRataSkor.TabIndex = 2
-        statRataRataSkor.Value = "0.00 / 5.00"
+        statRataRataSkor.Value = "- / 5.00"
         statRataRataSkor.ValueColor = Color.FromArgb(0, 70, 132)
-        ' 
-        ' cardFilter
-        ' 
-        cardFilter.Controls.Add(pnlFilterControls)
-        cardFilter.Controls.Add(hdrHasil)
-        cardFilter.Dock = DockStyle.Fill
-        cardFilter.Location = New Point(0, 116)
-        cardFilter.Margin = New Padding(0, 0, 0, 12)
-        cardFilter.Name = "cardFilter"
-        cardFilter.Padding = New Padding(20, 12, 20, 12)
-        cardFilter.Size = New Size(1470, 82)
-        cardFilter.TabIndex = 1
-        ' 
-        ' pnlFilterControls
-        ' 
-        pnlFilterControls.Controls.Add(btnRefresh)
-        pnlFilterControls.Controls.Add(cmbSort)
-        pnlFilterControls.Controls.Add(lblSort)
-        pnlFilterControls.Controls.Add(txtCari)
-        pnlFilterControls.Controls.Add(lblCari)
-        pnlFilterControls.Dock = DockStyle.Fill
-        pnlFilterControls.Location = New Point(20, 42)
-        pnlFilterControls.Name = "pnlFilterControls"
-        pnlFilterControls.Size = New Size(1430, 28)
-        pnlFilterControls.TabIndex = 1
-        ' 
-        ' btnRefresh
-        ' 
-        btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRefresh.BackColor = Color.FromArgb(96, 106, 119)
-        btnRefresh.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnRefresh.ForeColor = Color.White
-        btnRefresh.Icon = IconKind.Refresh
-        btnRefresh.Location = New Point(1330, 0)
-        btnRefresh.Name = "btnRefresh"
-        btnRefresh.Size = New Size(100, 28)
-        btnRefresh.TabIndex = 6
-        btnRefresh.Text = "Refresh"
-        btnRefresh.UseVisualStyleBackColor = False
-        ' 
-        ' lblSort
-        ' 
-        lblSort.AutoSize = True
-        lblSort.Font = New Font("Arial", 9.25F)
-        lblSort.ForeColor = Color.FromArgb(96, 106, 119)
-        lblSort.Location = New Point(390, 5)
-        lblSort.Name = "lblSort"
-        lblSort.Size = New Size(57, 16)
-        lblSort.TabIndex = 2
-        lblSort.Text = "Urutkan:"
-        ' 
-        ' cmbSort
-        ' 
-        cmbSort.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbSort.Font = New Font("Arial", 9.25F)
-        cmbSort.Items.AddRange(New Object() {"Skor Tertinggi", "Skor Terendah", "Nama Dosen (A - Z)", "Nama Dosen (Z - A)", "Responden Terbanyak", "Pengampuan Terbanyak"})
-        cmbSort.Location = New Point(452, 2)
-        cmbSort.Name = "cmbSort"
-        cmbSort.Size = New Size(190, 23)
-        cmbSort.TabIndex = 3
-        ' 
+        '
+        ' cardMain
+        '
+        cardMain.BackColor = Color.White
+        cardMain.BorderColor = Color.FromArgb(226, 232, 240)
+        cardMain.BorderThickness = 1
+        cardMain.Controls.Add(gridHasil)
+        cardMain.Controls.Add(paginationBar)
+        cardMain.Controls.Add(pnlSearchRow)
+        cardMain.CornerRadius = 14
+        cardMain.Dock = DockStyle.Fill
+        cardMain.Location = New Point(28, 200)
+        cardMain.Name = "cardMain"
+        cardMain.Padding = New Padding(22, 18, 22, 14)
+        cardMain.ShowShadow = False
+        cardMain.Size = New Size(1122, 464)
+        cardMain.TabIndex = 2
+        '
+        ' pnlSearchRow
+        '
+        pnlSearchRow.BackColor = Color.White
+        pnlSearchRow.Controls.Add(btnFilter)
+        pnlSearchRow.Controls.Add(btnCari)
+        pnlSearchRow.Controls.Add(txtCari)
+        pnlSearchRow.Dock = DockStyle.Top
+        pnlSearchRow.Location = New Point(22, 18)
+        pnlSearchRow.Name = "pnlSearchRow"
+        pnlSearchRow.Size = New Size(1078, 52)
+        pnlSearchRow.TabIndex = 0
+        '
         ' txtCari
-        ' 
-        txtCari.Font = New Font("Arial", 9.25F)
-        txtCari.Location = New Point(74, 2)
+        '
+        txtCari.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+        txtCari.BackColor = Color.White
+        txtCari.BorderColor = Color.FromArgb(226, 232, 240)
+        txtCari.CornerRadius = 8
+        txtCari.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtCari.Font = New Font("Segoe UI", 9.5F)
+        txtCari.Icon = IconKind.Search
+        txtCari.IconColor = Color.FromArgb(148, 163, 184)
+        txtCari.Location = New Point(0, 2)
         txtCari.Name = "txtCari"
-        txtCari.PlaceholderText = "Ketik nama dosen, NIP, jurusan, prodi..."
-        txtCari.Size = New Size(290, 22)
-        txtCari.TabIndex = 1
-        ' 
-        ' lblCari
-        ' 
-        lblCari.AutoSize = True
-        lblCari.Font = New Font("Arial", 9.25F)
-        lblCari.ForeColor = Color.FromArgb(96, 106, 119)
-        lblCari.Location = New Point(0, 5)
-        lblCari.Name = "lblCari"
-        lblCari.Size = New Size(67, 16)
-        lblCari.TabIndex = 0
-        lblCari.Text = "Pencarian:"
-        ' 
-        ' hdrHasil
-        ' 
-        hdrHasil.Dock = DockStyle.Top
-        hdrHasil.Location = New Point(20, 12)
-        hdrHasil.Name = "hdrHasil"
-        hdrHasil.SideText = ""
-        hdrHasil.Size = New Size(1430, 30)
-        hdrHasil.TabIndex = 0
-        hdrHasil.Title = "Daftar Evaluasi Dosen oleh Mahasiswa"
-        ' 
-        ' cardTable
-        ' 
-        cardTable.Controls.Add(gridHasil)
-        cardTable.Dock = DockStyle.Fill
-        cardTable.Location = New Point(0, 210)
-        cardTable.Margin = New Padding(0)
-        cardTable.Name = "cardTable"
-        cardTable.Padding = New Padding(16)
-        cardTable.Size = New Size(1470, 397)
-        cardTable.TabIndex = 2
-        ' 
+        txtCari.PlaceholderText = "Cari nama dosen, NIP, jurusan, atau program studi..."
+        txtCari.Size = New Size(786, 38)
+        txtCari.TabIndex = 0
+        '
+        ' btnCari
+        '
+        btnCari.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnCari.BackColor = Color.FromArgb(0, 70, 132)
+        btnCari.CornerRadius = 8
+        btnCari.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnCari.ForeColor = Color.White
+        btnCari.Icon = IconKind.Search
+        btnCari.Location = New Point(798, 2)
+        btnCari.Name = "btnCari"
+        btnCari.ShowShadow = False
+        btnCari.Size = New Size(94, 38)
+        btnCari.TabIndex = 1
+        btnCari.Text = "Cari"
+        '
+        ' btnFilter
+        '
+        btnFilter.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnFilter.BackColor = Color.White
+        btnFilter.BorderColor = Color.FromArgb(0, 70, 132)
+        btnFilter.BorderThickness = 1
+        btnFilter.CornerRadius = 8
+        btnFilter.Font = New Font("Segoe UI", 9.0F, FontStyle.Regular)
+        btnFilter.ForeColor = Color.FromArgb(30, 41, 59)
+        btnFilter.Icon = IconKind.Filter
+        btnFilter.Location = New Point(904, 2)
+        btnFilter.Name = "btnFilter"
+        btnFilter.ShowShadow = False
+        btnFilter.Size = New Size(174, 38)
+        btnFilter.TabIndex = 2
+        btnFilter.Text = "Filter  ▾"
+        '
+        ' paginationBar
+        '
+        paginationBar.BackColor = Color.White
+        paginationBar.Dock = DockStyle.Bottom
+        paginationBar.Location = New Point(22, 404)
+        paginationBar.Name = "paginationBar"
+        paginationBar.Size = New Size(1078, 46)
+        paginationBar.TabIndex = 2
+        '
         ' gridHasil
-        ' 
+        '
         gridHasil.Dock = DockStyle.Fill
-        gridHasil.Location = New Point(16, 16)
+        gridHasil.Location = New Point(22, 70)
         gridHasil.Name = "gridHasil"
-        gridHasil.Size = New Size(1438, 365)
-        gridHasil.TabIndex = 0
-        ' 
+        gridHasil.Size = New Size(1078, 334)
+        gridHasil.TabIndex = 1
+        '
         ' HasilEdomAdminPage
-        ' 
+        '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        Controls.Add(tblMain)
+        Controls.Add(cardMain)
+        Controls.Add(tblStats)
+        Controls.Add(pnlTopHeader)
         Name = "HasilEdomAdminPage"
-        Padding = New Padding(28, 20, 28, 20)
-        Size = New Size(1526, 647)
-        tblMain.ResumeLayout(False)
+        Padding = New Padding(28, 18, 28, 20)
+        Size = New Size(1178, 684)
+        pnlTopHeader.ResumeLayout(False)
+        pnlTopHeader.PerformLayout()
         tblStats.ResumeLayout(False)
-        cardFilter.ResumeLayout(False)
-        pnlFilterControls.ResumeLayout(False)
-        pnlFilterControls.PerformLayout()
-        cardTable.ResumeLayout(False)
+        cardMain.ResumeLayout(False)
+        pnlSearchRow.ResumeLayout(False)
         CType(gridHasil, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 
-    Friend WithEvents tblMain As TableLayoutPanel
+    Friend WithEvents pnlTopHeader As Panel
+    Friend WithEvents lblPageHeading As Label
+    Friend WithEvents lblPageDesc As Label
+    Friend WithEvents btnRefresh As RoundedButton
     Friend WithEvents tblStats As TableLayoutPanel
     Friend WithEvents statTotalDosen As StatCard
     Friend WithEvents statTotalResponden As StatCard
     Friend WithEvents statRataRataSkor As StatCard
-    Friend WithEvents cardFilter As RoundedPanel
-    Friend WithEvents hdrHasil As SectionHeader
-    Friend WithEvents pnlFilterControls As Panel
-    Friend WithEvents lblCari As Label
-    Friend WithEvents txtCari As TextBox
-    Friend WithEvents lblSort As Label
-    Friend WithEvents cmbSort As ComboBox
-    Friend WithEvents btnRefresh As RoundedButton
-    Friend WithEvents cardTable As RoundedPanel
+    Friend WithEvents cardMain As RoundedPanel
+    Friend WithEvents pnlSearchRow As Panel
+    Friend WithEvents txtCari As ModernInputBox
+    Friend WithEvents btnCari As RoundedButton
+    Friend WithEvents btnFilter As RoundedButton
     Friend WithEvents gridHasil As DataGridView
+    Friend WithEvents paginationBar As PaginationBar
 
 End Class

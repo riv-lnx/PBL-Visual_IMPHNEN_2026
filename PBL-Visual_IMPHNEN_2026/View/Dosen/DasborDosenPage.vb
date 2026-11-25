@@ -1,13 +1,47 @@
 ''' <summary>
-''' Halaman Dasbor Dosen: menampilkan ringkasan pengampuan, partisipasi mahasiswa mengisi EDOM,
-''' dan nilai rata-rata evaluasi kinerja mengajar.
+''' Halaman Dasbor Dosen modern: menampilkan sapaan & periode aktif,
+''' 3 KPI utama (Kelas Diampu, Partisipasi Responden, Skor Rata-Rata),
+''' bar partisipasi responden, dan tabel ringkasan evaluasi per mata kuliah diampu.
 ''' </summary>
 Public Class DasborDosenPage
+
+    Private _pengampuanList As New List(Of DosenPengampuanItemModel)()
+    Private _currentPage As Integer = 1
+    Private Const PageSize As Integer = 5
 
 #Region "Konstruktor & Inisialisasi"
 
     Public Sub New()
         InitializeComponent()
+        SetupGridColumns()
+    End Sub
+
+    Private Sub SetupGridColumns()
+        gridPengampuan.Columns.Clear()
+        gridPengampuan.Columns.Add("colMatkul", "MATA KULIAH & KODE")
+        gridPengampuan.Columns.Add("colKelas", "KELAS")
+        gridPengampuan.Columns.Add("colResponden", "RESPONDEN")
+        gridPengampuan.Columns.Add("colSkor", "SKOR & PREDIKAT")
+        gridPengampuan.Columns.Add("colStatus", "STATUS")
+        gridPengampuan.Columns.Add("colAksi", "AKSI")
+
+        gridPengampuan.Columns("colMatkul").FillWeight = 30
+        gridPengampuan.Columns("colKelas").FillWeight = 11
+        gridPengampuan.Columns("colResponden").FillWeight = 16
+        gridPengampuan.Columns("colSkor").FillWeight = 16
+        gridPengampuan.Columns("colStatus").FillWeight = 14
+        gridPengampuan.Columns("colAksi").FillWeight = 13
+
+        gridPengampuan.Columns("colKelas").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colResponden").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colStatus").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPengampuan.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+
+        GridHelper.StyleModernAccountGrid(gridPengampuan)
+        gridPengampuan.RowTemplate.Height = RoundedHelper.Px(gridPengampuan, 52)
+        GridHelper.AttachTwoLineCell(gridPengampuan, "colMatkul", "colSkor")
+        GridHelper.AttachDotStatusPills(gridPengampuan, "colStatus")
+        GridHelper.AttachPillActionButton(gridPengampuan, "colAksi")
     End Sub
 
 #End Region
@@ -52,12 +86,15 @@ Public Class DasborDosenPage
     End Function
 
     Private Sub LoadData()
+        lblGreeting.Text = "Selamat Datang, " & If(String.IsNullOrWhiteSpace(AppSession.UserName), "Dosen", AppSession.UserName)
+        lblPeriodePill.Text = "Tahun Ajaran: " & If(String.IsNullOrWhiteSpace(AppSession.AcademicPeriod), "Belum Aktif", AppSession.AcademicPeriod)
+
         Dim dosenId As Long = GetCurrentDosenId()
         Dim stats = DashboardDosenController.GetDashboardStats(dosenId)
 
         ' 1. Kartu Statistik Utama
-        statMatkul.Value = stats.TotalMataKuliah.ToString()
-        statResponden.Value = stats.TotalResponden & " / " & stats.TotalMahasiswaPeserta
+        statMatkul.Value = stats.TotalMataKuliah.ToString("N0") & " Kelas"
+        statResponden.Value = stats.TotalResponden.ToString("N0") & " / " & stats.TotalMahasiswaPeserta.ToString("N0")
         statSkor.Value = If(stats.SkorRataRata > 0, stats.SkorRataRata.ToString("0.00") & " / 5.0", "-")
 
         ' 2. Bar Partisipasi Responden
@@ -68,54 +105,72 @@ Public Class DasborDosenPage
             New SegmentItem("Sudah Mengisi", responden, AppTheme.Success),
             New SegmentItem("Belum Mengisi", belum, AppTheme.Danger)
         )
-        hdrProgress.SideText = stats.PersenResponden.ToString("0.#") & "% partisipasi terkumpul"
+        Dim predikatText As String = If(stats.SkorRataRata > 0, DashboardDosenController.TentukanPredikat(stats.SkorRataRata), "Belum Ada Nilai")
+        hdrProgress.SideText = String.Format("{0:0.#}% partisipasi terkumpul  •  Predikat: {1}", stats.PersenResponden, predikatText)
 
-        ' 3. Baris Pengampuan Kelas
-        Dim pengampuanList = DashboardDosenController.GetDaftarPengampuan(dosenId)
-        Dim rows As New List(Of ListRow)()
+        ' 3. Daftar Pengampuan Kelas
+        _pengampuanList = DashboardDosenController.GetDaftarPengampuan(dosenId)
+        _currentPage = 1
+        RenderCurrentPage()
+    End Sub
 
-        If pengampuanList.Count = 0 Then
-            rows.Add(New ListRow With {
-                .Title = "Belum ada kelas yang diampu pada semester aktif",
-                .Subtitle = "Silakan hubungi admin akademik bila jadwal belum tertera."
-            })
-        Else
-            For Each p In pengampuanList
-                Dim badge As BadgeKind = BadgeKind.Danger
-                If p.PersenTerisi >= 100 Then
-                    badge = BadgeKind.Success
-                ElseIf p.PersenTerisi > 0 Then
-                    badge = BadgeKind.Warning
-                End If
+    Private Sub RenderCurrentPage()
+        Dim totalItems As Integer = _pengampuanList.Count
+        Dim totalPages As Integer = Math.Max(1, CInt(Math.Ceiling(totalItems / CDbl(PageSize))))
+        If _currentPage > totalPages Then _currentPage = totalPages
 
-                Dim statusText As String = If(p.IsDikonfirmasi, "Terkirim Resmi", "Menunggu Konfirmasi Admin")
+        Dim slice = _pengampuanList.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList()
 
-                Dim row As New ListRow With {
-                    .Title = p.KodeMataKuliah & " - " & p.MataKuliah & " (" & p.Kelas & ")",
-                    .Subtitle = p.JumlahResponden & " dari " & p.JumlahPeserta & " mhs  •  Skor: " &
-                                If(p.SkorRataRata > 0, p.SkorRataRata.ToString("0.00"), "-") & " (" & p.Predikat & ")  •  " & statusText,
-                    .BadgeText = p.PersenTerisi.ToString("0.#") & "%",
-                    .BadgeStyle = badge,
-                    .Cursor = Cursors.Hand,
-                    .Tag = p.PengampuanId
-                }
-                AddHandler row.Click, AddressOf PengampuanRow_Click
-                rows.Add(row)
-            Next
-        End If
+        gridPengampuan.Rows.Clear()
+        For Each p In slice
+            Dim skorCell As String = If(p.SkorRataRata > 0, p.SkorRataRata.ToString("0.00") & " / 5.00", "- / 5.00") & "|" & p.Predikat
+            Dim respCell As String = String.Format("{0} / {1} ({2:0.#}%)", p.JumlahResponden, p.JumlahPeserta, p.PersenTerisi)
+            Dim statusCell As String = If(p.IsDikonfirmasi, "Terkirim", "Menunggu")
 
-        FormHelper.FillRows(pnlRows, rows)
-        hdrList.SideText = pengampuanList.Count & " kelas terdata"
+            Dim rowIdx = gridPengampuan.Rows.Add(
+                p.MataKuliah & "|" & If(String.IsNullOrWhiteSpace(p.KodeMataKuliah), "-", p.KodeMataKuliah),
+                p.Kelas,
+                respCell,
+                skorCell,
+                statusCell,
+                "Lihat Detail ›"
+            )
+            gridPengampuan.Rows(rowIdx).Tag = p
+        Next
+
+        gridPengampuan.ClearSelection()
+        paginationBar.UpdateState(_currentPage, PageSize, totalItems, "kelas")
     End Sub
 
 #End Region
 
 #Region "Event Handlers"
 
-    Private Sub PengampuanRow_Click(sender As Object, e As EventArgs)
-        Dim ctrl = TryCast(sender, Control)
-        Dim pengampuanId As Object = If(ctrl IsNot Nothing, ctrl.Tag, Nothing)
-        RequestNavigate("hasil", pengampuanId)
+    Private Sub paginationBar_PageChanged(newPage As Integer) Handles paginationBar.PageChanged
+        _currentPage = newPage
+        RenderCurrentPage()
+    End Sub
+
+    Private Sub gridPengampuan_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
+        If gridPengampuan.Columns(e.ColumnIndex).Name = "colAksi" Then
+            Dim item = TryCast(gridPengampuan.Rows(e.RowIndex).Tag, DosenPengampuanItemModel)
+            If item IsNot Nothing Then RequestNavigate("hasil", item.PengampuanId)
+        End If
+    End Sub
+
+    Private Sub gridPengampuan_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridPengampuan.CellDoubleClick
+        If e.RowIndex < 0 Then Return
+        Dim item = TryCast(gridPengampuan.Rows(e.RowIndex).Tag, DosenPengampuanItemModel)
+        If item IsNot Nothing Then RequestNavigate("hasil", item.PengampuanId)
+    End Sub
+
+    Private Sub gridPengampuan_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseMove
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso gridPengampuan.Columns(e.ColumnIndex).Name = "colAksi" Then
+            gridPengampuan.Cursor = Cursors.Hand
+        Else
+            gridPengampuan.Cursor = Cursors.Default
+        End If
     End Sub
 
     Private Sub statMatkul_Click(sender As Object, e As EventArgs) Handles statMatkul.Click

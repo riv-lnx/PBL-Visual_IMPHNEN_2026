@@ -17,197 +17,327 @@ Partial Class InstrumenEdomPage
 
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
-        tblMain = New TableLayoutPanel()
-        cardFilter = New RoundedPanel()
-        pnlFilterControls = New Panel()
+        pnlTopHeader = New Panel()
+        lblPageHeading = New Label()
+        lblPageDesc = New Label()
+        cardReadOnlyBadge = New RoundedPanel()
+        lblReadOnlyNote = New Label()
+        pnlTabBar = New FlowLayoutPanel()
+        btnTabSemua = New RoundedButton()
+        btnTabPedagogik = New RoundedButton()
+        btnTabProfesional = New RoundedButton()
+        btnTabKepribadian = New RoundedButton()
+        btnTabSosial = New RoundedButton()
+        cardMain = New RoundedPanel()
+        pnlSearchRow = New Panel()
+        txtCari = New ModernInputBox()
         btnRefresh = New RoundedButton()
-        btnHapus = New RoundedButton()
-        btnEdit = New RoundedButton()
-        btnTambah = New RoundedButton()
-        cmbKompetensi = New ComboBox()
-        lblFilterKompetensi = New Label()
-        hdrInstrumen = New SectionHeader()
-        cardTable = New RoundedPanel()
         gridInstrumen = New DataGridView()
-        tblMain.SuspendLayout()
-        cardFilter.SuspendLayout()
-        pnlFilterControls.SuspendLayout()
-        cardTable.SuspendLayout()
+        pnlScaleStrip = New Panel()
+        lblScaleLegend = New Label()
+        paginationBar = New PaginationBar()
+        pnlTopHeader.SuspendLayout()
+        cardReadOnlyBadge.SuspendLayout()
+        pnlTabBar.SuspendLayout()
+        cardMain.SuspendLayout()
+        pnlSearchRow.SuspendLayout()
+        pnlScaleStrip.SuspendLayout()
         CType(gridInstrumen, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
-        ' 
-        ' tblMain
-        ' 
-        tblMain.ColumnCount = 1
-        tblMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        tblMain.Controls.Add(cardFilter, 0, 0)
-        tblMain.Controls.Add(cardTable, 0, 1)
-        tblMain.Dock = DockStyle.Fill
-        tblMain.Location = New Point(28, 24)
-        tblMain.Name = "tblMain"
-        tblMain.RowCount = 2
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Absolute, 110F))
-        tblMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblMain.Size = New Size(1470, 599)
-        tblMain.TabIndex = 0
-        ' 
-        ' cardFilter
-        ' 
-        cardFilter.Controls.Add(pnlFilterControls)
-        cardFilter.Controls.Add(hdrInstrumen)
-        cardFilter.Dock = DockStyle.Fill
-        cardFilter.Location = New Point(0, 0)
-        cardFilter.Margin = New Padding(0, 0, 0, 16)
-        cardFilter.Name = "cardFilter"
-        cardFilter.Padding = New Padding(20, 14, 20, 14)
-        cardFilter.Size = New Size(1470, 94)
-        cardFilter.TabIndex = 0
-        ' 
-        ' pnlFilterControls
-        ' 
-        pnlFilterControls.Controls.Add(btnRefresh)
-        pnlFilterControls.Controls.Add(btnHapus)
-        pnlFilterControls.Controls.Add(btnEdit)
-        pnlFilterControls.Controls.Add(btnTambah)
-        pnlFilterControls.Controls.Add(cmbKompetensi)
-        pnlFilterControls.Controls.Add(lblFilterKompetensi)
-        pnlFilterControls.Dock = DockStyle.Fill
-        pnlFilterControls.Location = New Point(20, 50)
-        pnlFilterControls.Name = "pnlFilterControls"
-        pnlFilterControls.Size = New Size(1430, 30)
-        pnlFilterControls.TabIndex = 1
-        ' 
+        '
+        ' pnlTopHeader
+        '
+        pnlTopHeader.BackColor = Color.Transparent
+        pnlTopHeader.Controls.Add(cardReadOnlyBadge)
+        pnlTopHeader.Controls.Add(lblPageDesc)
+        pnlTopHeader.Controls.Add(lblPageHeading)
+        pnlTopHeader.Dock = DockStyle.Top
+        pnlTopHeader.Location = New Point(28, 18)
+        pnlTopHeader.Name = "pnlTopHeader"
+        pnlTopHeader.Size = New Size(1122, 60)
+        pnlTopHeader.TabIndex = 0
+        '
+        ' lblPageHeading
+        '
+        lblPageHeading.AutoSize = True
+        lblPageHeading.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
+        lblPageHeading.ForeColor = Color.FromArgb(26, 26, 26)
+        lblPageHeading.Location = New Point(0, 0)
+        lblPageHeading.Name = "lblPageHeading"
+        lblPageHeading.Size = New Size(280, 30)
+        lblPageHeading.TabIndex = 0
+        lblPageHeading.Text = "Instrumen Kuesioner EDOM"
+        '
+        ' lblPageDesc
+        '
+        lblPageDesc.AutoSize = True
+        lblPageDesc.Font = New Font("Segoe UI", 9.0F)
+        lblPageDesc.ForeColor = Color.FromArgb(100, 116, 139)
+        lblPageDesc.Location = New Point(2, 32)
+        lblPageDesc.Name = "lblPageDesc"
+        lblPageDesc.Size = New Size(440, 16)
+        lblPageDesc.TabIndex = 1
+        lblPageDesc.Text = "Daftar butir indikator penilaian 4 pilar kompetensi dosen (baku / mode baca)"
+        '
+        ' cardReadOnlyBadge
+        '
+        cardReadOnlyBadge.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        cardReadOnlyBadge.BackColor = Color.FromArgb(238, 245, 255)
+        cardReadOnlyBadge.BorderColor = Color.FromArgb(191, 219, 254)
+        cardReadOnlyBadge.BorderThickness = 1
+        cardReadOnlyBadge.Controls.Add(lblReadOnlyNote)
+        cardReadOnlyBadge.CornerRadius = 10
+        cardReadOnlyBadge.Location = New Point(756, 6)
+        cardReadOnlyBadge.Name = "cardReadOnlyBadge"
+        cardReadOnlyBadge.ShowShadow = False
+        cardReadOnlyBadge.Size = New Size(366, 40)
+        cardReadOnlyBadge.TabIndex = 2
+        '
+        ' lblReadOnlyNote
+        '
+        lblReadOnlyNote.BackColor = Color.Transparent
+        lblReadOnlyNote.Dock = DockStyle.Fill
+        lblReadOnlyNote.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        lblReadOnlyNote.ForeColor = Color.FromArgb(0, 70, 132)
+        lblReadOnlyNote.Location = New Point(0, 0)
+        lblReadOnlyNote.Name = "lblReadOnlyNote"
+        lblReadOnlyNote.Size = New Size(366, 40)
+        lblReadOnlyNote.TabIndex = 0
+        lblReadOnlyNote.Text = "Instrumen Baku • Mode Baca (Menjaga Logika Fuzzy)"
+        lblReadOnlyNote.TextAlign = ContentAlignment.MiddleCenter
+        '
+        ' pnlTabBar
+        '
+        pnlTabBar.BackColor = Color.Transparent
+        pnlTabBar.Controls.Add(btnTabSemua)
+        pnlTabBar.Controls.Add(btnTabPedagogik)
+        pnlTabBar.Controls.Add(btnTabProfesional)
+        pnlTabBar.Controls.Add(btnTabKepribadian)
+        pnlTabBar.Controls.Add(btnTabSosial)
+        pnlTabBar.Dock = DockStyle.Top
+        pnlTabBar.Location = New Point(28, 78)
+        pnlTabBar.Name = "pnlTabBar"
+        pnlTabBar.Padding = New Padding(0, 4, 0, 10)
+        pnlTabBar.Size = New Size(1122, 50)
+        pnlTabBar.TabIndex = 1
+        '
+        ' btnTabSemua
+        '
+        btnTabSemua.BackColor = Color.FromArgb(0, 70, 132)
+        btnTabSemua.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabSemua.BorderThickness = 0
+        btnTabSemua.CornerRadius = 8
+        btnTabSemua.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabSemua.ForeColor = Color.White
+        btnTabSemua.Margin = New Padding(0, 0, 10, 0)
+        btnTabSemua.Name = "btnTabSemua"
+        btnTabSemua.ShowShadow = False
+        btnTabSemua.Size = New Size(122, 36)
+        btnTabSemua.TabIndex = 0
+        btnTabSemua.Text = "Semua (27)"
+        '
+        ' btnTabPedagogik
+        '
+        btnTabPedagogik.BackColor = Color.White
+        btnTabPedagogik.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabPedagogik.BorderThickness = 1
+        btnTabPedagogik.CornerRadius = 8
+        btnTabPedagogik.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabPedagogik.ForeColor = Color.FromArgb(71, 85, 105)
+        btnTabPedagogik.Margin = New Padding(0, 0, 10, 0)
+        btnTabPedagogik.Name = "btnTabPedagogik"
+        btnTabPedagogik.ShowShadow = False
+        btnTabPedagogik.Size = New Size(134, 36)
+        btnTabPedagogik.TabIndex = 1
+        btnTabPedagogik.Text = "Pedagogik (9)"
+        '
+        ' btnTabProfesional
+        '
+        btnTabProfesional.BackColor = Color.White
+        btnTabProfesional.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabProfesional.BorderThickness = 1
+        btnTabProfesional.CornerRadius = 8
+        btnTabProfesional.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabProfesional.ForeColor = Color.FromArgb(71, 85, 105)
+        btnTabProfesional.Margin = New Padding(0, 0, 10, 0)
+        btnTabProfesional.Name = "btnTabProfesional"
+        btnTabProfesional.ShowShadow = False
+        btnTabProfesional.Size = New Size(138, 36)
+        btnTabProfesional.TabIndex = 2
+        btnTabProfesional.Text = "Profesional (8)"
+        '
+        ' btnTabKepribadian
+        '
+        btnTabKepribadian.BackColor = Color.White
+        btnTabKepribadian.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabKepribadian.BorderThickness = 1
+        btnTabKepribadian.CornerRadius = 8
+        btnTabKepribadian.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabKepribadian.ForeColor = Color.FromArgb(71, 85, 105)
+        btnTabKepribadian.Margin = New Padding(0, 0, 10, 0)
+        btnTabKepribadian.Name = "btnTabKepribadian"
+        btnTabKepribadian.ShowShadow = False
+        btnTabKepribadian.Size = New Size(144, 36)
+        btnTabKepribadian.TabIndex = 3
+        btnTabKepribadian.Text = "Kepribadian (6)"
+        '
+        ' btnTabSosial
+        '
+        btnTabSosial.BackColor = Color.White
+        btnTabSosial.BorderColor = Color.FromArgb(203, 213, 225)
+        btnTabSosial.BorderThickness = 1
+        btnTabSosial.CornerRadius = 8
+        btnTabSosial.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnTabSosial.ForeColor = Color.FromArgb(71, 85, 105)
+        btnTabSosial.Margin = New Padding(0, 0, 10, 0)
+        btnTabSosial.Name = "btnTabSosial"
+        btnTabSosial.ShowShadow = False
+        btnTabSosial.Size = New Size(112, 36)
+        btnTabSosial.TabIndex = 4
+        btnTabSosial.Text = "Sosial (4)"
+        '
+        ' cardMain
+        '
+        cardMain.BackColor = Color.White
+        cardMain.BorderColor = Color.FromArgb(226, 232, 240)
+        cardMain.BorderThickness = 1
+        cardMain.Controls.Add(gridInstrumen)
+        cardMain.Controls.Add(pnlScaleStrip)
+        cardMain.Controls.Add(paginationBar)
+        cardMain.Controls.Add(pnlSearchRow)
+        cardMain.CornerRadius = 14
+        cardMain.Dock = DockStyle.Fill
+        cardMain.Location = New Point(28, 128)
+        cardMain.Name = "cardMain"
+        cardMain.Padding = New Padding(22, 18, 22, 14)
+        cardMain.ShowShadow = False
+        cardMain.Size = New Size(1122, 536)
+        cardMain.TabIndex = 2
+        '
+        ' pnlSearchRow
+        '
+        pnlSearchRow.BackColor = Color.White
+        pnlSearchRow.Controls.Add(btnRefresh)
+        pnlSearchRow.Controls.Add(txtCari)
+        pnlSearchRow.Dock = DockStyle.Top
+        pnlSearchRow.Location = New Point(22, 18)
+        pnlSearchRow.Name = "pnlSearchRow"
+        pnlSearchRow.Size = New Size(1078, 52)
+        pnlSearchRow.TabIndex = 0
+        '
+        ' txtCari
+        '
+        txtCari.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+        txtCari.BackColor = Color.White
+        txtCari.BorderColor = Color.FromArgb(226, 232, 240)
+        txtCari.CornerRadius = 8
+        txtCari.FocusedBorderColor = Color.FromArgb(0, 70, 132)
+        txtCari.Font = New Font("Segoe UI", 9.5F)
+        txtCari.Icon = IconKind.Search
+        txtCari.IconColor = Color.FromArgb(148, 163, 184)
+        txtCari.Location = New Point(0, 2)
+        txtCari.Name = "txtCari"
+        txtCari.PlaceholderText = "Cari pernyataan indikator, kode butir, atau nama kompetensi..."
+        txtCari.Size = New Size(954, 38)
+        txtCari.TabIndex = 0
+        '
         ' btnRefresh
-        ' 
+        '
         btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRefresh.BackColor = Color.FromArgb(96, 106, 119)
-        btnRefresh.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnRefresh.ForeColor = Color.White
-        btnRefresh.Location = New Point(1320, 0)
+        btnRefresh.BackColor = Color.White
+        btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+        btnRefresh.BorderThickness = 1
+        btnRefresh.CornerRadius = 8
+        btnRefresh.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnRefresh.ForeColor = Color.FromArgb(30, 41, 59)
+        btnRefresh.Icon = IconKind.Refresh
+        btnRefresh.Location = New Point(966, 2)
         btnRefresh.Name = "btnRefresh"
-        btnRefresh.Size = New Size(110, 30)
-        btnRefresh.TabIndex = 5
-        btnRefresh.Icon = IconKind.Refresh
+        btnRefresh.ShowShadow = False
+        btnRefresh.Size = New Size(112, 38)
+        btnRefresh.TabIndex = 1
         btnRefresh.Text = "Refresh"
-        ' 
-        ' btnHapus
-        ' 
-        btnHapus.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnHapus.BackColor = Color.FromArgb(220, 53, 69)
-        btnHapus.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnHapus.ForeColor = Color.White
-        btnHapus.Location = New Point(1200, 0)
-        btnHapus.Name = "btnHapus"
-        btnHapus.Size = New Size(110, 30)
-        btnHapus.TabIndex = 4
-        btnHapus.Icon = IconKind.Delete
-        btnHapus.Text = "Hapus"
-        ' 
-        ' btnEdit
-        ' 
-        btnEdit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnEdit.BackColor = Color.FromArgb(0, 166, 166)
-        btnEdit.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnEdit.ForeColor = Color.White
-        btnEdit.Location = New Point(1080, 0)
-        btnEdit.Name = "btnEdit"
-        btnEdit.Size = New Size(110, 30)
-        btnEdit.TabIndex = 3
-        btnEdit.Icon = IconKind.Edit
-        btnEdit.Text = "Edit"
-        ' 
-        ' btnTambah
-        ' 
-        btnTambah.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnTambah.BackColor = Color.FromArgb(0, 70, 132)
-        btnTambah.Font = New Font("Arial", 9F, FontStyle.Bold)
-        btnTambah.ForeColor = Color.White
-        btnTambah.Location = New Point(940, 0)
-        btnTambah.Name = "btnTambah"
-        btnTambah.Size = New Size(130, 30)
-        btnTambah.TabIndex = 2
-        btnTambah.Icon = IconKind.Add
-        btnTambah.Text = "Tambah Butir"
-        ' 
-        ' cmbKompetensi
-        ' 
-        cmbKompetensi.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbKompetensi.Font = New Font("Arial", 9.75F)
-        cmbKompetensi.FormattingEnabled = True
-        cmbKompetensi.Items.AddRange(New Object() {"Semua Kompetensi", "Pedagogik", "Profesional", "Kepribadian", "Sosial"})
-        cmbKompetensi.Location = New Point(120, 2)
-        cmbKompetensi.Name = "cmbKompetensi"
-        cmbKompetensi.Size = New Size(240, 24)
-        cmbKompetensi.TabIndex = 1
-        ' 
-        ' lblFilterKompetensi
-        ' 
-        lblFilterKompetensi.AutoSize = True
-        lblFilterKompetensi.Font = New Font("Arial", 9.75F)
-        lblFilterKompetensi.ForeColor = Color.FromArgb(96, 106, 119)
-        lblFilterKompetensi.Location = New Point(0, 5)
-        lblFilterKompetensi.Name = "lblFilterKompetensi"
-        lblFilterKompetensi.Size = New Size(111, 16)
-        lblFilterKompetensi.TabIndex = 0
-        lblFilterKompetensi.Text = "Pilih Kompetensi:"
-        ' 
-        ' hdrInstrumen
-        ' 
-        hdrInstrumen.Dock = DockStyle.Top
-        hdrInstrumen.Location = New Point(20, 14)
-        hdrInstrumen.Name = "hdrInstrumen"
-        hdrInstrumen.SideText = ""
-        hdrInstrumen.Size = New Size(1430, 36)
-        hdrInstrumen.TabIndex = 0
-        hdrInstrumen.Title = "Instrumen Butir Kuesioner EDOM"
-        ' 
-        ' cardTable
-        ' 
-        cardTable.Controls.Add(gridInstrumen)
-        cardTable.Dock = DockStyle.Fill
-        cardTable.Location = New Point(0, 110)
-        cardTable.Margin = New Padding(0)
-        cardTable.Name = "cardTable"
-        cardTable.Padding = New Padding(16)
-        cardTable.Size = New Size(1470, 489)
-        cardTable.TabIndex = 1
-        ' 
+        '
+        ' paginationBar
+        '
+        paginationBar.BackColor = Color.White
+        paginationBar.Dock = DockStyle.Bottom
+        paginationBar.Location = New Point(22, 476)
+        paginationBar.Name = "paginationBar"
+        paginationBar.Size = New Size(1078, 46)
+        paginationBar.TabIndex = 3
+        '
+        ' pnlScaleStrip
+        '
+        pnlScaleStrip.BackColor = Color.FromArgb(248, 250, 252)
+        pnlScaleStrip.Controls.Add(lblScaleLegend)
+        pnlScaleStrip.Dock = DockStyle.Bottom
+        pnlScaleStrip.Location = New Point(22, 440)
+        pnlScaleStrip.Name = "pnlScaleStrip"
+        pnlScaleStrip.Padding = New Padding(12, 0, 12, 0)
+        pnlScaleStrip.Size = New Size(1078, 36)
+        pnlScaleStrip.TabIndex = 2
+        '
+        ' lblScaleLegend
+        '
+        lblScaleLegend.BackColor = Color.Transparent
+        lblScaleLegend.Dock = DockStyle.Fill
+        lblScaleLegend.Font = New Font("Segoe UI", 8.5F, FontStyle.Regular)
+        lblScaleLegend.ForeColor = Color.FromArgb(71, 85, 105)
+        lblScaleLegend.Location = New Point(12, 0)
+        lblScaleLegend.Name = "lblScaleLegend"
+        lblScaleLegend.Size = New Size(1054, 36)
+        lblScaleLegend.TabIndex = 0
+        lblScaleLegend.Text = "Skala Penilaian Baku:   [1] Sangat Kurang   •   [2] Kurang   •   [3] Cukup   •   [4] Baik   •   [5] Sangat Baik"
+        lblScaleLegend.TextAlign = ContentAlignment.MiddleLeft
+        '
         ' gridInstrumen
-        ' 
+        '
         gridInstrumen.Dock = DockStyle.Fill
-        gridInstrumen.Location = New Point(16, 16)
+        gridInstrumen.Location = New Point(22, 70)
         gridInstrumen.Name = "gridInstrumen"
-        gridInstrumen.Size = New Size(1438, 457)
-        gridInstrumen.TabIndex = 0
-        ' 
+        gridInstrumen.Size = New Size(1078, 370)
+        gridInstrumen.TabIndex = 1
+        '
         ' InstrumenEdomPage
-        ' 
+        '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        Controls.Add(tblMain)
+        Controls.Add(cardMain)
+        Controls.Add(pnlTabBar)
+        Controls.Add(pnlTopHeader)
         Name = "InstrumenEdomPage"
-        Padding = New Padding(28, 24, 28, 24)
-        Size = New Size(1526, 647)
-        tblMain.ResumeLayout(False)
-        cardFilter.ResumeLayout(False)
-        pnlFilterControls.ResumeLayout(False)
-        pnlFilterControls.PerformLayout()
-        cardTable.ResumeLayout(False)
+        Padding = New Padding(28, 18, 28, 20)
+        Size = New Size(1178, 684)
+        pnlTopHeader.ResumeLayout(False)
+        pnlTopHeader.PerformLayout()
+        cardReadOnlyBadge.ResumeLayout(False)
+        pnlTabBar.ResumeLayout(False)
+        cardMain.ResumeLayout(False)
+        pnlSearchRow.ResumeLayout(False)
+        pnlScaleStrip.ResumeLayout(False)
         CType(gridInstrumen, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 
-    Friend WithEvents tblMain As TableLayoutPanel
-    Friend WithEvents cardFilter As RoundedPanel
-    Friend WithEvents hdrInstrumen As SectionHeader
-    Friend WithEvents pnlFilterControls As Panel
-    Friend WithEvents lblFilterKompetensi As Label
-    Friend WithEvents cmbKompetensi As ComboBox
-    Friend WithEvents btnTambah As RoundedButton
-    Friend WithEvents btnEdit As RoundedButton
-    Friend WithEvents btnHapus As RoundedButton
+    Friend WithEvents pnlTopHeader As Panel
+    Friend WithEvents lblPageHeading As Label
+    Friend WithEvents lblPageDesc As Label
+    Friend WithEvents cardReadOnlyBadge As RoundedPanel
+    Friend WithEvents lblReadOnlyNote As Label
+    Friend WithEvents pnlTabBar As FlowLayoutPanel
+    Friend WithEvents btnTabSemua As RoundedButton
+    Friend WithEvents btnTabPedagogik As RoundedButton
+    Friend WithEvents btnTabProfesional As RoundedButton
+    Friend WithEvents btnTabKepribadian As RoundedButton
+    Friend WithEvents btnTabSosial As RoundedButton
+    Friend WithEvents cardMain As RoundedPanel
+    Friend WithEvents pnlSearchRow As Panel
+    Friend WithEvents txtCari As ModernInputBox
     Friend WithEvents btnRefresh As RoundedButton
-    Friend WithEvents cardTable As RoundedPanel
     Friend WithEvents gridInstrumen As DataGridView
+    Friend WithEvents pnlScaleStrip As Panel
+    Friend WithEvents lblScaleLegend As Label
+    Friend WithEvents paginationBar As PaginationBar
 
 End Class
