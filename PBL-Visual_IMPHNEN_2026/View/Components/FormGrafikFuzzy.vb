@@ -1,0 +1,284 @@
+''' <summary>
+''' Dialog modal modern untuk menampilkan 5 grafik Fuzzy Logic Mamdani sekaligus:
+''' 4 grafik terpisah per kompetensi (Pedagogik, Profesional, Kepribadian, Sosial)
+''' dan 1 grafik Nilai Akhir EDOM (gabungan 4 kompetensi / 625 aturan Mamdani).
+''' Digunakan pada Detail Hasil EDOM Admin maupun halaman Hasil EDOM Dosen.
+''' </summary>
+Public Class FormGrafikFuzzy
+    Inherits Form
+
+    Private ReadOnly _data As HasilEdomDosenModel
+    Private ReadOnly _isDosenMode As Boolean
+
+    Private pnlHeader As Panel
+    Private pnlAccent As Panel
+    Private lblTitle As Label
+    Private lblSubtitle As Label
+    Private btnClose As Button
+    Private lineHeader As Panel
+
+    Private pnlBody As Panel
+    Private tblCharts As TableLayoutPanel
+    Private chartPedagogik As FuzzyChartControl
+    Private chartProfesional As FuzzyChartControl
+    Private chartKepribadian As FuzzyChartControl
+    Private chartSosial As FuzzyChartControl
+    Private chartNilaiAkhir As FuzzyChartControl
+
+    Private pnlFooter As Panel
+    Private lineFooter As Panel
+    Private lblFooterInfo As Label
+    Private btnTutup As RoundedButton
+
+    Public Sub New(data As HasilEdomDosenModel, Optional isDosenMode As Boolean = False)
+        _data = data
+        _isDosenMode = isDosenMode
+        InitializeLayout()
+        RoundedHelper.ApplyRegion(pnlAccent, 2)
+        FormHelper.SetupModernModal(Me, pnlHeader, lblTitle, lblSubtitle)
+    End Sub
+
+    Private Sub InitializeLayout()
+        SuspendLayout()
+
+        Text = "Grafik Fuzzy Logic EDOM"
+        FormBorderStyle = FormBorderStyle.None
+        StartPosition = FormStartPosition.CenterParent
+        BackColor = Color.FromArgb(245, 247, 250)
+        Font = New Font("Segoe UI", 9.0F, FontStyle.Regular)
+        Padding = New Padding(1)
+        ShowInTaskbar = False
+        KeyPreview = True
+
+        ' === HEADER ===
+        pnlHeader = New Panel With {
+            .Dock = DockStyle.Top,
+            .Height = 72,
+            .BackColor = Color.White
+        }
+
+        pnlAccent = New Panel With {
+            .BackColor = AppTheme.Primary,
+            .Location = New Point(22, 16),
+            .Size = New Size(4, 40)
+        }
+
+        lblTitle = New Label With {
+            .AutoSize = True,
+            .Font = New Font("Segoe UI", 13.5F, FontStyle.Bold),
+            .ForeColor = AppTheme.Dark,
+            .Location = New Point(36, 12),
+            .Text = "Grafik Fuzzy Logic Mamdani per Kompetensi"
+        }
+
+        lblSubtitle = New Label With {
+            .AutoSize = True,
+            .Font = New Font("Segoe UI", 8.75F, FontStyle.Regular),
+            .ForeColor = AppTheme.TextSecondary,
+            .Location = New Point(37, 40),
+            .Text = "-"
+        }
+
+        btnClose = New Button With {
+            .Anchor = AnchorStyles.Top Or AnchorStyles.Right,
+            .BackColor = Color.White,
+            .Cursor = Cursors.Hand,
+            .FlatStyle = FlatStyle.Flat,
+            .Font = New Font("Segoe UI", 12.0F, FontStyle.Regular),
+            .ForeColor = Color.FromArgb(148, 163, 184),
+            .Size = New Size(36, 36),
+            .Location = New Point(1180, 18),
+            .Text = "✕",
+            .TabStop = False
+        }
+        btnClose.FlatAppearance.BorderSize = 0
+        btnClose.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 226, 226)
+        AddHandler btnClose.Click, Sub() Close()
+
+        lineHeader = New Panel With {
+            .Dock = DockStyle.Bottom,
+            .Height = 1,
+            .BackColor = Color.FromArgb(226, 232, 240)
+        }
+
+        pnlHeader.Controls.AddRange(New Control() {pnlAccent, lblTitle, lblSubtitle, btnClose, lineHeader})
+
+        ' === FOOTER ===
+        pnlFooter = New Panel With {
+            .Dock = DockStyle.Bottom,
+            .Height = 60,
+            .BackColor = Color.White
+        }
+
+        lineFooter = New Panel With {
+            .Dock = DockStyle.Top,
+            .Height = 1,
+            .BackColor = Color.FromArgb(226, 232, 240)
+        }
+
+        lblFooterInfo = New Label With {
+            .AutoSize = True,
+            .Font = New Font("Segoe UI", 8.25F, FontStyle.Regular),
+            .ForeColor = AppTheme.TextSecondary,
+            .Location = New Point(22, 22),
+            .Text = "Kurva keanggotaan segitiga [20-100], arsir biru menunjukkan area inferensi Mamdani, dan garis putus-putus adalah nilai centroid Fuzzy."
+        }
+
+        btnTutup = New RoundedButton With {
+            .Anchor = AnchorStyles.Top Or AnchorStyles.Right,
+            .BackColor = AppTheme.Primary,
+            .ForeColor = Color.White,
+            .CornerRadius = 8,
+            .ShowShadow = False,
+            .Font = New Font("Segoe UI", 9.0F, FontStyle.Bold),
+            .Size = New Size(106, 36),
+            .Location = New Point(1110, 12),
+            .Text = "Tutup"
+        }
+        AddHandler btnTutup.Click, Sub() Close()
+
+        pnlFooter.Controls.AddRange(New Control() {lineFooter, lblFooterInfo, btnTutup})
+
+        ' === BODY (Scrollable grid 2x2 kompetensi + 1 full-width Nilai Akhir) ===
+        pnlBody = New Panel With {
+            .Dock = DockStyle.Fill,
+            .BackColor = Color.FromArgb(245, 247, 250),
+            .AutoScroll = True,
+            .Padding = New Padding(20, 16, 20, 16)
+        }
+
+        tblCharts = New TableLayoutPanel With {
+            .Dock = DockStyle.Top,
+            .AutoSize = True,
+            .AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            .ColumnCount = 2,
+            .RowCount = 3,
+            .BackColor = Color.Transparent,
+            .Margin = Padding.Empty,
+            .Padding = Padding.Empty
+        }
+        tblCharts.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tblCharts.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tblCharts.RowStyles.Add(New RowStyle(SizeType.Absolute, 238.0F))
+        tblCharts.RowStyles.Add(New RowStyle(SizeType.Absolute, 238.0F))
+        tblCharts.RowStyles.Add(New RowStyle(SizeType.Absolute, 254.0F))
+
+        chartPedagogik = New FuzzyChartControl With {.Dock = DockStyle.Fill, .Margin = New Padding(0, 0, 8, 12)}
+        chartProfesional = New FuzzyChartControl With {.Dock = DockStyle.Fill, .Margin = New Padding(8, 0, 0, 12)}
+        chartKepribadian = New FuzzyChartControl With {.Dock = DockStyle.Fill, .Margin = New Padding(0, 0, 8, 12)}
+        chartSosial = New FuzzyChartControl With {.Dock = DockStyle.Fill, .Margin = New Padding(8, 0, 0, 12)}
+        chartNilaiAkhir = New FuzzyChartControl With {.Dock = DockStyle.Fill, .Margin = New Padding(0, 0, 0, 4)}
+
+        tblCharts.Controls.Add(chartPedagogik, 0, 0)
+        tblCharts.Controls.Add(chartProfesional, 1, 0)
+        tblCharts.Controls.Add(chartKepribadian, 0, 1)
+        tblCharts.Controls.Add(chartSosial, 1, 1)
+        tblCharts.Controls.Add(chartNilaiAkhir, 0, 2)
+        tblCharts.SetColumnSpan(chartNilaiAkhir, 2)
+
+        pnlBody.Controls.Add(tblCharts)
+
+        ' Urutan penambahan Dock: Fill dulu, lalu Top/Bottom
+        Controls.Add(pnlBody)
+        Controls.Add(pnlFooter)
+        Controls.Add(pnlHeader)
+
+        Size = New Size(1240, 820)
+        ResumeLayout(True)
+    End Sub
+
+    Protected Overrides Sub OnLoad(e As EventArgs)
+        MyBase.OnLoad(e)
+
+        If _data Is Nothing Then
+            FormHelper.ShowWarning("Data hasil EDOM tidak ditemukan.", "Peringatan")
+            Close()
+            Return
+        End If
+
+        Dim screenArea = Screen.FromControl(Me).WorkingArea
+        Dim targetW = Math.Min(1280, Math.Max(980, CInt(screenArea.Width * 0.88)))
+        Dim targetH = Math.Min(885, Math.Max(660, CInt(screenArea.Height * 0.90)))
+        Size = New Size(targetW, targetH)
+        btnClose.Location = New Point(pnlHeader.ClientSize.Width - btnClose.Width - 18, 18)
+        btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - 22, 12)
+        CenterToScreen()
+
+        BindData()
+    End Sub
+
+    Protected Overrides Sub OnResize(e As EventArgs)
+        MyBase.OnResize(e)
+        If pnlHeader IsNot Nothing AndAlso btnClose IsNot Nothing Then
+            btnClose.Location = New Point(pnlHeader.ClientSize.Width - btnClose.Width - 18, 18)
+        End If
+        If pnlFooter IsNot Nothing AndAlso btnTutup IsNot Nothing Then
+            btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - 22, 12)
+        End If
+    End Sub
+
+    Protected Overrides Sub OnKeyDown(e As KeyEventArgs)
+        MyBase.OnKeyDown(e)
+        If e.KeyCode = Keys.Escape Then
+            Close()
+        End If
+    End Sub
+
+    Private Sub BindData()
+        Dim mkTitle As String = If(String.IsNullOrWhiteSpace(_data.MataKuliah), "Mata Kuliah", _data.MataKuliah)
+        Dim kelasTitle As String = If(String.IsNullOrWhiteSpace(_data.Kelas), "-", _data.Kelas)
+        Dim dosenTitle As String = If(String.IsNullOrWhiteSpace(_data.NamaDosen), "", "  •  Dosen: " & _data.NamaDosen)
+        Dim respTitle As String = If(_data.JumlahPeserta > 0,
+                                     String.Format("{0} / {1} Responden", _data.JumlahResponden, _data.JumlahPeserta),
+                                     String.Format("{0} Responden", _data.JumlahResponden))
+
+        Text = "Grafik Fuzzy EDOM - " & mkTitle & " (" & kelasTitle & ")"
+        lblTitle.Text = "Grafik Fuzzy Logic: " & mkTitle & " — Kelas " & kelasTitle
+        lblSubtitle.Text = respTitle & dosenTitle &
+                           If(_data.IsDikonfirmasi, "  •  Status: Terverifikasi & Terkirim", "  •  Status: Belum Diverifikasi Admin")
+
+        ' Jika dibuka oleh Dosen dan hasil belum diverifikasi Admin, jangan bocorkan nilai mentah
+        If _isDosenMode AndAlso Not _data.IsDikonfirmasi Then
+            chartPedagogik.SetCompetencyData("A. Kompetensi Pedagogik", 9, Nothing, Nothing, "-")
+            chartProfesional.SetCompetencyData("B. Kompetensi Profesional", 8, Nothing, Nothing, "-")
+            chartKepribadian.SetCompetencyData("C. Kompetensi Kepribadian", 6, Nothing, Nothing, "-")
+            chartSosial.SetCompetencyData("D. Kompetensi Sosial", 4, Nothing, Nothing, "-")
+            chartNilaiAkhir.SetFinalEdomData(Nothing, Nothing, Nothing, Nothing, Nothing, "-")
+            lblFooterInfo.Text = "Hasil evaluasi kelas ini masih menunggu verifikasi & pengiriman dari Admin."
+            Return
+        End If
+
+        chartPedagogik.SetCompetencyData(
+            "A. Kompetensi Pedagogik", 9,
+            _data.KompetensiPedagogik,
+            _data.FuzzyPedagogik,
+            _data.KategoriPedagogik)
+
+        chartProfesional.SetCompetencyData(
+            "B. Kompetensi Profesional", 8,
+            _data.KompetensiProfesional,
+            _data.FuzzyProfesional,
+            _data.KategoriProfesional)
+
+        chartKepribadian.SetCompetencyData(
+            "C. Kompetensi Kepribadian", 6,
+            _data.KompetensiKepribadian,
+            _data.FuzzyKepribadian,
+            _data.KategoriKepribadian)
+
+        chartSosial.SetCompetencyData(
+            "D. Kompetensi Sosial", 4,
+            _data.KompetensiSosial,
+            _data.FuzzySosial,
+            _data.KategoriSosial)
+
+        chartNilaiAkhir.SetFinalEdomData(
+            _data.KompetensiPedagogik,
+            _data.KompetensiProfesional,
+            _data.KompetensiKepribadian,
+            _data.KompetensiSosial,
+            _data.NilaiFuzzy,
+            If(Not String.IsNullOrWhiteSpace(_data.KategoriFuzzy), _data.KategoriFuzzy, _data.Predikat))
+    End Sub
+
+End Class

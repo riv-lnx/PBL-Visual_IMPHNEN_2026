@@ -309,8 +309,16 @@ Public Class IsiEdomPage
     End Function
 
     Private Function BuatBarisButir(b As ButirEdomDetailModel) As Control
-        Dim tinggiBaris As Integer = Dp(64)
+        Dim tinggiBaris As Integer = Dp(68)
         Dim tinggiTombol As Integer = Dp(36)
+        Dim lebarLabelKiri As Integer = Dp(92)
+        Dim lebarLabelKanan As Integer = Dp(80)
+        Dim lebarTombol As Integer = Dp(40)
+        Dim jarakTombol As Integer = Dp(44)
+        Dim padAntar As Integer = Dp(8)
+        Dim startBtnX As Integer = lebarLabelKiri + padAntar
+        Dim totalBtnW As Integer = (4 * jarakTombol) + lebarTombol
+        Dim totalOpsiW As Integer = startBtnX + totalBtnW + padAntar + lebarLabelKanan + Dp(8)
 
         Dim nilaiLama As Integer = 0
         _pilihan.TryGetValue(b.Id, nilaiLama)
@@ -321,15 +329,30 @@ Public Class IsiEdomPage
             .BackColor = If(nilaiLama > 0, Color.FromArgb(246, 250, 254), AppTheme.Surface)
         }
         Dim garis As New Panel With {.Height = 1, .Dock = DockStyle.Bottom, .BackColor = AppTheme.Border}
-        Dim opsi As New Panel With {.Width = Dp(5 * 46 + 12), .Dock = DockStyle.Right, .BackColor = Color.Transparent}
+        Dim opsi As New Panel With {.Width = totalOpsiW, .Dock = DockStyle.Right, .BackColor = Color.Transparent}
         Dim lbl As New Label With {
             .Text = b.Nomor & ".  " & b.Pertanyaan,
             .Dock = DockStyle.Fill,
             .TextAlign = ContentAlignment.MiddleLeft,
             .ForeColor = AppTheme.TextDark,
             .Padding = New Padding(Dp(12), 0, Dp(8), 0),
-            .Font = New Font(Font.FontFamily, 9.25F, FontStyle.Regular)
+            .Font = New Font(Font.FontFamily, 9.25F, FontStyle.Regular),
+            .UseMnemonic = False
         }
+
+        ' Label rentang ujung kiri (1 = Sangat Kurang)
+        Dim lblKiri As New Label With {
+            .Text = "Sangat Kurang",
+            .AutoSize = False,
+            .Size = New Size(lebarLabelKiri, tinggiBaris - 2),
+            .Location = New Point(0, 0),
+            .TextAlign = ContentAlignment.MiddleRight,
+            .ForeColor = AppTheme.TextSecondary,
+            .Font = New Font("Segoe UI", 8.25F, FontStyle.Regular),
+            .BackColor = Color.Transparent,
+            .UseMnemonic = False
+        }
+        opsi.Controls.Add(lblKiri)
 
         For v As Integer = 1 To 5
             Dim rb As New RadioButton With {
@@ -340,8 +363,8 @@ Public Class IsiEdomPage
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .BackColor = AppTheme.Surface,
                 .ForeColor = AppTheme.TextDark,
-                .Size = New Size(Dp(42), tinggiTombol),
-                .Location = New Point(Dp(6 + (v - 1) * 46), (tinggiBaris - tinggiTombol) \ 2),
+                .Size = New Size(lebarTombol, tinggiTombol),
+                .Location = New Point(startBtnX + (v - 1) * jarakTombol, (tinggiBaris - tinggiTombol) \ 2),
                 .Tag = b.Id,
                 .AutoCheck = Not _locked,
                 .Cursor = If(_locked, Cursors.Default, Cursors.Hand),
@@ -358,6 +381,20 @@ Public Class IsiEdomPage
                 rb.ForeColor = Color.White
             End If
         Next
+
+        ' Label rentang ujung kanan (5 = Sangat Baik)
+        Dim lblKanan As New Label With {
+            .Text = "Sangat Baik",
+            .AutoSize = False,
+            .Size = New Size(lebarLabelKanan, tinggiBaris - 2),
+            .Location = New Point(startBtnX + totalBtnW + padAntar, 0),
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .ForeColor = AppTheme.TextSecondary,
+            .Font = New Font("Segoe UI", 8.25F, FontStyle.Regular),
+            .BackColor = Color.Transparent,
+            .UseMnemonic = False
+        }
+        opsi.Controls.Add(lblKanan)
 
         row.Controls.Add(lbl)
         row.Controls.Add(opsi)

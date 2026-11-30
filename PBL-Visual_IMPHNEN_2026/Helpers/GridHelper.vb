@@ -576,6 +576,61 @@ Public Module GridHelper
     End Sub
 
     ''' <summary>
+    ''' Merender tombol "Grafik" bergaya pill biru lembut dengan ikon grafik batang untuk membuka visualisasi Fuzzy.
+    ''' Bila nilai sel kosong atau "-", ditampilkan teks "-" abu-abu nonaktif.
+    ''' </summary>
+    Public Sub AttachGrafikButton(grid As DataGridView, columnName As String)
+        AddHandler grid.CellPainting, Sub(sender As Object, e As DataGridViewCellPaintingEventArgs)
+            If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            If grid.Columns(e.ColumnIndex).Name <> columnName Then Return
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
+
+            Dim text As String = If(e.Value Is Nothing, "", e.Value.ToString().Trim())
+            If String.IsNullOrEmpty(text) OrElse text = "-" Then
+                Using fMuted As New Font("Segoe UI", 8.5F, FontStyle.Regular)
+                    TextRenderer.DrawText(e.Graphics, "-", fMuted, e.CellBounds, Color.FromArgb(148, 163, 184),
+                                          TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                End Using
+                e.Handled = True
+                Return
+            End If
+
+            RoundedHelper.HighQuality(e.Graphics)
+            Dim btnW As Integer = Math.Min(e.CellBounds.Width - 10, 82)
+            Dim btnH As Integer = 28
+            Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
+                                      e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
+                                      btnW, btnH)
+
+            Using brBack As New SolidBrush(Color.FromArgb(238, 245, 255))
+                Using penBorder As New Pen(Color.FromArgb(191, 219, 254), 1.0F)
+                    Using path = RoundedHelper.RoundedRectPath(rect, 7)
+                        e.Graphics.FillPath(brBack, path)
+                        e.Graphics.DrawPath(penBorder, path)
+                    End Using
+                End Using
+            End Using
+
+            Dim chartGlyph As String = IconHelper.GetGlyph(IconKind.Report)
+            Dim iconFont As Font = IconHelper.GetFont(9.0F)
+            Using txtFont As New Font("Segoe UI", 8.25F, FontStyle.Bold)
+                Dim iconSz = TextRenderer.MeasureText(e.Graphics, chartGlyph, iconFont, rect.Size, TextFormatFlags.NoPadding)
+                Dim txtSz = TextRenderer.MeasureText(e.Graphics, text, txtFont, rect.Size, TextFormatFlags.NoPadding)
+                Dim totalW As Integer = iconSz.Width + 4 + txtSz.Width
+                Dim sx As Integer = rect.X + Math.Max(4, (rect.Width - totalW) \ 2)
+
+                TextRenderer.DrawText(e.Graphics, chartGlyph, iconFont, New Rectangle(sx, rect.Y, iconSz.Width, rect.Height),
+                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(e.Graphics, text, txtFont, New Rectangle(sx + iconSz.Width + 4, rect.Y, txtSz.Width + 4, rect.Height),
+                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End Using
+
+            e.Handled = True
+        End Sub
+    End Sub
+
+    ''' <summary>
     ''' Merender tombol solid biru utama (contoh: "Edit" pada kolom AKSI di referensi).
     ''' </summary>
     Public Sub AttachPrimaryButton(grid As DataGridView, columnName As String, Optional buttonText As String = "Edit")

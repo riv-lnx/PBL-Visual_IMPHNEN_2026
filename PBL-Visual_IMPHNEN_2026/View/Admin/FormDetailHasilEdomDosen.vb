@@ -26,25 +26,28 @@ Public Class FormDetailHasilEdomDosen
         gridPengampuan.Columns.Add("colKepribadian", "KEPRIBADIAN")
         gridPengampuan.Columns.Add("colSosial", "SOSIAL")
         gridPengampuan.Columns.Add("colNilaiEdom", "NILAI EDOM")
+        gridPengampuan.Columns.Add("colGrafik", "GRAFIK FUZZY")
         gridPengampuan.Columns.Add("colAksi", "AKSI")
 
-        gridPengampuan.Columns("colMatkulKelas").FillWeight = 22
-        gridPengampuan.Columns("colStatusIsi").FillWeight = 12
-        gridPengampuan.Columns("colStatusKirim").FillWeight = 12
-        gridPengampuan.Columns("colPedagogik").FillWeight = 9
-        gridPengampuan.Columns("colProfesional").FillWeight = 9
-        gridPengampuan.Columns("colKepribadian").FillWeight = 9
-        gridPengampuan.Columns("colSosial").FillWeight = 9
-        gridPengampuan.Columns("colNilaiEdom").FillWeight = 10
-        gridPengampuan.Columns("colAksi").FillWeight = 12
+        gridPengampuan.Columns("colMatkulKelas").FillWeight = 19
+        gridPengampuan.Columns("colStatusIsi").FillWeight = 11
+        gridPengampuan.Columns("colStatusKirim").FillWeight = 11
+        gridPengampuan.Columns("colPedagogik").FillWeight = 8
+        gridPengampuan.Columns("colProfesional").FillWeight = 8
+        gridPengampuan.Columns("colKepribadian").FillWeight = 8
+        gridPengampuan.Columns("colSosial").FillWeight = 8
+        gridPengampuan.Columns("colNilaiEdom").FillWeight = 9
+        gridPengampuan.Columns("colGrafik").FillWeight = 9
+        gridPengampuan.Columns("colAksi").FillWeight = 11
 
-        For Each colName As String In {"colStatusIsi", "colStatusKirim", "colAksi"}
+        For Each colName As String In {"colStatusIsi", "colStatusKirim", "colGrafik", "colAksi"}
             gridPengampuan.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
         GridHelper.StyleModernAccountGrid(gridPengampuan)
         GridHelper.AttachTwoLineCell(gridPengampuan, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom")
         GridHelper.AttachDotStatusPills(gridPengampuan, "colStatusIsi", "colStatusKirim")
+        GridHelper.AttachGrafikButton(gridPengampuan, "colGrafik")
         GridHelper.AttachPillActionButton(gridPengampuan, "colAksi")
     End Sub
 
@@ -164,6 +167,7 @@ Public Class FormDetailHasilEdomDosen
             Dim kepTeks = FormatPersenKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
             Dim sosTeks = FormatPersenKategori(p.SkorSosialTampil, p.KategoriSosial)
             Dim nilaiEdomTeks = FormatPersenKategori(p.NilaiEdomTampil, p.Predikat)
+            Dim grafikTeks As String = If(p.JumlahResponden > 0, "Grafik", "-")
             Dim btnText As String = If(p.IsDikonfirmasi AndAlso (p.HasFuzzy OrElse p.JumlahResponden = 0), "Terkirim ✓", If(p.IsDikonfirmasi, "Proses Fuzzy ›", "Verifikasi ›"))
 
             Dim rowIdx = gridPengampuan.Rows.Add(
@@ -175,6 +179,7 @@ Public Class FormDetailHasilEdomDosen
                 kepTeks,
                 sosTeks,
                 nilaiEdomTeks,
+                grafikTeks,
                 btnText
             )
             gridPengampuan.Rows(rowIdx).Tag = p
@@ -206,10 +211,23 @@ Public Class FormDetailHasilEdomDosen
     Private Async Sub gridPengampuan_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseClick
         If _isProcessing Then Return
         If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
-        If gridPengampuan.Columns(e.ColumnIndex).Name <> "colAksi" Then Return
 
+        Dim colName As String = gridPengampuan.Columns(e.ColumnIndex).Name
         Dim p = TryCast(gridPengampuan.Rows(e.RowIndex).Tag, HasilEdomDosenModel)
         If p Is Nothing Then Return
+
+        If colName = "colGrafik" Then
+            If p.JumlahResponden <= 0 Then
+                FormHelper.ShowInfo("Belum ada mahasiswa yang mengisi EDOM untuk kelas " & p.MataKuliah & " (" & p.Kelas & ").", "Grafik Fuzzy")
+                Return
+            End If
+            Using dlg As New FormGrafikFuzzy(p, isDosenMode:=False)
+                dlg.ShowDialog(Me)
+            End Using
+            Return
+        End If
+
+        If colName <> "colAksi" Then Return
 
         Dim tanya As String
         If p.IsDikonfirmasi AndAlso p.HasFuzzy Then
@@ -243,11 +261,14 @@ Public Class FormDetailHasilEdomDosen
     End Sub
 
     Private Sub gridPengampuan_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseMove
-        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso gridPengampuan.Columns(e.ColumnIndex).Name = "colAksi" Then
-            gridPengampuan.Cursor = Cursors.Hand
-        Else
-            gridPengampuan.Cursor = Cursors.Default
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 Then
+            Dim colName As String = gridPengampuan.Columns(e.ColumnIndex).Name
+            If colName = "colAksi" OrElse colName = "colGrafik" Then
+                gridPengampuan.Cursor = Cursors.Hand
+                Return
+            End If
         End If
+        gridPengampuan.Cursor = Cursors.Default
     End Sub
 
     Private Async Sub btnKirimSemua_Click(sender As Object, e As EventArgs) Handles btnKirimSemua.Click

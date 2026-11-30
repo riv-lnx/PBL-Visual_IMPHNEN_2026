@@ -40,25 +40,28 @@ Public Class HasilEdomDosenPage
         gridHasil.Columns.Add("colNilaiEdom", "NILAI EDOM")
         gridHasil.Columns.Add("colJumlahMhs", "RESPONDEN")
         gridHasil.Columns.Add("colStatus", "STATUS")
+        gridHasil.Columns.Add("colGrafik", "GRAFIK FUZZY")
         gridHasil.Columns.Add("colDetail", "DETAIL")
 
-        gridHasil.Columns("colMatkulKelas").FillWeight = 22
-        gridHasil.Columns("colPedagogik").FillWeight = 10
-        gridHasil.Columns("colProfesional").FillWeight = 10
-        gridHasil.Columns("colKepribadian").FillWeight = 10
-        gridHasil.Columns("colSosial").FillWeight = 9
-        gridHasil.Columns("colNilaiEdom").FillWeight = 11
+        gridHasil.Columns("colMatkulKelas").FillWeight = 20
+        gridHasil.Columns("colPedagogik").FillWeight = 9
+        gridHasil.Columns("colProfesional").FillWeight = 9
+        gridHasil.Columns("colKepribadian").FillWeight = 9
+        gridHasil.Columns("colSosial").FillWeight = 8
+        gridHasil.Columns("colNilaiEdom").FillWeight = 10
         gridHasil.Columns("colJumlahMhs").FillWeight = 8
-        gridHasil.Columns("colStatus").FillWeight = 11
-        gridHasil.Columns("colDetail").FillWeight = 9
+        gridHasil.Columns("colStatus").FillWeight = 10
+        gridHasil.Columns("colGrafik").FillWeight = 9
+        gridHasil.Columns("colDetail").FillWeight = 8
 
-        For Each colName As String In {"colJumlahMhs", "colStatus", "colDetail"}
+        For Each colName As String In {"colJumlahMhs", "colStatus", "colGrafik", "colDetail"}
             gridHasil.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
         GridHelper.StyleModernAccountGrid(gridHasil)
         GridHelper.AttachTwoLineCell(gridHasil, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom")
         GridHelper.AttachDotStatusPills(gridHasil, "colStatus")
+        GridHelper.AttachGrafikButton(gridHasil, "colGrafik")
         GridHelper.AttachLihatButton(gridHasil, "colDetail")
     End Sub
 
@@ -246,6 +249,7 @@ Public Class HasilEdomDosenPage
 
             Dim statusTeks As String = If(p.IsDikonfirmasi, "Terkirim", "Menunggu")
             Dim respTeks As String = If(p.JumlahPeserta > 0, p.JumlahResponden & " / " & p.JumlahPeserta, p.JumlahResponden.ToString())
+            Dim grafikTeks As String = If(p.IsDikonfirmasi AndAlso p.JumlahResponden > 0, "Grafik", "-")
 
             Dim rowIdx = gridHasil.Rows.Add(
                 p.MataKuliah & "|Kelas " & p.Kelas,
@@ -256,6 +260,7 @@ Public Class HasilEdomDosenPage
                 nilaiEdomTeks,
                 respTeks,
                 statusTeks,
+                grafikTeks,
                 "Lihat"
             )
             gridHasil.Rows(rowIdx).Tag = p
@@ -401,12 +406,32 @@ Public Class HasilEdomDosenPage
         End Using
     End Sub
 
+    Private Sub BukaGrafik(item As HasilEdomDosenModel)
+        If item Is Nothing Then Return
+        If Not item.IsDikonfirmasi Then
+            FormHelper.ShowInfo("Grafik Fuzzy untuk kelas " & item.MataKuliah & " (" & item.Kelas & ") akan tersedia setelah Admin memverifikasi & mengirim hasil evaluasi.", "Menunggu Verifikasi Admin")
+            Return
+        End If
+        If item.JumlahResponden <= 0 Then
+            FormHelper.ShowInfo("Belum ada respon mahasiswa untuk kelas " & item.MataKuliah & " (" & item.Kelas & ").", "Grafik Fuzzy")
+            Return
+        End If
+        Using dlg As New FormGrafikFuzzy(item, isDosenMode:=True)
+            dlg.ShowDialog(FindForm())
+        End Using
+    End Sub
+
     Private Sub gridHasil_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridHasil.CellMouseClick
         If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
         Dim item = TryCast(gridHasil.Rows(e.RowIndex).Tag, HasilEdomDosenModel)
         _selectedRowItem = item
-        If gridHasil.Columns(e.ColumnIndex).Name = "colDetail" AndAlso item IsNot Nothing Then
+        If item Is Nothing Then Return
+
+        Dim colName As String = gridHasil.Columns(e.ColumnIndex).Name
+        If colName = "colDetail" Then
             BukaDetail(item)
+        ElseIf colName = "colGrafik" Then
+            BukaGrafik(item)
         End If
     End Sub
 
@@ -425,11 +450,14 @@ Public Class HasilEdomDosenPage
     End Sub
 
     Private Sub gridHasil_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridHasil.CellMouseMove
-        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso gridHasil.Columns(e.ColumnIndex).Name = "colDetail" Then
-            gridHasil.Cursor = Cursors.Hand
-        Else
-            gridHasil.Cursor = Cursors.Default
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 Then
+            Dim colName As String = gridHasil.Columns(e.ColumnIndex).Name
+            If colName = "colDetail" OrElse colName = "colGrafik" Then
+                gridHasil.Cursor = Cursors.Hand
+                Return
+            End If
         End If
+        gridHasil.Cursor = Cursors.Default
     End Sub
 
     Private Sub paginationBar_PageChanged(newPage As Integer) Handles paginationBar.PageChanged
