@@ -24,7 +24,6 @@ Partial Class IsiEdomPage
         pnlBottom = New RoundedPanel()
         btnKirim = New RoundedButton()
         btnLanjut = New RoundedButton()
-        btnDraft = New RoundedButton()
         btnSebelumnya = New RoundedButton()
         lblProgress = New Label()
         pnlTop = New RoundedPanel()
@@ -84,6 +83,7 @@ Partial Class IsiEdomPage
         lblPilih.Size = New Size(150, 16)
         lblPilih.TabIndex = 0
         lblPilih.Text = "DOSEN & MATA KULIAH YANG DIEVALUASI"
+        lblPilih.UseMnemonic = False
         '
         ' cbTugas
         '
@@ -163,7 +163,6 @@ Partial Class IsiEdomPage
         pnlBottom.BorderThickness = 1
         pnlBottom.Controls.Add(btnKirim)
         pnlBottom.Controls.Add(btnLanjut)
-        pnlBottom.Controls.Add(btnDraft)
         pnlBottom.Controls.Add(btnSebelumnya)
         pnlBottom.Controls.Add(lblProgress)
         pnlBottom.CornerRadius = 12
@@ -185,10 +184,10 @@ Partial Class IsiEdomPage
         lblProgress.Size = New Size(167, 17)
         lblProgress.TabIndex = 0
         lblProgress.Text = "0 dari 27 butir terjawab"
+        lblProgress.UseMnemonic = False
         '
         ' btnSebelumnya
         '
-        btnSebelumnya.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnSebelumnya.BackColor = Color.White
         btnSebelumnya.BorderColor = Color.FromArgb(203, 213, 225)
         btnSebelumnya.BorderThickness = 1
@@ -196,59 +195,41 @@ Partial Class IsiEdomPage
         btnSebelumnya.FlatStyle = FlatStyle.Flat
         btnSebelumnya.Font = New Font("Segoe UI", 9.25F, FontStyle.Bold)
         btnSebelumnya.ForeColor = Color.FromArgb(51, 65, 85)
-        btnSebelumnya.Location = New Point(900, 17)
+        btnSebelumnya.Location = New Point(1080, 17)
         btnSebelumnya.Name = "btnSebelumnya"
         btnSebelumnya.ShowShadow = False
-        btnSebelumnya.Size = New Size(158, 42)
+        btnSebelumnya.Size = New Size(156, 42)
         btnSebelumnya.TabIndex = 1
         btnSebelumnya.Text = "◀ Sebelumnya"
         btnSebelumnya.UseVisualStyleBackColor = False
         '
-        ' btnDraft
-        '
-        btnDraft.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnDraft.BackColor = Color.FromArgb(232, 241, 250)
-        btnDraft.CornerRadius = 8
-        btnDraft.FlatStyle = FlatStyle.Flat
-        btnDraft.Font = New Font("Segoe UI", 9.25F, FontStyle.Bold)
-        btnDraft.ForeColor = Color.FromArgb(0, 70, 132)
-        btnDraft.Location = New Point(1070, 17)
-        btnDraft.Name = "btnDraft"
-        btnDraft.ShowShadow = False
-        btnDraft.Size = New Size(164, 42)
-        btnDraft.TabIndex = 2
-        btnDraft.Text = "Simpan Draft"
-        btnDraft.UseVisualStyleBackColor = False
-        '
         ' btnLanjut
         '
-        btnLanjut.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnLanjut.BackColor = Color.FromArgb(0, 70, 132)
         btnLanjut.CornerRadius = 8
         btnLanjut.FlatStyle = FlatStyle.Flat
         btnLanjut.Font = New Font("Segoe UI", 9.25F, FontStyle.Bold)
         btnLanjut.ForeColor = Color.White
-        btnLanjut.Location = New Point(1246, 17)
+        btnLanjut.Location = New Point(1248, 17)
         btnLanjut.Name = "btnLanjut"
         btnLanjut.ShowShadow = False
-        btnLanjut.Size = New Size(204, 42)
-        btnLanjut.TabIndex = 3
+        btnLanjut.Size = New Size(202, 42)
+        btnLanjut.TabIndex = 2
         btnLanjut.Text = "Lanjut ▶"
         btnLanjut.UseVisualStyleBackColor = False
         '
         ' btnKirim
         '
-        btnKirim.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnKirim.BackColor = Color.FromArgb(5, 150, 105)
         btnKirim.CornerRadius = 8
         btnKirim.FlatStyle = FlatStyle.Flat
         btnKirim.Font = New Font("Segoe UI", 9.25F, FontStyle.Bold)
         btnKirim.ForeColor = Color.White
-        btnKirim.Location = New Point(1246, 17)
+        btnKirim.Location = New Point(1248, 17)
         btnKirim.Name = "btnKirim"
         btnKirim.ShowShadow = False
-        btnKirim.Size = New Size(204, 42)
-        btnKirim.TabIndex = 4
+        btnKirim.Size = New Size(202, 42)
+        btnKirim.TabIndex = 3
         btnKirim.Text = "✓ Kirim Evaluasi"
         btnKirim.UseVisualStyleBackColor = False
         '
@@ -276,7 +257,6 @@ Partial Class IsiEdomPage
     Friend WithEvents pnlBottom As RoundedPanel
     Friend WithEvents btnKirim As RoundedButton
     Friend WithEvents btnLanjut As RoundedButton
-    Friend WithEvents btnDraft As RoundedButton
     Friend WithEvents btnSebelumnya As RoundedButton
     Friend WithEvents lblProgress As Label
     Friend WithEvents pnlTop As RoundedPanel

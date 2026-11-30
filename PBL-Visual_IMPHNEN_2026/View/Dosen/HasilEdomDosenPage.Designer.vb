@@ -73,17 +73,17 @@ Partial Class HasilEdomDosenPage
         lblPageDesc.Name = "lblPageDesc"
         lblPageDesc.Size = New Size(460, 16)
         lblPageDesc.TabIndex = 1
-        lblPageDesc.Text = "Capaian 4 kompetensi mengajar dan nilai EDOM per mata kuliah & kelas yang diampu"
+        lblPageDesc.Text = "Capaian 4 kompetensi mengajar dan hasil Fuzzy EDOM per mata kuliah & kelas yang diampu"
+        lblPageDesc.UseMnemonic = False
         '
         ' btnEkspor
         '
-        btnEkspor.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnEkspor.BackColor = Color.FromArgb(5, 150, 105)
         btnEkspor.CornerRadius = 8
         btnEkspor.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         btnEkspor.ForeColor = Color.White
         btnEkspor.Icon = IconKind.Export
-        btnEkspor.Location = New Point(868, 8)
+        btnEkspor.Location = New Point(868, 10)
         btnEkspor.Name = "btnEkspor"
         btnEkspor.ShowShadow = False
         btnEkspor.Size = New Size(128, 38)
@@ -92,7 +92,6 @@ Partial Class HasilEdomDosenPage
         '
         ' btnRefresh
         '
-        btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnRefresh.BackColor = Color.White
         btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
         btnRefresh.BorderThickness = 1
@@ -100,7 +99,7 @@ Partial Class HasilEdomDosenPage
         btnRefresh.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         btnRefresh.ForeColor = Color.FromArgb(30, 41, 59)
         btnRefresh.Icon = IconKind.Refresh
-        btnRefresh.Location = New Point(1006, 8)
+        btnRefresh.Location = New Point(1006, 10)
         btnRefresh.Name = "btnRefresh"
         btnRefresh.ShowShadow = False
         btnRefresh.Size = New Size(116, 38)
@@ -128,7 +127,7 @@ Partial Class HasilEdomDosenPage
         '
         ' statResponden
         '
-        statResponden.AccentColor = Color.FromArgb(5, 150, 105)
+        statResponden.AccentColor = Color.FromArgb(0, 70, 132)
         statResponden.Caption = "TOTAL RESPONDEN"
         statResponden.Dock = DockStyle.Fill
         statResponden.Icon = IconKind.Users
@@ -139,37 +138,34 @@ Partial Class HasilEdomDosenPage
         statResponden.Subtitle = "Partisipasi mahasiswa semester aktif"
         statResponden.TabIndex = 0
         statResponden.Value = "0 Mhs"
-        statResponden.ValueColor = Color.FromArgb(5, 150, 105)
         '
         ' statSkorRataRata
         '
         statSkorRataRata.AccentColor = Color.FromArgb(0, 70, 132)
-        statSkorRataRata.Caption = "RATA-RATA NILAI EDOM"
+        statSkorRataRata.Caption = "HASIL FUZZY EDOM"
         statSkorRataRata.Dock = DockStyle.Fill
         statSkorRataRata.Icon = IconKind.Star
         statSkorRataRata.Location = New Point(374, 4)
         statSkorRataRata.Margin = New Padding(0, 0, 14, 0)
         statSkorRataRata.Name = "statSkorRataRata"
         statSkorRataRata.Size = New Size(360, 104)
-        statSkorRataRata.Subtitle = "Skala 5: - / 5.00"
+        statSkorRataRata.Subtitle = "Persentase hasil Fuzzy Mamdani"
         statSkorRataRata.TabIndex = 1
-        statSkorRataRata.Value = "- / 100"
-        statSkorRataRata.ValueColor = Color.FromArgb(0, 70, 132)
+        statSkorRataRata.Value = "-"
         '
         ' statPredikat
         '
-        statPredikat.AccentColor = Color.FromArgb(217, 119, 6)
-        statPredikat.Caption = "PREDIKAT MUTU"
+        statPredikat.AccentColor = Color.FromArgb(0, 70, 132)
+        statPredikat.Caption = "KATEGORI FUZZY"
         statPredikat.Dock = DockStyle.Fill
         statPredikat.Icon = IconKind.Check
         statPredikat.Location = New Point(748, 4)
         statPredikat.Margin = New Padding(0)
         statPredikat.Name = "statPredikat"
         statPredikat.Size = New Size(374, 104)
-        statPredikat.Subtitle = "Status konfirmasi dari Admin"
+        statPredikat.Subtitle = "Status verifikasi dari Admin"
         statPredikat.TabIndex = 2
         statPredikat.Value = "Belum Ada Nilai"
-        statPredikat.ValueColor = Color.FromArgb(180, 83, 9)
         '
         ' cardMain
         '

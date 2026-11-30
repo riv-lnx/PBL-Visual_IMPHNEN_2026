@@ -35,7 +35,7 @@ Partial Class MainForm
         ' 
         ucHeader.BackColor = Color.White
         ucHeader.Dock = DockStyle.Top
-        ucHeader.Font = New Font("Arial", 9.75F)
+        ucHeader.Font = New Font("Segoe UI", 9.5F)
         ucHeader.Location = New Point(260, 0)
         ucHeader.Name = "ucHeader"
         ucHeader.Size = New Size(1020, 72)
@@ -45,7 +45,7 @@ Partial Class MainForm
         ' 
         ucSidebar.BackColor = Color.FromArgb(CByte(0), CByte(43), CByte(80))
         ucSidebar.Dock = DockStyle.Left
-        ucSidebar.Font = New Font("Arial", 10F)
+        ucSidebar.Font = New Font("Segoe UI", 9.75F)
         ucSidebar.Location = New Point(0, 0)
         ucSidebar.Name = "ucSidebar"
         ucSidebar.Size = New Size(260, 760)
@@ -60,7 +60,7 @@ Partial Class MainForm
         Controls.Add(pnlContent)
         Controls.Add(ucHeader)
         Controls.Add(ucSidebar)
-        Font = New Font("Arial", 9.75F)
+        Font = New Font("Segoe UI", 9.5F)
         MinimumSize = New Size(1100, 680)
         Name = "MainForm"
         StartPosition = FormStartPosition.CenterScreen

@@ -46,12 +46,25 @@ Public Class PeriodeAkademikModel
         Return DBConnection.ExecuteQuery(sql)
     End Function
 
-    ''' <summary>Menambahkan baris periode akademik baru.</summary>
+    ''' <summary>Mengambil ID periode akademik yang sedang berstatus aktif (0 jika tidak ada).</summary>
+    Public Shared Function GetActivePeriodeId() As Long
+        Dim res = DBConnection.ExecuteScalar("SELECT id FROM periode_akademik WHERE status = 'aktif' LIMIT 1;")
+        If res IsNot Nothing AndAlso Not Convert.IsDBNull(res) Then Return Convert.ToInt64(res)
+        Return 0L
+    End Function
+
+    ''' <summary>Menambahkan baris periode akademik baru (menonaktifkan periode aktif lain jika status = aktif).</summary>
     Public Shared Function Insert(tahunAjaran As String, semester As String,
                                  tanggalMulai As Date, tanggalSelesai As Date,
                                  status As String, instrumenId As Long?,
                                  statusEdom As String, tanggalBukaEdom As Date?,
                                  tanggalTutupEdom As Date?) As Long
+        Dim stNorm As String = If(String.IsNullOrWhiteSpace(status), "nonaktif", status.ToLower().Trim())
+        Dim stEdomNorm As String = If(String.IsNullOrWhiteSpace(statusEdom), "belum_dibuka", statusEdom.ToLower().Trim())
+        Dim effectiveInstrumenId As Long = If(instrumenId.HasValue AndAlso instrumenId.Value > 0,
+                                              instrumenId.Value,
+                                              InstrumenEdomModel.GetActiveInstrumenId())
+
         Dim sql As String =
             "INSERT INTO periode_akademik (tahun_ajaran, semester, tanggal_mulai, tanggal_selesai, status, " &
             "                              instrumen_edom_id, status_edom, tanggal_buka_edom, tanggal_tutup_edom) " &
@@ -59,61 +72,110 @@ Public Class PeriodeAkademikModel
 
         Using conn = DBConnection.GetConnection()
             conn.Open()
-            Using cmd As New MySqlCommand(sql, conn)
-                cmd.Parameters.AddWithValue("@ta", tahunAjaran.Trim())
-                cmd.Parameters.AddWithValue("@sem", semester.ToLower().Trim())
-                cmd.Parameters.AddWithValue("@tMulai", tanggalMulai.Date)
-                cmd.Parameters.AddWithValue("@tSelesai", tanggalSelesai.Date)
-                cmd.Parameters.AddWithValue("@st", If(String.IsNullOrWhiteSpace(status), "direncanakan", status.ToLower().Trim()))
-                cmd.Parameters.AddWithValue("@iId", If(instrumenId.HasValue AndAlso instrumenId.Value > 0, CObj(instrumenId.Value), DBNull.Value))
-                cmd.Parameters.AddWithValue("@stEdom", If(String.IsNullOrWhiteSpace(statusEdom), "belum_dibuka", statusEdom.ToLower().Trim()))
-                cmd.Parameters.AddWithValue("@tBuka", If(tanggalBukaEdom.HasValue, CObj(tanggalBukaEdom.Value.Date), DBNull.Value))
-                cmd.Parameters.AddWithValue("@tTutup", If(tanggalTutupEdom.HasValue, CObj(tanggalTutupEdom.Value.Date), DBNull.Value))
-                cmd.ExecuteNonQuery()
-                Return cmd.LastInsertedId
+            Using trans = conn.BeginTransaction()
+                Try
+                    If stNorm = "aktif" Then
+                        Using cmdOff As New MySqlCommand("UPDATE periode_akademik SET status = 'nonaktif' WHERE status = 'aktif';", conn, trans)
+                            cmdOff.ExecuteNonQuery()
+                        End Using
+                    End If
+
+                    Dim insertedId As Long = 0
+                    Using cmd As New MySqlCommand(sql, conn, trans)
+                        cmd.Parameters.AddWithValue("@ta", tahunAjaran.Trim())
+                        cmd.Parameters.AddWithValue("@sem", semester.ToLower().Trim())
+                        cmd.Parameters.AddWithValue("@tMulai", tanggalMulai.Date)
+                        cmd.Parameters.AddWithValue("@tSelesai", tanggalSelesai.Date)
+                        cmd.Parameters.AddWithValue("@st", stNorm)
+                        cmd.Parameters.AddWithValue("@iId", If(effectiveInstrumenId > 0, CObj(effectiveInstrumenId), DBNull.Value))
+                        cmd.Parameters.AddWithValue("@stEdom", stEdomNorm)
+                        cmd.Parameters.AddWithValue("@tBuka", If(tanggalBukaEdom.HasValue, CObj(tanggalBukaEdom.Value.Date), DBNull.Value))
+                        cmd.Parameters.AddWithValue("@tTutup", If(tanggalTutupEdom.HasValue, CObj(tanggalTutupEdom.Value.Date), DBNull.Value))
+                        cmd.ExecuteNonQuery()
+                        insertedId = cmd.LastInsertedId
+                    End Using
+
+                    trans.Commit()
+                    Return insertedId
+                Catch
+                    trans.Rollback()
+                    Throw
+                End Try
             End Using
         End Using
     End Function
 
-    ''' <summary>Memperbarui seluruh data periode akademik.</summary>
+    ''' <summary>Memperbarui seluruh data periode akademik secara aman terhadap constraint &amp; trigger DB.</summary>
     Public Shared Function Update(id As Long, tahunAjaran As String, semester As String,
                                  tanggalMulai As Date, tanggalSelesai As Date,
                                  status As String, instrumenId As Long?,
                                  statusEdom As String, tanggalBukaEdom As Date?,
                                  tanggalTutupEdom As Date?) As Boolean
+        Dim stNorm As String = If(String.IsNullOrWhiteSpace(status), "nonaktif", status.ToLower().Trim())
+        Dim stEdomNorm As String = If(String.IsNullOrWhiteSpace(statusEdom), "belum_dibuka", statusEdom.ToLower().Trim())
+        Dim fallbackInstId As Long = InstrumenEdomModel.GetActiveInstrumenId()
+
         Dim sql As String =
             "UPDATE periode_akademik SET tahun_ajaran = @ta, semester = @sem, " &
             "       tanggal_mulai = @tMulai, tanggal_selesai = @tSelesai, status = @st, " &
-            "       instrumen_edom_id = @iId, status_edom = @stEdom, " &
+            "       instrumen_edom_id = CASE " &
+            "           WHEN status_edom <> 'belum_dibuka' AND instrumen_edom_id IS NOT NULL THEN instrumen_edom_id " &
+            "           ELSE COALESCE(@iId, instrumen_edom_id, @fallbackInstId) " &
+            "       END, " &
+            "       status_edom = @stEdom, " &
             "       tanggal_buka_edom = @tBuka, tanggal_tutup_edom = @tTutup " &
             "WHERE id = @id;"
 
         Using conn = DBConnection.GetConnection()
             conn.Open()
-            Using cmd As New MySqlCommand(sql, conn)
-                cmd.Parameters.AddWithValue("@ta", tahunAjaran.Trim())
-                cmd.Parameters.AddWithValue("@sem", semester.ToLower().Trim())
-                cmd.Parameters.AddWithValue("@tMulai", tanggalMulai.Date)
-                cmd.Parameters.AddWithValue("@tSelesai", tanggalSelesai.Date)
-                cmd.Parameters.AddWithValue("@st", status.ToLower().Trim())
-                cmd.Parameters.AddWithValue("@iId", If(instrumenId.HasValue AndAlso instrumenId.Value > 0, CObj(instrumenId.Value), DBNull.Value))
-                cmd.Parameters.AddWithValue("@stEdom", statusEdom.ToLower().Trim())
-                cmd.Parameters.AddWithValue("@tBuka", If(tanggalBukaEdom.HasValue, CObj(tanggalBukaEdom.Value.Date), DBNull.Value))
-                cmd.Parameters.AddWithValue("@tTutup", If(tanggalTutupEdom.HasValue, CObj(tanggalTutupEdom.Value.Date), DBNull.Value))
-                cmd.Parameters.AddWithValue("@id", id)
-                Return cmd.ExecuteNonQuery() > 0
+            Using trans = conn.BeginTransaction()
+                Try
+                    If stNorm = "aktif" Then
+                        Using cmdOff As New MySqlCommand("UPDATE periode_akademik SET status = 'nonaktif' WHERE status = 'aktif' AND id <> @id;", conn, trans)
+                            cmdOff.Parameters.AddWithValue("@id", id)
+                            cmdOff.ExecuteNonQuery()
+                        End Using
+                    End If
+
+                    Dim affected As Integer = 0
+                    Using cmd As New MySqlCommand(sql, conn, trans)
+                        cmd.Parameters.AddWithValue("@ta", tahunAjaran.Trim())
+                        cmd.Parameters.AddWithValue("@sem", semester.ToLower().Trim())
+                        cmd.Parameters.AddWithValue("@tMulai", tanggalMulai.Date)
+                        cmd.Parameters.AddWithValue("@tSelesai", tanggalSelesai.Date)
+                        cmd.Parameters.AddWithValue("@st", stNorm)
+                        cmd.Parameters.AddWithValue("@iId", If(instrumenId.HasValue AndAlso instrumenId.Value > 0, CObj(instrumenId.Value), DBNull.Value))
+                        cmd.Parameters.AddWithValue("@fallbackInstId", If(fallbackInstId > 0, CObj(fallbackInstId), DBNull.Value))
+                        cmd.Parameters.AddWithValue("@stEdom", stEdomNorm)
+                        cmd.Parameters.AddWithValue("@tBuka", If(tanggalBukaEdom.HasValue, CObj(tanggalBukaEdom.Value.Date), DBNull.Value))
+                        cmd.Parameters.AddWithValue("@tTutup", If(tanggalTutupEdom.HasValue, CObj(tanggalTutupEdom.Value.Date), DBNull.Value))
+                        cmd.Parameters.AddWithValue("@id", id)
+                        affected = cmd.ExecuteNonQuery()
+                    End Using
+
+                    trans.Commit()
+                    Return affected > 0
+                Catch
+                    trans.Rollback()
+                    Throw
+                End Try
             End Using
         End Using
     End Function
 
-    ''' <summary>Memperbarui pengaturan operasional EDOM (status buka/tutup dan instrumen kuesioner).</summary>
+    ''' <summary>Memperbarui pengaturan operasional EDOM (mempertahankan instrumen EDOM agar trigger DB terpenuhi).</summary>
     Public Shared Function UpdateStatusEdom(id As Long, statusEdom As String,
                                            tanggalBuka As Date?, tanggalTutup As Date?,
                                            instrumenId As Long?) As Boolean
+        Dim fallbackInstId As Long = InstrumenEdomModel.GetActiveInstrumenId()
+
         Dim sql As String =
             "UPDATE periode_akademik SET status_edom = @stEdom, " &
             "       tanggal_buka_edom = @tBuka, tanggal_tutup_edom = @tTutup, " &
-            "       instrumen_edom_id = @iId " &
+            "       instrumen_edom_id = CASE " &
+            "           WHEN status_edom <> 'belum_dibuka' AND instrumen_edom_id IS NOT NULL THEN instrumen_edom_id " &
+            "           ELSE COALESCE(@iId, instrumen_edom_id, @fallbackInstId) " &
+            "       END " &
             "WHERE id = @id;"
 
         Using conn = DBConnection.GetConnection()
@@ -123,6 +185,7 @@ Public Class PeriodeAkademikModel
                 cmd.Parameters.AddWithValue("@tBuka", If(tanggalBuka.HasValue, CObj(tanggalBuka.Value.Date), DBNull.Value))
                 cmd.Parameters.AddWithValue("@tTutup", If(tanggalTutup.HasValue, CObj(tanggalTutup.Value.Date), DBNull.Value))
                 cmd.Parameters.AddWithValue("@iId", If(instrumenId.HasValue AndAlso instrumenId.Value > 0, CObj(instrumenId.Value), DBNull.Value))
+                cmd.Parameters.AddWithValue("@fallbackInstId", If(fallbackInstId > 0, CObj(fallbackInstId), DBNull.Value))
                 cmd.Parameters.AddWithValue("@id", id)
                 Return cmd.ExecuteNonQuery() > 0
             End Using
@@ -152,6 +215,12 @@ Public Class PeriodeAkademikModel
                 End Try
             End Using
         End Using
+    End Function
+
+    ''' <summary>Menonaktifkan periode akademik berdasarkan ID.</summary>
+    Public Shared Function SetNonactivePeriode(id As Long) As Boolean
+        Dim sql As String = "UPDATE periode_akademik SET status = 'nonaktif' WHERE id = @id;"
+        Return DBConnection.ExecuteNonQuery(sql, New MySqlParameter("@id", id)) > 0
     End Function
 
     ''' <summary>Menghapus periode akademik berdasarkan ID.</summary>

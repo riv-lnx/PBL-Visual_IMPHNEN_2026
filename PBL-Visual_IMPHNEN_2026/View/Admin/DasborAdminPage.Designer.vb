@@ -179,7 +179,7 @@ Partial Class DasborAdminPage
         '
         ' statDosen
         '
-        statDosen.AccentColor = Color.FromArgb(0, 166, 166)
+        statDosen.AccentColor = Color.FromArgb(0, 70, 132)
         statDosen.ActionText = "Kelola dosen"
         statDosen.Caption = "DOSEN PENGAMPU"
         statDosen.Dock = DockStyle.Fill
@@ -193,7 +193,7 @@ Partial Class DasborAdminPage
         '
         ' statPengisian
         '
-        statPengisian.AccentColor = Color.FromArgb(5, 150, 105)
+        statPengisian.AccentColor = Color.FromArgb(0, 70, 132)
         statPengisian.ActionText = "Lihat hasil EDOM"
         statPengisian.Caption = "PARTISIPASI EDOM"
         statPengisian.Dock = DockStyle.Fill
@@ -204,11 +204,10 @@ Partial Class DasborAdminPage
         statPengisian.Size = New Size(266, 118)
         statPengisian.TabIndex = 2
         statPengisian.Value = "0%"
-        statPengisian.ValueColor = Color.FromArgb(5, 150, 105)
         '
         ' statPeriode
         '
-        statPeriode.AccentColor = Color.FromArgb(217, 119, 6)
+        statPeriode.AccentColor = Color.FromArgb(0, 70, 132)
         statPeriode.ActionText = "Buka / Tutup EDOM"
         statPeriode.Caption = "STATUS PERIODE EDOM"
         statPeriode.Dock = DockStyle.Fill

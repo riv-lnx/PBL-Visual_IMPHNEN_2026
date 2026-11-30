@@ -26,7 +26,8 @@ Public Class AdminDashboardStatsModel
 
     Public ReadOnly Property StatusEdomText As String
         Get
-            Select Case StatusEdom.ToLower()
+            Select Case If(StatusEdom, "").ToLower()
+                Case "tidak_ada_periode" : Return "Belum Aktif"
                 Case "dibuka" : Return "EDOM Dibuka"
                 Case "ditutup" : Return "EDOM Ditutup"
                 Case "dipublikasi" : Return "Hasil Dipublikasi"
@@ -465,12 +466,65 @@ Public Class HasilEdomDosenModel
     Public Property KompetensiProfesional As Double?
     Public Property KompetensiKepribadian As Double?
     Public Property KompetensiSosial As Double?
+    Public Property FuzzyPedagogik As Double?
+    Public Property FuzzyProfesional As Double?
+    Public Property FuzzyKepribadian As Double?
+    Public Property FuzzySosial As Double?
+    Public Property KategoriPedagogik As String = "-"
+    Public Property KategoriProfesional As String = "-"
+    Public Property KategoriKepribadian As String = "-"
+    Public Property KategoriSosial As String = "-"
     Public Property NilaiEdom As Double?
+    Public Property NilaiFuzzy As Double?
+    Public Property KategoriFuzzy As String = ""
+    Public Property DetailFuzzyJson As String = ""
     Public Property SkorRataRata As Double = 0.0
     Public Property Predikat As String = "Baik"
     Public Property Kategori As String = "Baik"
     Public Property IsDikonfirmasi As Boolean = False
     Public Property TanggalKonfirmasi As Date?
+
+    Public ReadOnly Property HasFuzzy As Boolean
+        Get
+            Return NilaiFuzzy.HasValue AndAlso NilaiFuzzy.Value > 0
+        End Get
+    End Property
+
+    Public ReadOnly Property SkorPedagogikTampil As Double?
+        Get
+            If FuzzyPedagogik.HasValue AndAlso FuzzyPedagogik.Value > 0 Then Return FuzzyPedagogik
+            Return KompetensiPedagogik
+        End Get
+    End Property
+
+    Public ReadOnly Property SkorProfesionalTampil As Double?
+        Get
+            If FuzzyProfesional.HasValue AndAlso FuzzyProfesional.Value > 0 Then Return FuzzyProfesional
+            Return KompetensiProfesional
+        End Get
+    End Property
+
+    Public ReadOnly Property SkorKepribadianTampil As Double?
+        Get
+            If FuzzyKepribadian.HasValue AndAlso FuzzyKepribadian.Value > 0 Then Return FuzzyKepribadian
+            Return KompetensiKepribadian
+        End Get
+    End Property
+
+    Public ReadOnly Property SkorSosialTampil As Double?
+        Get
+            If FuzzySosial.HasValue AndAlso FuzzySosial.Value > 0 Then Return FuzzySosial
+            Return KompetensiSosial
+        End Get
+    End Property
+
+    Public ReadOnly Property NilaiEdomTampil As Double?
+        Get
+            If NilaiFuzzy.HasValue AndAlso NilaiFuzzy.Value > 0 Then Return NilaiFuzzy
+            If SkorRataRata > 0 Then Return SkorRataRata
+            Return Nothing
+        End Get
+    End Property
 
     Public ReadOnly Property StatusPengisianText As String
         Get
@@ -528,8 +582,16 @@ Public Class RingkasanDosenHasilEdomModel
     Public Property TotalPeserta As Integer = 0
     Public Property IsDikonfirmasi As Boolean = False
     Public Property SkorRataRata As Double = 0.0
+    Public Property NilaiFuzzyRataRata As Double = 0.0
+    Public Property KategoriFuzzy As String = ""
     Public Property Predikat As String = "Belum Ada Nilai"
     Public Property DaftarPengampuan As New List(Of HasilEdomDosenModel)()
+
+    Public ReadOnly Property HasFuzzy As Boolean
+        Get
+            Return NilaiFuzzyRataRata > 0
+        End Get
+    End Property
 
     Public ReadOnly Property StatusPengisian As String
         Get

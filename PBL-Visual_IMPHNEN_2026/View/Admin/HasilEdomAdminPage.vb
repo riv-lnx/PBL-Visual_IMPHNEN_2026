@@ -29,27 +29,23 @@ Public Class HasilEdomAdminPage
         gridHasil.Columns.Add("colPengampuan", "KELAS & RESPONDEN")
         gridHasil.Columns.Add("colStatusIsi", "STATUS EDOM")
         gridHasil.Columns.Add("colStatusKirim", "KONFIRMASI")
-        gridHasil.Columns.Add("colSkor", "RATA-RATA")
+        gridHasil.Columns.Add("colSkor", "RATA-RATA & FUZZY")
         gridHasil.Columns.Add("colDetail", "DETAIL")
 
-        gridHasil.Columns("colDosenNip").FillWeight = 24
-        gridHasil.Columns("colJurusan").FillWeight = 22
-        gridHasil.Columns("colPengampuan").FillWeight = 14
-        gridHasil.Columns("colStatusIsi").FillWeight = 14
-        gridHasil.Columns("colStatusKirim").FillWeight = 14
-        gridHasil.Columns("colSkor").FillWeight = 9
-        gridHasil.Columns("colDetail").FillWeight = 10
+        gridHasil.Columns("colDosenNip").FillWeight = 23
+        gridHasil.Columns("colJurusan").FillWeight = 20
+        gridHasil.Columns("colPengampuan").FillWeight = 13
+        gridHasil.Columns("colStatusIsi").FillWeight = 13
+        gridHasil.Columns("colStatusKirim").FillWeight = 12
+        gridHasil.Columns("colSkor").FillWeight = 14
+        gridHasil.Columns("colDetail").FillWeight = 9
 
         gridHasil.Columns("colStatusIsi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridHasil.Columns("colStatusKirim").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-        gridHasil.Columns("colSkor").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridHasil.Columns("colDetail").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        gridHasil.Columns("colSkor").DefaultCellStyle.Font = New Font("Segoe UI", 9.5F, FontStyle.Bold)
-        gridHasil.Columns("colSkor").DefaultCellStyle.ForeColor = AppTheme.Primary
-
         GridHelper.StyleModernAccountGrid(gridHasil)
-        GridHelper.AttachTwoLineCell(gridHasil, "colDosenNip", "colJurusan", "colPengampuan")
+        GridHelper.AttachTwoLineCell(gridHasil, "colDosenNip", "colJurusan", "colPengampuan", "colSkor")
         GridHelper.AttachDotStatusPills(gridHasil, "colStatusIsi", "colStatusKirim")
         GridHelper.AttachLihatButton(gridHasil, "colDetail")
     End Sub
@@ -71,7 +67,21 @@ Public Class HasilEdomAdminPage
     End Property
 
     Public Overrides Sub OnPageShown()
+        LayoutTopHeaderButtons()
         LoadData(resetPage:=True)
+    End Sub
+
+    Private Sub LayoutTopHeaderButtons()
+        If pnlTopHeader Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
+        Dim w As Integer = pnlTopHeader.ClientSize.Width
+        Dim gap As Integer = 10
+        Dim y As Integer = 10
+        btnRefresh.Location = New Point(w - btnRefresh.Width, y)
+        btnHitungFuzzy.Location = New Point(btnRefresh.Left - gap - btnHitungFuzzy.Width, y)
+    End Sub
+
+    Private Sub pnlTopHeader_Resize(sender As Object, e As EventArgs) Handles pnlTopHeader.Resize
+        LayoutTopHeaderButtons()
     End Sub
 
 #End Region
@@ -80,20 +90,21 @@ Public Class HasilEdomAdminPage
 
     Private Sub LoadData(Optional resetPage As Boolean = True)
         Dim keyword As String = txtCari.Text.Trim()
-        _allRingkasan = HasilEdomAdminController.GetDaftarRingkasanDosen(0, keyword)
+        _allRingkasan = HasilEdomAdminController.GetDaftarRingkasanDosen(-1, keyword)
 
         ' Terapkan filter minimal
         Dim q As IEnumerable(Of RingkasanDosenHasilEdomModel) = _allRingkasan
 
-        If _filterStatusEdom <> "Semua" Then
-            Dim target = _filterStatusEdom.ToLowerInvariant()
-            q = q.Where(Function(x) x.StatusPengisian IsNot Nothing AndAlso x.StatusPengisian.ToLowerInvariant().Contains(target))
+        If _filterStatusEdom = "Sudah Terisi" Then
+            q = q.Where(Function(x) x.TotalResponden > 0)
+        ElseIf _filterStatusEdom = "Belum Terisi" Then
+            q = q.Where(Function(x) x.TotalResponden = 0)
         End If
 
         If _filterKonfirmasi = "Sudah Dikirim" Then
-            q = q.Where(Function(x) x.StatusKonfirmasiText IsNot Nothing AndAlso (x.StatusKonfirmasiText.ToLowerInvariant().Contains("terkirim") OrElse x.StatusKonfirmasiText.ToLowerInvariant().Contains("sudah dikirim")))
+            q = q.Where(Function(x) x.IsDikonfirmasi)
         ElseIf _filterKonfirmasi = "Belum Dikirim" Then
-            q = q.Where(Function(x) x.StatusKonfirmasiText Is Nothing OrElse Not (x.StatusKonfirmasiText.ToLowerInvariant().Contains("terkirim") OrElse x.StatusKonfirmasiText.ToLowerInvariant().Contains("sudah dikirim")))
+            q = q.Where(Function(x) Not x.IsDikonfirmasi)
         End If
 
         Select Case _sortMode
@@ -111,11 +122,25 @@ Public Class HasilEdomAdminPage
                 _filteredRingkasan = q.OrderByDescending(Function(x) x.JumlahPengampuan).ThenBy(Function(x) x.NamaDosen).ToList()
         End Select
 
-        ' Perbarui StatCard ringkasan berdasarkan data hasil pencarian
+        ' Perbarui StatCard ringkasan berdasarkan akumulasi seluruh mahasiswa yang mengisi EDOM
         Dim totalDosen As Integer = _filteredRingkasan.Count
         Dim totalResponden As Integer = _filteredRingkasan.Sum(Function(x) x.TotalResponden)
-        Dim bernilai = _filteredRingkasan.Where(Function(x) x.SkorRataRata > 0).ToList()
-        Dim rataRata As Double = If(bernilai.Count > 0, Math.Round(bernilai.Average(Function(x) x.SkorRataRata), 2), 0.0)
+        Dim bernilai = _filteredRingkasan.Where(Function(x) x.SkorRataRata > 0 AndAlso x.TotalResponden > 0).ToList()
+
+        Dim semuaPengampuanBernilai = _filteredRingkasan _
+            .SelectMany(Function(d) d.DaftarPengampuan) _
+            .Where(Function(p) p.SkorRataRata > 0 AndAlso p.JumlahResponden > 0) _
+            .ToList()
+        Dim totalRespBernilai As Integer = semuaPengampuanBernilai.Sum(Function(p) p.JumlahResponden)
+        Dim totalAkumulasiSkor As Double = semuaPengampuanBernilai.Sum(Function(p) p.SkorRataRata * p.JumlahResponden)
+        Dim rataRata As Double = If(totalRespBernilai > 0, Math.Round(totalAkumulasiSkor / totalRespBernilai, 2), 0.0)
+
+        Dim semuaPengampuanFuzzy = _filteredRingkasan _
+            .SelectMany(Function(d) d.DaftarPengampuan) _
+            .Where(Function(p) p.HasFuzzy AndAlso p.JumlahResponden > 0) _
+            .ToList()
+        Dim totalRespFuzzy As Integer = semuaPengampuanFuzzy.Sum(Function(p) p.JumlahResponden)
+        Dim rataFuzzy As Double = If(totalRespFuzzy > 0, Math.Round(semuaPengampuanFuzzy.Sum(Function(p) p.NilaiFuzzy.Value * p.JumlahResponden) / totalRespFuzzy, 2), 0.0)
 
         statTotalDosen.Value = totalDosen.ToString("N0") & " Dosen"
         statTotalDosen.Subtitle = If(totalDosen > 0, bernilai.Count & " dosen sudah memiliki nilai", "Belum ada data evaluasi")
@@ -123,8 +148,16 @@ Public Class HasilEdomAdminPage
         statTotalResponden.Value = totalResponden.ToString("N0") & " Mhs"
         statTotalResponden.Subtitle = "Total partisipasi evaluasi terkumpul"
 
-        statRataRataSkor.Value = If(rataRata > 0, rataRata.ToString("0.00") & " / 5.00", "- / 5.00")
-        statRataRataSkor.Subtitle = If(rataRata > 0, "Predikat: " & DashboardDosenController.TentukanPredikat(rataRata), "Skala penilaian 1.00 - 5.00")
+        If rataFuzzy > 0 Then
+            statRataRataSkor.Value = rataFuzzy.ToString("0.00") & "%"
+            statRataRataSkor.Subtitle = String.Format("Kategori: {0}  •  Rata-rata: {1:0.00} / 5.00", FuzzyEngine.KategoriDariSkor100(rataFuzzy), rataRata)
+        ElseIf rataRata > 0 Then
+            statRataRataSkor.Value = Math.Round(rataRata * 20.0, 2).ToString("0.##") & "%"
+            statRataRataSkor.Subtitle = String.Format("Rata-rata: {0:0.00} / 5.00 ({1})", rataRata, HasilEdomAdminController.TentukanPredikat(rataRata))
+        Else
+            statRataRataSkor.Value = "-"
+            statRataRataSkor.Subtitle = "Belum ada data evaluasi"
+        End If
 
         UpdateFilterButtonLabel()
 
@@ -144,6 +177,14 @@ Public Class HasilEdomAdminPage
             Dim dosenCell As String = d.NamaDosen & "|NIP: " & If(String.IsNullOrWhiteSpace(d.Nip), "-", d.Nip)
             Dim jurCell As String = FormatJurusanTwoLine(d.JurusanProdiText)
             Dim kelasCell As String = d.JumlahPengampuan & " Kelas|" & d.TotalResponden & " Responden"
+            Dim skorCell As String
+            If d.HasFuzzy Then
+                skorCell = d.NilaiFuzzyRataRata.ToString("0.00") & "%|" & d.KategoriFuzzy & " (" & d.SkorRataRata.ToString("0.00") & "/5)"
+            ElseIf d.TotalResponden > 0 AndAlso d.SkorRataRata > 0 Then
+                skorCell = Math.Round(d.SkorRataRata * 20.0, 2).ToString("0.##") & "%|Belum diproses Fuzzy"
+            Else
+                skorCell = "-|Belum ada nilai"
+            End If
 
             Dim rowIndex As Integer = gridHasil.Rows.Add(
                 dosenCell,
@@ -151,7 +192,7 @@ Public Class HasilEdomAdminPage
                 kelasCell,
                 d.StatusPengisian,
                 d.StatusKonfirmasiText,
-                d.SkorText,
+                skorCell,
                 "Lihat"
             )
             gridHasil.Rows(rowIndex).Tag = d
@@ -244,7 +285,7 @@ Public Class HasilEdomAdminPage
             .Location = New Point(16, 112),
             .Width = 254
         }
-        cmbStatus.Items.AddRange(New Object() {"Semua", "Lengkap", "Berlangsung", "Belum"})
+        cmbStatus.Items.AddRange(New Object() {"Semua", "Sudah Terisi", "Belum Terisi"})
         cmbStatus.SelectedItem = _filterStatusEdom
 
         Dim lblKonf As New Label() With {
@@ -354,6 +395,32 @@ Public Class HasilEdomAdminPage
 
     Private Sub btnCari_Click(sender As Object, e As EventArgs) Handles btnCari.Click
         LoadData(resetPage:=True)
+    End Sub
+
+    Private Async Sub btnHitungFuzzy_Click(sender As Object, e As EventArgs) Handles btnHitungFuzzy.Click
+        Dim tanya As String = "Proses perhitungan Fuzzy Logic (Python) untuk seluruh kelas yang sudah memiliki respon pada periode aktif?" & vbCrLf & vbCrLf &
+                              "Hasil skor fuzzy 4 kompetensi, nilai akhir EDOM, dan kategori akan disimpan ke database serta dikirim ke akun dosen."
+        If Not FormHelper.Confirm(tanya, "Hitung Fuzzy Logic EDOM") Then Return
+
+        btnHitungFuzzy.Enabled = False
+        btnRefresh.Enabled = False
+        btnHitungFuzzy.Text = "Memproses..."
+        Cursor = Cursors.WaitCursor
+
+        Try
+            Dim hasil = Await HasilEdomAdminController.HitungFuzzySemuaPeriodeAktifAsync()
+            If hasil.Success Then
+                FormHelper.ShowInfo(hasil.Message, "Perhitungan Fuzzy Berhasil")
+                LoadData(resetPage:=False)
+            Else
+                FormHelper.ShowWarning(hasil.Message, "Perhitungan Fuzzy Gagal")
+            End If
+        Finally
+            Cursor = Cursors.Default
+            btnHitungFuzzy.Text = "Hitung Fuzzy"
+            btnHitungFuzzy.Enabled = True
+            btnRefresh.Enabled = True
+        End Try
     End Sub
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click

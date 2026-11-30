@@ -15,19 +15,17 @@ Public Class TugasEvaluasiModel
 
     Public ReadOnly Property StatusText As String
         Get
-            Select Case Status.ToLower()
+            Select Case If(Status, "").ToLower()
                 Case "selesai" : Return "Selesai"
-                Case "draft" : Return "Draft"
-                Case Else : Return "Belum diisi"
+                Case Else : Return "Belum Diisi"
             End Select
         End Get
     End Property
 
     Public ReadOnly Property StatusBadge As BadgeKind
         Get
-            Select Case Status.ToLower()
+            Select Case If(Status, "").ToLower()
                 Case "selesai" : Return BadgeKind.Success
-                Case "draft" : Return BadgeKind.Warning
                 Case Else : Return BadgeKind.Danger
             End Select
         End Get

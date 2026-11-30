@@ -126,7 +126,7 @@ Public Class ListRow
         If Cursor = Cursors.Hand Then
             Dim arrowX As Integer = Width - RoundedHelper.Px(Me, 18)
             Dim arrowY As Integer = (Height - Font.Height) \ 2
-            Using fArrow As New Font("Arial", 10.0F, FontStyle.Bold)
+            Using fArrow As New Font("Segoe UI", 10.0F, FontStyle.Bold)
                 TextRenderer.DrawText(g, ChrW(&H203A).ToString(), fArrow,
                                       New Rectangle(arrowX, arrowY, RoundedHelper.Px(Me, 14), Font.Height),
                                       If(_hover, AppTheme.Primary, Color.FromArgb(180, 190, 200)),

@@ -133,7 +133,7 @@ Public Class RoundedButton
             Dim iconSize As Size = TextRenderer.MeasureText(g, iconGlyph, iconFont, New Size(body.Width, body.Height), TextFormatFlags.NoPadding)
 
             Dim hasText As Boolean = Not String.IsNullOrEmpty(Text)
-            Dim textSize As Size = If(hasText, TextRenderer.MeasureText(g, Text, Font, New Size(body.Width, body.Height), TextFormatFlags.NoPadding), Size.Empty)
+            Dim textSize As Size = If(hasText, TextRenderer.MeasureText(g, Text, Font, New Size(body.Width, body.Height), TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix), Size.Empty)
 
             Dim totalWidth As Integer = iconSize.Width + If(hasText, _iconSpacing + textSize.Width, 0)
             Dim startX As Integer = body.X + Math.Max(0, (body.Width - totalWidth) \ 2)
@@ -145,10 +145,14 @@ Public Class RoundedButton
             If hasText Then
                 Dim textRect As New Rectangle(startX + iconSize.Width + _iconSpacing, body.Y, textSize.Width + 4, body.Height)
                 TextRenderer.DrawText(g, Text, Font, textRect, txtColor,
-                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
             End If
         Else
-            Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+            Using sf As New StringFormat With {
+                .Alignment = StringAlignment.Center,
+                .LineAlignment = StringAlignment.Center,
+                .HotkeyPrefix = Drawing.Text.HotkeyPrefix.None
+            }
                 Using br As New SolidBrush(txtColor)
                     g.DrawString(Text, Font, br, New RectangleF(body.X, body.Y, body.Width, body.Height), sf)
                 End Using

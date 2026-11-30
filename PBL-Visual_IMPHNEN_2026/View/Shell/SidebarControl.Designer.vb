@@ -74,7 +74,7 @@ Partial Class SidebarControl
         '
         lblMenuCaption.BackColor = Color.Transparent
         lblMenuCaption.Dock = DockStyle.Top
-        lblMenuCaption.Font = New Font("Arial", 7.5F, FontStyle.Bold)
+        lblMenuCaption.Font = New Font("Segoe UI", 8.0F, FontStyle.Bold)
         lblMenuCaption.ForeColor = AppTheme.SidebarMuted
         lblMenuCaption.Location = New Point(0, 84)
         lblMenuCaption.Name = "lblMenuCaption"
@@ -110,11 +110,11 @@ Partial Class SidebarControl
         '
         lblBrand.AutoSize = True
         lblBrand.BackColor = Color.Transparent
-        lblBrand.Font = New Font("Arial", 14.0F, FontStyle.Bold)
+        lblBrand.Font = New Font("Segoe UI", 14.5F, FontStyle.Bold)
         lblBrand.ForeColor = Color.White
-        lblBrand.Location = New Point(70, 20)
+        lblBrand.Location = New Point(70, 18)
         lblBrand.Name = "lblBrand"
-        lblBrand.Size = New Size(58, 22)
+        lblBrand.Size = New Size(58, 26)
         lblBrand.TabIndex = 1
         lblBrand.Text = "EDOM"
         '
@@ -122,11 +122,11 @@ Partial Class SidebarControl
         '
         lblBrandSub.AutoSize = True
         lblBrandSub.BackColor = Color.Transparent
-        lblBrandSub.Font = New Font("Arial", 7.0F)
+        lblBrandSub.Font = New Font("Segoe UI", 7.75F)
         lblBrandSub.ForeColor = AppTheme.SidebarMuted
-        lblBrandSub.Location = New Point(72, 44)
+        lblBrandSub.Location = New Point(71, 44)
         lblBrandSub.Name = "lblBrandSub"
-        lblBrandSub.Size = New Size(140, 13)
+        lblBrandSub.Size = New Size(150, 14)
         lblBrandSub.TabIndex = 2
         lblBrandSub.Text = "Evaluasi Dosen oleh Mahasiswa"
         '
@@ -139,7 +139,7 @@ Partial Class SidebarControl
         Controls.Add(pnlBottom)
         Controls.Add(lblMenuCaption)
         Controls.Add(pnlBrand)
-        Font = New Font("Arial", 10.0F)
+        Font = New Font("Segoe UI", 9.75F)
         Name = "SidebarControl"
         Size = New Size(260, 700)
         pnlBottom.ResumeLayout(False)

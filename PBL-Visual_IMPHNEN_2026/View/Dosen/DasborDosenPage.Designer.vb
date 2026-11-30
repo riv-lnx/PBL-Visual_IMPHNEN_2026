@@ -154,11 +154,10 @@ Partial Class DasborDosenPage
         statMatkul.Size = New Size(360, 118)
         statMatkul.TabIndex = 0
         statMatkul.Value = "0 Kelas"
-        statMatkul.ValueColor = Color.FromArgb(0, 70, 132)
         '
         ' statResponden
         '
-        statResponden.AccentColor = Color.FromArgb(5, 150, 105)
+        statResponden.AccentColor = Color.FromArgb(0, 70, 132)
         statResponden.ActionText = "Rincian partisipasi"
         statResponden.Caption = "PARTISIPASI RESPONDEN"
         statResponden.Dock = DockStyle.Fill
@@ -169,13 +168,12 @@ Partial Class DasborDosenPage
         statResponden.Size = New Size(360, 118)
         statResponden.TabIndex = 1
         statResponden.Value = "0 / 0"
-        statResponden.ValueColor = Color.FromArgb(5, 150, 105)
         '
         ' statSkor
         '
-        statSkor.AccentColor = Color.FromArgb(217, 119, 6)
+        statSkor.AccentColor = Color.FromArgb(0, 70, 132)
         statSkor.ActionText = "Detail penilaian"
-        statSkor.Caption = "SKOR RATA-RATA EDOM"
+        statSkor.Caption = "HASIL FUZZY EDOM"
         statSkor.Dock = DockStyle.Fill
         statSkor.Icon = IconKind.Star
         statSkor.Location = New Point(748, 0)
@@ -184,7 +182,6 @@ Partial Class DasborDosenPage
         statSkor.Size = New Size(374, 118)
         statSkor.TabIndex = 2
         statSkor.Value = "-"
-        statSkor.ValueColor = Color.FromArgb(180, 83, 9)
         '
         ' cardProgress
         '

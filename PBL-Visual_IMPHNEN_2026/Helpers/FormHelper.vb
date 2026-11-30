@@ -23,6 +23,7 @@ Public Module FormHelper
     ''' </summary>
     Public Sub SetupModernModal(form As Form, ParamArray dragControls() As Control)
         If form Is Nothing Then Return
+        DisableLabelMnemonics(form)
         form.KeyPreview = True
         AddHandler form.KeyDown, Sub(s, e)
                                      If e.KeyCode = Keys.Escape Then
@@ -43,6 +44,16 @@ Public Module FormHelper
                                                SendMessage(form.Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0)
                                            End If
                                        End Sub
+        Next
+    End Sub
+
+    ''' <summary>Menonaktifkan mnemonic (&amp;) pada seluruh Label anak agar simbol '&amp;' selalu tampil utuh.</summary>
+    Public Sub DisableLabelMnemonics(root As Control)
+        If root Is Nothing Then Return
+        For Each c As Control In root.Controls
+            Dim lbl = TryCast(c, Label)
+            If lbl IsNot Nothing Then lbl.UseMnemonic = False
+            If c.HasChildren Then DisableLabelMnemonics(c)
         Next
     End Sub
 

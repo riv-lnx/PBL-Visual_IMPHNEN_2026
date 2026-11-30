@@ -160,7 +160,7 @@ Partial Class DasborMahasiswaPage
         '
         ' statBelum
         '
-        statBelum.AccentColor = Color.FromArgb(220, 53, 69)
+        statBelum.AccentColor = Color.FromArgb(0, 70, 132)
         statBelum.ActionText = "Isi sekarang"
         statBelum.Caption = "BELUM DIEVALUASI"
         statBelum.Dock = DockStyle.Fill
@@ -171,26 +171,24 @@ Partial Class DasborMahasiswaPage
         statBelum.Size = New Size(360, 118)
         statBelum.TabIndex = 0
         statBelum.Value = "0"
-        statBelum.ValueColor = Color.FromArgb(185, 28, 28)
         '
         ' statDraft
         '
-        statDraft.AccentColor = Color.FromArgb(217, 119, 6)
-        statDraft.ActionText = "Lanjutkan draft"
-        statDraft.Caption = "DRAFT TERSIMPAN"
+        statDraft.AccentColor = Color.FromArgb(0, 70, 132)
+        statDraft.ActionText = "Lihat daftar dosen"
+        statDraft.Caption = "TOTAL DOSEN DIAMPU"
         statDraft.Dock = DockStyle.Fill
-        statDraft.Icon = IconKind.Edit
+        statDraft.Icon = IconKind.School
         statDraft.Location = New Point(374, 0)
         statDraft.Margin = New Padding(0, 0, 14, 0)
         statDraft.Name = "statDraft"
         statDraft.Size = New Size(360, 118)
         statDraft.TabIndex = 1
         statDraft.Value = "0"
-        statDraft.ValueColor = Color.FromArgb(180, 83, 9)
         '
         ' statSelesai
         '
-        statSelesai.AccentColor = Color.FromArgb(5, 150, 105)
+        statSelesai.AccentColor = Color.FromArgb(0, 70, 132)
         statSelesai.ActionText = "Lihat riwayat"
         statSelesai.Caption = "EVALUASI SELESAI"
         statSelesai.Dock = DockStyle.Fill
@@ -201,7 +199,6 @@ Partial Class DasborMahasiswaPage
         statSelesai.Size = New Size(374, 118)
         statSelesai.TabIndex = 2
         statSelesai.Value = "0"
-        statSelesai.ValueColor = Color.FromArgb(5, 150, 105)
         '
         ' cardProgress
         '

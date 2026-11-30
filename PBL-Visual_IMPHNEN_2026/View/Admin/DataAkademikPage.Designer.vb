@@ -280,7 +280,7 @@ Partial Class DataAkademikPage
         pnlActionRow.Dock = DockStyle.Top
         pnlActionRow.Location = New Point(22, 64)
         pnlActionRow.Name = "pnlActionRow"
-        pnlActionRow.Size = New Size(1078, 46)
+        pnlActionRow.Size = New Size(1078, 48)
         pnlActionRow.TabIndex = 1
         '
         ' lblTabInfo
@@ -288,43 +288,42 @@ Partial Class DataAkademikPage
         lblTabInfo.AutoSize = True
         lblTabInfo.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
         lblTabInfo.ForeColor = Color.FromArgb(0, 43, 80)
-        lblTabInfo.Location = New Point(2, 12)
+        lblTabInfo.Location = New Point(2, 13)
         lblTabInfo.Name = "lblTabInfo"
         lblTabInfo.Size = New Size(280, 19)
         lblTabInfo.TabIndex = 0
-        lblTabInfo.Text = "Periode Akademik (Hanya Satu Aktif)"
+        lblTabInfo.Text = "Daftar Periode Akademik"
+        lblTabInfo.UseMnemonic = False
         '
         ' btnSetAktif
         '
-        btnSetAktif.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnSetAktif.BackColor = Color.White
-        btnSetAktif.BorderColor = Color.FromArgb(217, 119, 6)
+        btnSetAktif.BorderColor = Color.FromArgb(0, 70, 132)
         btnSetAktif.BorderThickness = 1
         btnSetAktif.CornerRadius = 8
         btnSetAktif.Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
-        btnSetAktif.ForeColor = Color.FromArgb(180, 83, 9)
-        btnSetAktif.Icon = IconKind.Star
-        btnSetAktif.Location = New Point(792, 4)
+        btnSetAktif.ForeColor = Color.FromArgb(0, 70, 132)
+        btnSetAktif.Icon = IconKind.None
+        btnSetAktif.Location = New Point(768, 5)
         btnSetAktif.Name = "btnSetAktif"
         btnSetAktif.ShowShadow = False
-        btnSetAktif.Size = New Size(136, 36)
+        btnSetAktif.Size = New Size(146, 36)
         btnSetAktif.TabIndex = 1
-        btnSetAktif.Text = "Jadikan Aktif"
+        btnSetAktif.Text = "Ubah Status  ▾"
         '
         ' btnTambah
         '
-        btnTambah.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnTambah.BackColor = Color.FromArgb(0, 70, 132)
         btnTambah.CornerRadius = 8
         btnTambah.Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
         btnTambah.ForeColor = Color.White
         btnTambah.Icon = IconKind.Add
-        btnTambah.Location = New Point(940, 4)
+        btnTambah.Location = New Point(926, 5)
         btnTambah.Name = "btnTambah"
         btnTambah.ShowShadow = False
-        btnTambah.Size = New Size(138, 36)
+        btnTambah.Size = New Size(152, 36)
         btnTambah.TabIndex = 2
-        btnTambah.Text = "Tambah Data"
+        btnTambah.Text = "Tambah Periode"
         '
         ' paginationBar
         '

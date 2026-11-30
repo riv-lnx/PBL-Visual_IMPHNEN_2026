@@ -220,11 +220,11 @@ Public Class StatCard
         ' 3. Label Kategori di Atas (Uppercase Bold)
         Dim captionH As Integer = 0
         If Not String.IsNullOrEmpty(_caption) Then
-            Using fCap As New Font("Segoe UI", 7.5F, FontStyle.Bold)
+            Using fCap As New Font("Segoe UI", 8.0F, FontStyle.Bold)
                 captionH = fCap.Height + RoundedHelper.Px(Me, 2)
                 Dim capColor As Color = If(_accentColor <> Color.Empty, _accentColor, Color.FromArgb(0, 70, 132))
                 TextRenderer.DrawText(g, _caption.ToUpper(), fCap, New Rectangle(padX, top, innerW, captionH), capColor,
-                                      TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
+                                      TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
             End Using
         End If
 
@@ -244,14 +244,16 @@ Public Class StatCard
         Dim fullInnerW As Integer = Math.Max(0, Width - padX * 2)
 
         If clickable Then
-            TextRenderer.DrawText(g, _actionText & "  " & ChrW(&H203A), Font,
-                                  New Rectangle(padX, bottomY, fullInnerW, Font.Height), AppTheme.Primary,
-                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
+            Using fAct As New Font("Segoe UI", 8.75F, FontStyle.Bold)
+                TextRenderer.DrawText(g, _actionText & "  " & ChrW(&H203A), fAct,
+                                      New Rectangle(padX, bottomY, fullInnerW, fAct.Height + 2), AppTheme.Primary,
+                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
+            End Using
         ElseIf Not String.IsNullOrEmpty(_subtitle) Then
-            Using fSub As New Font("Segoe UI", 8.0F, FontStyle.Regular)
+            Using fSub As New Font("Segoe UI", 8.5F, FontStyle.Regular)
                 TextRenderer.DrawText(g, _subtitle, fSub,
                                       New Rectangle(padX, bottomY, fullInnerW, fSub.Height + 2), AppTheme.TextSecondary,
-                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
+                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
             End Using
         End If
     End Sub

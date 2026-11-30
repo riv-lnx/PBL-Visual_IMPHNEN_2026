@@ -1,4 +1,5 @@
 Imports MySql.Data.MySqlClient
+Imports System.Threading.Tasks
 
 ''' <summary>
 ''' Controller untuk Pengisian Kuesioner EDOM Mahasiswa (Menu: Isi EDOM & Dasbor Mahasiswa).
@@ -151,9 +152,15 @@ Public Class IsiEdomController
     End Sub
 
     ''' <summary>
-    ''' Mengirim evaluasi final mahasiswa ke database MySQL (status menjadi 'selesai').
+    ''' Mengirim evaluasi final mahasiswa ke database MySQL (status menjadi 'selesai')
+    ''' lalu otomatis menghitung skor Fuzzy Logic Python untuk setiap kompetensi dan nilai akhir EDOM.
     ''' </summary>
     Public Shared Function Kirim(pengampuanId As Long, jawaban As Dictionary(Of Long, Integer), komentar As String) As String
+        Dim periodeAktif = DataAkademikController.GetPeriodeAktif()
+        If periodeAktif Is Nothing OrElse periodeAktif.StatusEdom.ToLower() <> "dibuka" Then
+            Return "Pengisian EDOM sedang ditutup atau tidak ada periode akademik yang aktif."
+        End If
+
         Dim total = TotalButir()
         If jawaban Is Nothing OrElse jawaban.Count < total Then
             Return "Semua butir (" & total & " butir) wajib dijawab sebelum evaluasi dikirim."
@@ -168,11 +175,27 @@ Public Class IsiEdomController
             Dim evaluasiId As Long = EvaluasiModel.InsertOrUpdateDraft(pengampuanId, mhsId, komentar)
             EvaluasiJawabanModel.SaveJawabanBatch(evaluasiId, jawaban)
             EvaluasiModel.KirimEvaluasi(evaluasiId, komentar)
+
+            ' Hitung Fuzzy Logic Python otomatis untuk pengampuan ini (belum diverifikasi Admin)
+            Try
+                Dim fuzzyErr As String = ""
+                HasilEdomModel.HitungFuzzyOtomatis(pengampuanId, fuzzyErr)
+                If Not String.IsNullOrEmpty(fuzzyErr) Then
+                    System.Diagnostics.Debug.WriteLine("Auto Fuzzy warning: " & fuzzyErr)
+                End If
+            Catch exFuzzy As Exception
+                System.Diagnostics.Debug.WriteLine("Auto Fuzzy exception: " & exFuzzy.Message)
+            End Try
+
             Return ""
         Catch ex As Exception
             System.Diagnostics.Debug.WriteLine("Kirim DB Error: " & ex.Message)
             Return "Gagal mengirim evaluasi ke database: " & ex.Message
         End Try
+    End Function
+
+    Public Shared Function KirimAsync(pengampuanId As Long, jawaban As Dictionary(Of Long, Integer), komentar As String) As Task(Of String)
+        Return Task.Run(Function() Kirim(pengampuanId, jawaban, komentar))
     End Function
 
 End Class

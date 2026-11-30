@@ -25,7 +25,7 @@ Public Class DashboardAdminController
                 stats.PeriodeId = 0
                 stats.TahunAjaranAktif = "-"
                 stats.SemesterAktif = "-"
-                stats.StatusEdom = "belum_dibuka"
+                stats.StatusEdom = "tidak_ada_periode"
                 stats.TanggalBukaEdom = Nothing
                 stats.TanggalTutupEdom = Nothing
             End If
@@ -33,17 +33,25 @@ Public Class DashboardAdminController
             stats.TotalMahasiswa = MahasiswaModel.GetTotalAktif()
             stats.TotalDosen = DosenModel.GetTotal()
             stats.TotalMataKuliah = MataKuliahModel.GetTotal()
-            stats.TotalPengampuan = PengampuanModel.GetTotalByPeriode(stats.PeriodeId)
 
-            stats.JumlahEvaluasiSelesai = EvaluasiModel.GetTotalSelesaiByPeriode(stats.PeriodeId)
-            stats.JumlahEvaluasiDraft = EvaluasiModel.GetTotalDraftByPeriode(stats.PeriodeId)
+            If stats.PeriodeId > 0 Then
+                stats.TotalPengampuan = PengampuanModel.GetTotalByPeriode(stats.PeriodeId)
+                stats.JumlahEvaluasiSelesai = EvaluasiModel.GetTotalSelesaiByPeriode(stats.PeriodeId)
+                stats.JumlahEvaluasiDraft = EvaluasiModel.GetTotalDraftByPeriode(stats.PeriodeId)
 
-            Dim totalKewajiban As Integer = PengampuanModel.GetTotalKewajibanEvaluasi(stats.PeriodeId)
-            stats.JumlahEvaluasiBelum = Math.Max(0, totalKewajiban - (stats.JumlahEvaluasiSelesai + stats.JumlahEvaluasiDraft))
+                Dim totalKewajiban As Integer = PengampuanModel.GetTotalKewajibanEvaluasi(stats.PeriodeId)
+                stats.JumlahEvaluasiBelum = Math.Max(0, totalKewajiban - (stats.JumlahEvaluasiSelesai + stats.JumlahEvaluasiDraft))
 
-            If totalKewajiban > 0 Then
-                stats.PersenPartisipasi = Math.Round((stats.JumlahEvaluasiSelesai * 100.0) / totalKewajiban, 1)
+                If totalKewajiban > 0 Then
+                    stats.PersenPartisipasi = Math.Round((stats.JumlahEvaluasiSelesai * 100.0) / totalKewajiban, 1)
+                Else
+                    stats.PersenPartisipasi = 0.0
+                End If
             Else
+                stats.TotalPengampuan = 0
+                stats.JumlahEvaluasiSelesai = 0
+                stats.JumlahEvaluasiDraft = 0
+                stats.JumlahEvaluasiBelum = 0
                 stats.PersenPartisipasi = 0.0
             End If
 
@@ -55,13 +63,21 @@ Public Class DashboardAdminController
     End Function
 
     ''' <summary>
-    ''' Mengambil rekapitulasi pengisian EDOM per pengampuan melalui PengampuanModel.
+    ''' Mengambil rekapitulasi pengisian EDOM per pengampuan untuk periode aktif melalui PengampuanModel.
     ''' </summary>
-    Public Shared Function GetRekapPengisian() As List(Of RekapPengisianAdminModel)
+    Public Shared Function GetRekapPengisian(Optional periodeId As Long = -1) As List(Of RekapPengisianAdminModel)
         Dim list As New List(Of RekapPengisianAdminModel)()
 
         Try
-            Dim dt = PengampuanModel.GetRekapPengisian()
+            Dim targetPeriodeId As Long = periodeId
+            If targetPeriodeId < 0 Then
+                Dim dtActive = PeriodeAkademikModel.GetActive()
+                targetPeriodeId = If(dtActive.Rows.Count > 0, Convert.ToInt64(dtActive.Rows(0)("id")), 0L)
+            End If
+
+            If targetPeriodeId <= 0 Then Return list
+
+            Dim dt = PengampuanModel.GetRekapPengisian(targetPeriodeId)
             For Each row As DataRow In dt.Rows
                 list.Add(New RekapPengisianAdminModel With {
                     .PengampuanId = Convert.ToInt64(row("pengampuan_id")),

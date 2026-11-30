@@ -1,4 +1,4 @@
-﻿''' <summary>Halaman sementara untuk menu yang belum dibuat. Dibuat murni lewat kode (tanpa Designer).</summary>
+''' <summary>Halaman sementara untuk menu yang belum dibuat. Dibuat murni lewat kode (tanpa Designer).</summary>
 Public Class PlaceholderPage
     Inherits BasePage
 
@@ -11,7 +11,7 @@ Public Class PlaceholderPage
         Dim lblInfo As New Label With {
             .Text = "Halaman ini belum dibuat.",
             .AutoSize = True,
-            .Font = New Font("Arial", 11.0F),
+            .Font = New Font("Segoe UI", 10.5F),
             .ForeColor = AppTheme.TextSecondary,
             .Location = New Point(32, 28)
         }

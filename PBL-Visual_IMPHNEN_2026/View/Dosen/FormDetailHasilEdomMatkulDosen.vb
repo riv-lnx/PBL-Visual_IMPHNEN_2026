@@ -79,16 +79,29 @@ Public Class FormDetailHasilEdomMatkulDosen
         statResponden.Value = _pengampuan.JumlahResponden & " / " & _pengampuan.JumlahPeserta & " Mhs"
         statResponden.Subtitle = String.Format("Tingkat partisipasi {0:0.#}%", persen)
 
-        If _pengampuan.SkorRataRata > 0 Then
+        If Not _pengampuan.IsDikonfirmasi Then
+            statNilai.Value = "-"
+            statNilai.Subtitle = "Menunggu verifikasi Admin"
+            statPredikat.Value = "Menunggu"
+        ElseIf _pengampuan.HasFuzzy Then
+            statNilai.Value = _pengampuan.NilaiFuzzy.Value.ToString("0.00") & "%"
+            statNilai.Subtitle = String.Format("Ped: {0} ({1}) • Pro: {2} ({3})",
+                HasilEdomDosenController.FormatSkor100(_pengampuan.SkorPedagogikTampil) & "%", _pengampuan.KategoriPedagogik,
+                HasilEdomDosenController.FormatSkor100(_pengampuan.SkorProfesionalTampil) & "%", _pengampuan.KategoriProfesional)
+            statPredikat.Value = If(String.IsNullOrEmpty(_pengampuan.Predikat), "Belum Ada Nilai", _pengampuan.Predikat)
+            statPredikat.Subtitle = String.Format("Kep: {0} ({1}) • Sos: {2} ({3})",
+                HasilEdomDosenController.FormatSkor100(_pengampuan.SkorKepribadianTampil) & "%", _pengampuan.KategoriKepribadian,
+                HasilEdomDosenController.FormatSkor100(_pengampuan.SkorSosialTampil) & "%", _pengampuan.KategoriSosial)
+        ElseIf _pengampuan.SkorRataRata > 0 Then
             Dim skor100 = HasilEdomDosenController.FormatSkor100(_pengampuan.SkorRataRata)
-            statNilai.Value = skor100 & " / 100"
+            statNilai.Value = skor100 & "%"
             statNilai.Subtitle = String.Format("Skala 5: {0:0.00} / 5.00", _pengampuan.SkorRataRata)
+            statPredikat.Value = If(String.IsNullOrEmpty(_pengampuan.Predikat), "Belum Ada Nilai", _pengampuan.Predikat)
         Else
-            statNilai.Value = "- / 100"
+            statNilai.Value = "-"
             statNilai.Subtitle = "Belum ada respon evaluasi"
+            statPredikat.Value = "Belum Ada Nilai"
         End If
-
-        statPredikat.Value = If(String.IsNullOrEmpty(_pengampuan.Predikat), "Belum Ada Nilai", _pengampuan.Predikat)
 
         LoadDataGrid()
         LoadKomentarMahasiswa()

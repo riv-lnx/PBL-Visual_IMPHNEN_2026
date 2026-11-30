@@ -266,7 +266,7 @@ Public Module GridHelper
             ElseIf tLower = "baik" OrElse (tLower.Contains("terisi") AndAlso Not tLower.Contains("belum")) Then
                 backColor = Color.FromArgb(224, 242, 254)  ' soft sky blue
                 foreColor = Color.FromArgb(3, 105, 161)
-            ElseIf tLower = "nonaktif" OrElse tLower = "ditutup" OrElse tLower = "kurang" OrElse tLower = "belum" OrElse tLower = "belum diisi" OrElse tLower = "belum terisi" Then
+            ElseIf tLower = "nonaktif" OrElse tLower = "ditutup" OrElse tLower = "kurang" OrElse tLower = "sangat kurang" OrElse tLower = "belum" OrElse tLower = "belum diisi" OrElse tLower = "belum terisi" Then
                 backColor = Color.FromArgb(254, 226, 226)  ' soft red/rose
                 foreColor = Color.FromArgb(185, 28, 28)
             ElseIf tLower = "team teaching" OrElse tLower = "dipublikasi" Then
@@ -389,7 +389,7 @@ Public Module GridHelper
             .BackColor = Color.White
             .ForeColor = AppTheme.TextDark
             .Font = New Font("Segoe UI", 9.0F)
-            .SelectionBackColor = Color.FromArgb(244, 248, 253)
+            .SelectionBackColor = Color.FromArgb(219, 234, 254)
             .SelectionForeColor = AppTheme.TextDark
         End With
 
@@ -397,11 +397,29 @@ Public Module GridHelper
             .BackColor = Color.White
             .ForeColor = AppTheme.TextDark
             .Font = New Font("Segoe UI", 9.0F)
-            .SelectionBackColor = Color.FromArgb(244, 248, 253)
+            .SelectionBackColor = Color.FromArgb(219, 234, 254)
             .SelectionForeColor = AppTheme.TextDark
         End With
 
+        RemoveHandler grid.RowPostPaint, AddressOf Grid_ModernSelectionRowPostPaint
+        AddHandler grid.RowPostPaint, AddressOf Grid_ModernSelectionRowPostPaint
+
         grid.ResumeLayout()
+    End Sub
+
+    Private Sub Grid_ModernSelectionRowPostPaint(sender As Object, e As DataGridViewRowPostPaintEventArgs)
+        Dim grid = TryCast(sender, DataGridView)
+        If grid Is Nothing OrElse e.RowIndex < 0 OrElse e.RowIndex >= grid.Rows.Count Then Return
+        If Not grid.Rows(e.RowIndex).Selected Then Return
+
+        Dim rowBounds = e.RowBounds
+        Using brAccent As New SolidBrush(AppTheme.Primary)
+            e.Graphics.FillRectangle(brAccent, rowBounds.Left, rowBounds.Top, 4, rowBounds.Height)
+        End Using
+        Using penEdge As New Pen(Color.FromArgb(147, 197, 253), 1)
+            e.Graphics.DrawLine(penEdge, rowBounds.Left + 4, rowBounds.Top, rowBounds.Right - 1, rowBounds.Top)
+            e.Graphics.DrawLine(penEdge, rowBounds.Left + 4, rowBounds.Bottom - 1, rowBounds.Right - 1, rowBounds.Bottom - 1)
+        End Using
     End Sub
 
     ''' <summary>
@@ -470,7 +488,7 @@ Public Module GridHelper
                 backColor = Color.FromArgb(220, 252, 231)
                 foreColor = Color.FromArgb(21, 128, 61)
                 dotColor = Color.FromArgb(16, 185, 129)
-            ElseIf tLower = "nonaktif" OrElse tLower = "ditutup" OrElse tLower.Contains("belum ada respon") OrElse tLower = "belum diisi" OrElse tLower = "belum terisi" OrElse tLower = "kurang" Then
+            ElseIf tLower = "nonaktif" OrElse tLower = "ditutup" OrElse tLower.Contains("belum ada respon") OrElse tLower = "belum diisi" OrElse tLower = "belum terisi" OrElse tLower = "kurang" OrElse tLower = "sangat kurang" Then
                 backColor = Color.FromArgb(254, 226, 226)
                 foreColor = Color.FromArgb(185, 28, 28)
                 dotColor = Color.FromArgb(239, 68, 68)

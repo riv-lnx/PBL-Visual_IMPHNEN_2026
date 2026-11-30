@@ -230,7 +230,7 @@ Partial Class FormDetailHasilEdomDosen
         '
         ' statResponden
         '
-        statResponden.AccentColor = Color.FromArgb(5, 150, 105)
+        statResponden.AccentColor = Color.FromArgb(0, 70, 132)
         statResponden.Caption = "TOTAL RESPONDEN"
         statResponden.Dock = DockStyle.Fill
         statResponden.Icon = IconKind.Users
@@ -241,22 +241,20 @@ Partial Class FormDetailHasilEdomDosen
         statResponden.Subtitle = "Mahasiswa mengisi evaluasi"
         statResponden.TabIndex = 1
         statResponden.Value = "0 Mhs"
-        statResponden.ValueColor = Color.FromArgb(5, 150, 105)
         '
         ' statRataRata
         '
-        statRataRata.AccentColor = Color.FromArgb(0, 166, 166)
-        statRataRata.Caption = "RATA-RATA NILAI EDOM"
+        statRataRata.AccentColor = Color.FromArgb(0, 70, 132)
+        statRataRata.Caption = "HASIL FUZZY EDOM"
         statRataRata.Dock = DockStyle.Fill
         statRataRata.Icon = IconKind.Star
         statRataRata.Location = New Point(812, 0)
         statRataRata.Margin = New Padding(0)
         statRataRata.Name = "statRataRata"
         statRataRata.Size = New Size(406, 102)
-        statRataRata.Subtitle = "Skala penilaian 1 - 100"
+        statRataRata.Subtitle = "Persentase & kategori Fuzzy Mamdani"
         statRataRata.TabIndex = 2
-        statRataRata.Value = "- / 100"
-        statRataRata.ValueColor = Color.FromArgb(0, 70, 132)
+        statRataRata.Value = "-"
         '
         ' pnlTabBar
         '

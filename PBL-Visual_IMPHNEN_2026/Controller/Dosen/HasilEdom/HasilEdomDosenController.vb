@@ -80,7 +80,10 @@ Public Class HasilEdomDosenController
     Public Shared Function GetRekapHasilDosen(dosenId As Long) As List(Of HasilEdomDosenModel)
         Dim list As New List(Of HasilEdomDosenModel)()
         Try
-            Dim dt = HasilEdomModel.GetHasilRekapitulasi(0)
+            Dim activePeriodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
+            If activePeriodeId <= 0 Then Return list
+
+            Dim dt = HasilEdomModel.GetHasilRekapitulasi(activePeriodeId)
             For Each row As DataRow In dt.Rows
                 Dim dId As Long = Convert.ToInt64(row("dosen_id"))
                 If dId <> dosenId Then Continue For
@@ -101,10 +104,22 @@ Public Class HasilEdomDosenController
                     .KompetensiProfesional = If(dt.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),
                     .KompetensiKepribadian = If(dt.Columns.Contains("skor_kepribadian") AndAlso row("skor_kepribadian") IsNot DBNull.Value, Convert.ToDouble(row("skor_kepribadian")), 0.0),
                     .KompetensiSosial = If(dt.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0),
+                    .NilaiFuzzy = If(dt.Columns.Contains("nilai_fuzzy") AndAlso row("nilai_fuzzy") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_fuzzy")), Double?), Nothing),
+                    .KategoriFuzzy = If(dt.Columns.Contains("kategori_fuzzy") AndAlso row("kategori_fuzzy") IsNot DBNull.Value, row("kategori_fuzzy").ToString(), ""),
+                    .DetailFuzzyJson = If(dt.Columns.Contains("detail_fuzzy") AndAlso row("detail_fuzzy") IsNot DBNull.Value, row("detail_fuzzy").ToString(), ""),
+                    .FuzzyPedagogik = If(dt.Columns.Contains("fuzzy_pedagogik") AndAlso row("fuzzy_pedagogik") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_pedagogik")), Double?), Nothing),
+                    .FuzzyProfesional = If(dt.Columns.Contains("fuzzy_profesional") AndAlso row("fuzzy_profesional") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_profesional")), Double?), Nothing),
+                    .FuzzyKepribadian = If(dt.Columns.Contains("fuzzy_kepribadian") AndAlso row("fuzzy_kepribadian") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_kepribadian")), Double?), Nothing),
+                    .FuzzySosial = If(dt.Columns.Contains("fuzzy_sosial") AndAlso row("fuzzy_sosial") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_sosial")), Double?), Nothing),
                     .IsDikonfirmasi = If(dt.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
                 }
-                item.NilaiEdom = item.SkorRataRata
-                item.Predikat = DashboardDosenController.TentukanPredikat(item.SkorRataRata)
+                item.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "A", item.SkorPedagogikTampil)
+                item.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "B", item.SkorProfesionalTampil)
+                item.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "C", item.SkorKepribadianTampil)
+                item.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "D", item.SkorSosialTampil)
+                item.NilaiEdom = If(item.HasFuzzy, item.NilaiFuzzy, item.SkorRataRata)
+                item.Predikat = If(item.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy), item.KategoriFuzzy, DashboardDosenController.TentukanPredikat(item.SkorRataRata))
+                item.Kategori = item.Predikat
                 list.Add(item)
             Next
         Catch ex As Exception
@@ -140,11 +155,11 @@ Public Class HasilEdomDosenController
             For Each p In rekapList
                 Dim namaDosen As String = p.NamaDosen.Replace("""", """""")
                 Dim mkNama As String = p.MataKuliah.Replace("""", """""")
-                Dim ped As String = FormatSkor100(p.KompetensiPedagogik, "0")
-                Dim prof As String = FormatSkor100(p.KompetensiProfesional, "0")
-                Dim kep As String = FormatSkor100(p.KompetensiKepribadian, "0")
-                Dim sos As String = FormatSkor100(p.KompetensiSosial, "0")
-                Dim nilaiEdom As String = FormatSkor100(p.SkorRataRata, "0")
+                Dim ped As String = FormatSkor100(p.SkorPedagogikTampil, "0")
+                Dim prof As String = FormatSkor100(p.SkorProfesionalTampil, "0")
+                Dim kep As String = FormatSkor100(p.SkorKepribadianTampil, "0")
+                Dim sos As String = FormatSkor100(p.SkorSosialTampil, "0")
+                Dim nilaiEdom As String = FormatSkor100(p.NilaiEdomTampil, "0")
                 Dim jmlMhs As Integer = p.JumlahResponden
 
                 sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",

@@ -20,6 +20,7 @@ Partial Class HasilEdomAdminPage
         pnlTopHeader = New Panel()
         lblPageHeading = New Label()
         lblPageDesc = New Label()
+        btnHitungFuzzy = New RoundedButton()
         btnRefresh = New RoundedButton()
         tblStats = New TableLayoutPanel()
         statTotalDosen = New StatCard()
@@ -43,6 +44,7 @@ Partial Class HasilEdomAdminPage
         '
         pnlTopHeader.BackColor = Color.Transparent
         pnlTopHeader.Controls.Add(btnRefresh)
+        pnlTopHeader.Controls.Add(btnHitungFuzzy)
         pnlTopHeader.Controls.Add(lblPageDesc)
         pnlTopHeader.Controls.Add(lblPageHeading)
         pnlTopHeader.Dock = DockStyle.Top
@@ -61,6 +63,7 @@ Partial Class HasilEdomAdminPage
         lblPageHeading.Size = New Size(260, 30)
         lblPageHeading.TabIndex = 0
         lblPageHeading.Text = "Rekapitulasi Hasil EDOM"
+        lblPageHeading.UseMnemonic = False
         '
         ' lblPageDesc
         '
@@ -71,11 +74,25 @@ Partial Class HasilEdomAdminPage
         lblPageDesc.Name = "lblPageDesc"
         lblPageDesc.Size = New Size(440, 16)
         lblPageDesc.TabIndex = 1
-        lblPageDesc.Text = "Ringkasan penilaian evaluasi dosen oleh mahasiswa tingkat institusi & jurusan"
+        lblPageDesc.Text = "Ringkasan penilaian evaluasi dosen oleh mahasiswa & perhitungan Fuzzy Logic"
+        lblPageDesc.UseMnemonic = False
+        '
+        ' btnHitungFuzzy
+        '
+        btnHitungFuzzy.BackColor = Color.FromArgb(0, 70, 132)
+        btnHitungFuzzy.CornerRadius = 8
+        btnHitungFuzzy.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        btnHitungFuzzy.ForeColor = Color.White
+        btnHitungFuzzy.Icon = IconKind.Star
+        btnHitungFuzzy.Location = New Point(844, 10)
+        btnHitungFuzzy.Name = "btnHitungFuzzy"
+        btnHitungFuzzy.ShowShadow = False
+        btnHitungFuzzy.Size = New Size(154, 38)
+        btnHitungFuzzy.TabIndex = 2
+        btnHitungFuzzy.Text = "Hitung Fuzzy"
         '
         ' btnRefresh
         '
-        btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         btnRefresh.BackColor = Color.White
         btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
         btnRefresh.BorderThickness = 1
@@ -83,11 +100,11 @@ Partial Class HasilEdomAdminPage
         btnRefresh.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         btnRefresh.ForeColor = Color.FromArgb(30, 41, 59)
         btnRefresh.Icon = IconKind.Refresh
-        btnRefresh.Location = New Point(1006, 8)
+        btnRefresh.Location = New Point(1010, 10)
         btnRefresh.Name = "btnRefresh"
         btnRefresh.ShowShadow = False
-        btnRefresh.Size = New Size(116, 38)
-        btnRefresh.TabIndex = 2
+        btnRefresh.Size = New Size(112, 38)
+        btnRefresh.TabIndex = 3
         btnRefresh.Text = "Refresh"
         '
         ' tblStats
@@ -125,7 +142,7 @@ Partial Class HasilEdomAdminPage
         '
         ' statTotalResponden
         '
-        statTotalResponden.AccentColor = Color.FromArgb(5, 150, 105)
+        statTotalResponden.AccentColor = Color.FromArgb(0, 70, 132)
         statTotalResponden.Caption = "TOTAL RESPONDEN"
         statTotalResponden.Dock = DockStyle.Fill
         statTotalResponden.Icon = IconKind.Users
@@ -139,18 +156,17 @@ Partial Class HasilEdomAdminPage
         '
         ' statRataRataSkor
         '
-        statRataRataSkor.AccentColor = Color.FromArgb(0, 166, 166)
-        statRataRataSkor.Caption = "RATA-RATA SKOR INSTITUSI"
+        statRataRataSkor.AccentColor = Color.FromArgb(0, 70, 132)
+        statRataRataSkor.Caption = "RATA-RATA HASIL FUZZY"
         statRataRataSkor.Dock = DockStyle.Fill
         statRataRataSkor.Icon = IconKind.Star
         statRataRataSkor.Location = New Point(748, 4)
         statRataRataSkor.Margin = New Padding(0)
         statRataRataSkor.Name = "statRataRataSkor"
         statRataRataSkor.Size = New Size(374, 104)
-        statRataRataSkor.Subtitle = "Skala penilaian 1.00 - 5.00"
+        statRataRataSkor.Subtitle = "Persentase & kategori Fuzzy Mamdani"
         statRataRataSkor.TabIndex = 2
-        statRataRataSkor.Value = "- / 5.00"
-        statRataRataSkor.ValueColor = Color.FromArgb(0, 70, 132)
+        statRataRataSkor.Value = "-"
         '
         ' cardMain
         '
@@ -268,6 +284,7 @@ Partial Class HasilEdomAdminPage
     Friend WithEvents pnlTopHeader As Panel
     Friend WithEvents lblPageHeading As Label
     Friend WithEvents lblPageDesc As Label
+    Friend WithEvents btnHitungFuzzy As RoundedButton
     Friend WithEvents btnRefresh As RoundedButton
     Friend WithEvents tblStats As TableLayoutPanel
     Friend WithEvents statTotalDosen As StatCard

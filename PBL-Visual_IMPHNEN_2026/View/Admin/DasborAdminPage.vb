@@ -73,42 +73,46 @@ Public Class DasborAdminPage
 
     Private Sub LoadData()
         lblGreeting.Text = "Selamat Datang, " & If(String.IsNullOrWhiteSpace(AppSession.UserName), "Admin", AppSession.UserName)
-        lblPeriodePill.Text = "Tahun Ajaran: " & If(String.IsNullOrWhiteSpace(AppSession.AcademicPeriod), "Belum Aktif", AppSession.AcademicPeriod)
+        LayoutGreetingHeader()
 
         _stats = DashboardAdminController.GetDashboardStats()
+        AppSession.RefreshAcademicPeriod()
 
-        ' 1. Kartu Statistik Utama
+        If _stats.PeriodeId > 0 Then
+            lblPeriodePill.Text = "Tahun Ajaran: " & AppSession.AcademicPeriod
+            statPeriode.ActionText = "Buka / Tutup EDOM"
+            btnAturPeriode.Text = "Atur Status EDOM"
+        Else
+            lblPeriodePill.Text = "Tahun Ajaran: Belum Ada Periode Aktif"
+            statPeriode.ActionText = "Aktifkan periode"
+            btnAturPeriode.Text = "Aktifkan Periode"
+        End If
+
+        ' 1. Kartu Statistik Utama (warna seragam biru utama)
+        statMahasiswa.AccentColor = AppTheme.Primary
+        statDosen.AccentColor = AppTheme.Primary
+        statPengisian.AccentColor = AppTheme.Primary
+        statPeriode.AccentColor = AppTheme.Primary
+        statPengisian.ValueColor = Color.Empty
+        statPeriode.ValueColor = Color.Empty
+
         statMahasiswa.Value = _stats.TotalMahasiswa.ToString("N0")
         statDosen.Value = _stats.TotalDosen.ToString("N0")
         statPengisian.Value = _stats.PersenPartisipasi.ToString("0.#") & "%"
         statPeriode.Value = _stats.StatusEdomText
 
-        Dim stLow As String = If(_stats.StatusEdomText, "").ToLowerInvariant()
-        If stLow.Contains("dibuka") AndAlso Not stLow.Contains("belum") Then
-            statPeriode.AccentColor = AppTheme.Success
-            statPeriode.ValueColor = AppTheme.Success
-        ElseIf stLow.Contains("ditutup") Then
-            statPeriode.AccentColor = AppTheme.Danger
-            statPeriode.ValueColor = AppTheme.Danger
-        Else
-            statPeriode.AccentColor = Color.FromArgb(217, 119, 6)
-            statPeriode.ValueColor = Color.FromArgb(180, 83, 9)
-        End If
-
-        ' 2. Progres Partisipasi Pengisian
+        ' 2. Progres Partisipasi Pengisian (tanpa kategori Draft agar selaras dengan alur mahasiswa)
         Dim selesai As Integer = _stats.JumlahEvaluasiSelesai
-        Dim draft As Integer = _stats.JumlahEvaluasiDraft
-        Dim belum As Integer = _stats.JumlahEvaluasiBelum
-        Dim totalEvaluasi As Integer = selesai + draft + belum
+        Dim belum As Integer = _stats.JumlahEvaluasiBelum + _stats.JumlahEvaluasiDraft
+        Dim totalEvaluasi As Integer = selesai + belum
 
         barProgress.SetSegments(
             New SegmentItem("Selesai", selesai, AppTheme.Success),
-            New SegmentItem("Draft", draft, AppTheme.Warning),
             New SegmentItem("Belum Mengisi", belum, AppTheme.Danger)
         )
 
-        ' 3. Daftar Prioritas Monitoring (urutkan partisipasi terendah di atas agar hal kritikal terlihat segera)
-        Dim rawList As List(Of RekapPengisianAdminModel) = DashboardAdminController.GetRekapPengisian()
+        ' 3. Daftar Prioritas Monitoring (periode aktif, partisipasi terendah di atas)
+        Dim rawList As List(Of RekapPengisianAdminModel) = DashboardAdminController.GetRekapPengisian(_stats.PeriodeId)
         _rekapList = rawList.OrderBy(Function(r) r.PersenTerisi).ThenBy(Function(r) r.NamaDosen).ToList()
 
         Dim belumLengkap As Integer = _rekapList.Where(Function(r) r.PersenTerisi < 100).Count()
@@ -116,6 +120,18 @@ Public Class DasborAdminPage
 
         _currentPage = 1
         RenderCurrentPage()
+    End Sub
+
+    Private Sub LayoutGreetingHeader()
+        If pnlGreeting Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
+        Dim w As Integer = pnlGreeting.ClientSize.Width
+        Dim gap As Integer = 10
+        btnAturPeriode.Location = New Point(w - btnAturPeriode.Width, 6)
+        cardPeriodeBadge.Location = New Point(btnAturPeriode.Left - gap - cardPeriodeBadge.Width, 6)
+    End Sub
+
+    Private Sub pnlGreeting_Resize(sender As Object, e As EventArgs) Handles pnlGreeting.Resize
+        LayoutGreetingHeader()
     End Sub
 
     Private Sub RenderCurrentPage()
@@ -179,6 +195,14 @@ Public Class DasborAdminPage
     End Sub
 
     Private Sub BukaPengaturanEdom()
+        If _stats Is Nothing OrElse _stats.PeriodeId <= 0 Then
+            If FormHelper.Confirm("Belum ada periode akademik yang berstatus aktif saat ini." & vbCrLf & vbCrLf &
+                                  "Buka menu Data Akademik untuk mengaktifkan periode terlebih dahulu?", "Periode Belum Aktif") Then
+                RequestNavigate("akademik")
+            End If
+            Return
+        End If
+
         Using dlg As New FormPengaturanEdom()
             If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
                 Dim mainFrm = TryCast(FindForm(), MainForm)

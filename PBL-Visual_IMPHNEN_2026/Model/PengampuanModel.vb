@@ -47,16 +47,27 @@ Public Class PengampuanModel
         Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@id", id))
     End Function
 
-    ''' <summary>Mengambil daftar pengampuan dan statistik respon untuk seorang dosen.</summary>
-    Public Shared Function GetByDosenId(dosenId As Long) As DataTable
+    ''' <summary>Mengambil daftar pengampuan dan statistik respon berbasis rata-rata 4 kompetensi untuk seorang dosen.</summary>
+    Public Shared Function GetByDosenId(dosenId As Long, Optional periodeId As Long = 0) As DataTable
         Dim sql As String =
             "SELECT p.id AS pengampuan_id, p.periode_akademik_id, d.id AS dosen_id, d.nama AS nama_dosen, d.nip, " &
             "       mk.kode AS kode_mk, mk.nama AS mata_kuliah, mk.sks, kl.nama AS kelas, " &
             "       COALESCE((SELECT COUNT(*) FROM mahasiswa m WHERE m.kelas_id = kl.id AND m.status_mahasiswa = 'aktif'), 0) AS jumlah_peserta, " &
             "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
-            "       COALESCE(ROUND(AVG(ej.nilai), 2), 0.0) AS skor, " &
-            "       CASE WHEN h.pengampuan_id IS NOT NULL THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
+            "       COALESCE(ROUND(( " &
+            "           COALESCE(AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END), 0) + " &
+            "           COALESCE(AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END), 0) + " &
+            "           COALESCE(AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END), 0) + " &
+            "           COALESCE(AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END), 0) " &
+            "       ) / NULLIF( " &
+            "           (CASE WHEN AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
+            "           (CASE WHEN AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
+            "           (CASE WHEN AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
+            "           (CASE WHEN AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END), " &
+            "       0), 2), 0.0) AS skor, " &
+            "       CASE WHEN h.pengampuan_id IS NOT NULL AND (h.detail_fuzzy IS NULL OR h.detail_fuzzy NOT LIKE '%""terverifikasi"":false%') THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
             "       h.nilai_rata_rata AS nilai_edom_resmi, " &
+            "       h.nilai_fuzzy, " &
             "       h.kategori AS predikat_resmi " &
             "FROM pengampuan p " &
             "JOIN dosen d ON p.dosen_id = d.id " &
@@ -65,10 +76,14 @@ Public Class PengampuanModel
             "LEFT JOIN hasil_edom h ON h.pengampuan_id = p.id " &
             "LEFT JOIN evaluasi e ON e.pengampuan_id = p.id AND e.status = 'selesai' " &
             "LEFT JOIN evaluasi_jawaban ej ON ej.evaluasi_id = e.id " &
-            "WHERE p.dosen_id = @dosenId " &
-            "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, mk.kode, mk.nama, mk.sks, kl.nama, h.pengampuan_id, h.nilai_rata_rata, h.kategori " &
+            "LEFT JOIN butir_edom b ON ej.butir_edom_id = b.id " &
+            "LEFT JOIN kompetensi_edom k ON b.kompetensi_edom_id = k.id " &
+            "WHERE p.dosen_id = @dosenId AND (@pId = 0 OR p.periode_akademik_id = @pId) " &
+            "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, mk.kode, mk.nama, mk.sks, kl.nama, h.pengampuan_id, h.nilai_rata_rata, h.nilai_fuzzy, h.kategori, h.detail_fuzzy " &
             "ORDER BY mk.nama ASC, kl.nama ASC;"
-        Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@dosenId", dosenId))
+        Return DBConnection.ExecuteQuery(sql,
+            New MySqlParameter("@dosenId", dosenId),
+            New MySqlParameter("@pId", periodeId))
     End Function
 
     ''' <summary>Mengambil jumlah total baris pengampuan pada periode tertentu.</summary>
@@ -90,10 +105,14 @@ Public Class PengampuanModel
         Return 0
     End Function
 
-    ''' <summary>Mengambil data rekapitulasi pengisian evaluasi dari view v_rekap_pengisian.</summary>
-    Public Shared Function GetRekapPengisian() As DataTable
-        Dim sql As String = "SELECT * FROM v_rekap_pengisian ORDER BY persen_terisi ASC LIMIT 15;"
-        Return DBConnection.ExecuteQuery(sql)
+    ''' <summary>Mengambil data rekapitulasi pengisian evaluasi dari view v_rekap_pengisian untuk periode tertentu.</summary>
+    Public Shared Function GetRekapPengisian(Optional periodeId As Long = 0) As DataTable
+        If periodeId <= 0 Then Return New DataTable()
+        Dim sql As String =
+            "SELECT * FROM v_rekap_pengisian " &
+            "WHERE periode_akademik_id = @pId " &
+            "ORDER BY persen_terisi ASC, nama_dosen ASC;"
+        Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@pId", periodeId))
     End Function
 
     ''' <summary>Memeriksa duplikasi pengampuan dosen pada kelas dan matkul yang sama di periode yang sama.</summary>

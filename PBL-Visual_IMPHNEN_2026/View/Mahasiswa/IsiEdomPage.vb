@@ -127,7 +127,23 @@ Public Class IsiEdomPage
 
             AddHandler btn.Click, Sub(s, ev)
                                       If _currentKompIndex <> stepIdx Then
-                                          If Not _locked Then SimpanOtomatis()
+                                          ' Pengisian harus berurut: boleh kembali ke langkah sebelumnya,
+                                          ' tetapi tidak boleh melompati kompetensi yang belum selesai diisi.
+                                          If Not _locked AndAlso stepIdx > _currentKompIndex Then
+                                              For prevIdx As Integer = 0 To stepIdx - 1
+                                                  Dim prevK = _instrumen(prevIdx)
+                                                  Dim kurang = prevK.Butir.Where(Function(b) Not _pilihan.ContainsKey(b.Id)).ToList()
+                                                  If kurang.Count > 0 Then
+                                                      FormHelper.ShowWarning("Pengisian EDOM dilakukan secara berurutan." & vbCrLf &
+                                                                             "Selesaikan seluruh butir pada " & prevK.Nama & " terlebih dahulu (mulai nomor " & kurang(0).Nomor & ").", "Urutan Kompetensi")
+                                                      If _currentKompIndex <> prevIdx Then TampilkanKompetensi(prevIdx)
+                                                      Dim rowMiss As Control = Nothing
+                                                      If _rowByButir.TryGetValue(kurang(0).Id, rowMiss) Then pnlForm.ScrollControlIntoView(rowMiss)
+                                                      Return
+                                                  End If
+                                              Next
+                                          End If
+                                          If Not _locked Then SimpanSementara()
                                           TampilkanKompetensi(stepIdx)
                                       End If
                                   End Sub
@@ -244,7 +260,6 @@ Public Class IsiEdomPage
         lblProgress.Text = ""
         btnSebelumnya.Visible = False
         btnLanjut.Visible = False
-        btnDraft.Visible = False
         btnKirim.Visible = False
     End Sub
 
@@ -401,6 +416,9 @@ Public Class IsiEdomPage
             rowCtrl.BackColor = Color.FromArgb(246, 250, 254)
         End If
 
+        ' Simpan jawaban sementara secara senyap agar aman bila terjadi lag/kendala jaringan
+        SimpanSementara()
+
         PerbaruiTampilanStepHeader()
         PerbaruiStatus()
     End Sub
@@ -408,14 +426,14 @@ Public Class IsiEdomPage
     Private Sub cbTugas_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cbTugas.SelectedIndexChanged
         If _loading Then Return
 
-        SimpanOtomatis()
+        SimpanSementara()
         Dim t As TugasEvaluasiModel = TryCast(cbTugas.SelectedItem, TugasEvaluasiModel)
         If t IsNot Nothing Then TampilkanForm(t)
     End Sub
 
     Private Sub btnSebelumnya_Click(sender As Object, e As EventArgs) Handles btnSebelumnya.Click
         If _currentKompIndex > 0 Then
-            If Not _locked Then SimpanOtomatis()
+            If Not _locked Then SimpanSementara()
             TampilkanKompetensi(_currentKompIndex - 1)
         End If
     End Sub
@@ -435,31 +453,14 @@ Public Class IsiEdomPage
             Return
         End If
 
-        If Not _locked Then SimpanOtomatis()
+        If Not _locked Then SimpanSementara()
 
         If _currentKompIndex < _instrumen.Count - 1 Then
             TampilkanKompetensi(_currentKompIndex + 1)
         End If
     End Sub
 
-    Private Sub btnDraft_Click(sender As Object, e As EventArgs) Handles btnDraft.Click
-        If _current Is Nothing OrElse _locked Then Return
-
-        Try
-            IsiEdomController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
-            If _current.Status = "belum" AndAlso _pilihan.Count > 0 Then
-                _current.Status = "draft"
-            End If
-            RefreshTeksCombo()
-            PerbaruiTampilanStepHeader()
-            PerbaruiStatus()
-            FormHelper.ShowInfo("Draft evaluasi berhasil disimpan ke database. Anda dapat melanjutkan pengisian nanti.", "Draft Disimpan")
-        Catch ex As Exception
-            FormHelper.ShowError("Gagal menyimpan draft ke database: " & ex.Message, "Kesalahan Penyimpanan")
-        End Try
-    End Sub
-
-    Private Sub btnKirim_Click(sender As Object, e As EventArgs) Handles btnKirim.Click
+    Private Async Sub btnKirim_Click(sender As Object, e As EventArgs) Handles btnKirim.Click
         If _current Is Nothing OrElse _locked Then Return
 
         ' Periksa apakah seluruh butir di semua kompetensi sudah terisi
@@ -487,31 +488,63 @@ Public Class IsiEdomPage
             Return
         End If
 
-        If Not FormHelper.Confirm("Kirim evaluasi untuk " & _current.NamaDosen & "?" & vbCrLf & vbCrLf &
-                                  "Setelah dikirim, jawaban akan tersimpan permanen di database dan tidak dapat diubah.", "Kirim Evaluasi") Then Return
+        Dim namaDosenTarget As String = _current.NamaDosen
+        If Not FormHelper.Confirm("Kirim evaluasi untuk " & namaDosenTarget & "?" & vbCrLf & vbCrLf &
+                                  "Setelah dikirim, jawaban akan tersimpan permanen dan dihitung otomatis.", "Kirim Evaluasi") Then Return
 
-        Dim pesan As String = IsiEdomController.Kirim(_current.PengampuanId, _pilihan, KomentarSaatIni())
+        Dim targetPengampuanId As Long = _current.PengampuanId
+        Dim snapshotPilihan As New Dictionary(Of Long, Integer)(_pilihan)
+        Dim komentarText As String = KomentarSaatIni()
+
+        btnKirim.Enabled = False
+        btnSebelumnya.Enabled = False
+        cbTugas.Enabled = False
+        btnKirim.Text = "Mengirim..."
+        Cursor = Cursors.WaitCursor
+
+        Dim pesan As String = ""
+        Try
+            pesan = Await IsiEdomController.KirimAsync(targetPengampuanId, snapshotPilihan, komentarText)
+        Finally
+            Cursor = Cursors.Default
+            btnKirim.Text = "✓ Kirim Evaluasi"
+            btnKirim.Enabled = True
+            cbTugas.Enabled = True
+        End Try
+
         If pesan <> "" Then
+            PerbaruiStatus()
             FormHelper.ShowWarning(pesan, "Gagal Mengirim")
             Return
         End If
 
-        _current.Status = "selesai"
-        _locked = True
-        RefreshTeksCombo()
-        TampilkanKompetensi(_currentKompIndex)
-        FormHelper.ShowInfo("Evaluasi berhasil dikirim dan tersimpan di database. Terima kasih atas partisipasi Anda!", "Berhasil")
+        ' Langsung kembali ke halaman pengisian EDOM untuk memilih dosen lainnya
+        _pendingId = 0
+        FormHelper.ShowInfo("Evaluasi untuk " & namaDosenTarget & " berhasil dikirim! Terima kasih atas partisipasi Anda.", "Berhasil Dikirim")
+
+        ' Segarkan daftar tugas & arahkan ke dosen berikutnya yang belum dievaluasi
+        OnPageShown()
+        If cbTugas.Enabled Then
+            cbTugas.Focus()
+        End If
     End Sub
 
 #End Region
 
 #Region "Bantuan"
 
-    Private Sub SimpanOtomatis()
-        If _current IsNot Nothing AndAlso Not _locked Then
-            IsiEdomController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
-            RefreshTeksCombo()
+    Private Sub SimpanSementara()
+        If _current IsNot Nothing AndAlso Not _locked AndAlso _pilihan.Count > 0 Then
+            Try
+                IsiEdomController.SimpanDraft(_current.PengampuanId, _pilihan, KomentarSaatIni())
+            Catch
+                ' Simpan sementara bersifat senyap agar tidak mengganggu saat pengisian
+            End Try
         End If
+    End Sub
+
+    Private Sub SimpanOtomatis()
+        SimpanSementara()
     End Sub
 
     Private Function KomentarSaatIni() As String
@@ -544,9 +577,8 @@ Public Class IsiEdomPage
         If _current Is Nothing Then Return
 
         lblStatus.Text = "Status: " & _current.StatusText
-        Select Case _current.Status
+        Select Case If(_current.Status, "").ToLower()
             Case "selesai" : lblStatus.ForeColor = AppTheme.BadgeSuccessFore
-            Case "draft" : lblStatus.ForeColor = AppTheme.BadgeWarningFore
             Case Else : lblStatus.ForeColor = AppTheme.BadgeDangerFore
         End Select
 
@@ -569,7 +601,31 @@ Public Class IsiEdomPage
         Dim isLastStep As Boolean = (_currentKompIndex >= _instrumen.Count - 1)
         btnLanjut.Visible = Not isLastStep
         btnKirim.Visible = isLastStep AndAlso Not _locked
-        btnDraft.Visible = Not _locked
+        LayoutBottomButtons()
+    End Sub
+
+    Private Sub LayoutBottomButtons()
+        If pnlBottom Is Nothing OrElse pnlBottom.ClientSize.Width <= 0 Then Return
+        Dim padRight As Integer = 20
+        Dim gap As Integer = 12
+        Dim btnY As Integer = (pnlBottom.ClientSize.Height - btnLanjut.Height) \ 2
+        Dim rightX As Integer = pnlBottom.ClientSize.Width - padRight
+
+        If btnKirim.Visible Then
+            btnKirim.Location = New Point(rightX - btnKirim.Width, btnY)
+            rightX = btnKirim.Left - gap
+        ElseIf btnLanjut.Visible Then
+            btnLanjut.Location = New Point(rightX - btnLanjut.Width, btnY)
+            rightX = btnLanjut.Left - gap
+        End If
+
+        If btnSebelumnya.Visible Then
+            btnSebelumnya.Location = New Point(rightX - btnSebelumnya.Width, btnY)
+        End If
+    End Sub
+
+    Private Sub pnlBottom_Resize(sender As Object, e As EventArgs) Handles pnlBottom.Resize
+        LayoutBottomButtons()
     End Sub
 
 #End Region

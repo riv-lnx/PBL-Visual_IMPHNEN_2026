@@ -29,24 +29,26 @@ Partial Class HeaderControl
         ' lblTitle
         ' 
         lblTitle.AutoSize = True
-        lblTitle.Font = New Font("Arial", 16.0F, FontStyle.Bold)
+        lblTitle.Font = New Font("Segoe UI", 15.5F, FontStyle.Bold)
         lblTitle.ForeColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
         lblTitle.Location = New Point(28, 10)
         lblTitle.Name = "lblTitle"
-        lblTitle.Size = New Size(68, 26)
+        lblTitle.Size = New Size(68, 28)
         lblTitle.TabIndex = 0
         lblTitle.Text = "Judul"
+        lblTitle.UseMnemonic = False
         ' 
         ' lblSubtitle
         ' 
         lblSubtitle.AutoSize = True
-        lblSubtitle.Font = New Font("Arial", 9.5F)
-        lblSubtitle.ForeColor = Color.FromArgb(CByte(96), CByte(106), CByte(119))
-        lblSubtitle.Location = New Point(30, 40)
+        lblSubtitle.Font = New Font("Segoe UI", 9.0F)
+        lblSubtitle.ForeColor = Color.FromArgb(CByte(100), CByte(116), CByte(139))
+        lblSubtitle.Location = New Point(30, 41)
         lblSubtitle.Name = "lblSubtitle"
         lblSubtitle.Size = New Size(57, 16)
         lblSubtitle.TabIndex = 1
         lblSubtitle.Text = "Subjudul"
+        lblSubtitle.UseMnemonic = False
         ' 
         ' lblPeriod
         ' 
@@ -60,12 +62,13 @@ Partial Class HeaderControl
         lblPeriod.TabIndex = 2
         lblPeriod.Text = "Periode"
         lblPeriod.TextAlign = ContentAlignment.MiddleCenter
+        lblPeriod.UseMnemonic = False
         ' 
         ' avatarUser
         ' 
         avatarUser.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         avatarUser.BackColor = Color.FromArgb(CByte(0), CByte(70), CByte(132))
-        avatarUser.Font = New Font("Arial", 10.0F, FontStyle.Bold)
+        avatarUser.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
         avatarUser.ForeColor = Color.White
         avatarUser.Location = New Point(760, 16)
         avatarUser.Name = "avatarUser"
@@ -76,7 +79,7 @@ Partial Class HeaderControl
         ' 
         lblUserName.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         lblUserName.AutoEllipsis = True
-        lblUserName.Font = New Font("Arial", 9.75F, FontStyle.Bold)
+        lblUserName.Font = New Font("Segoe UI", 9.5F, FontStyle.Bold)
         lblUserName.ForeColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
         lblUserName.Location = New Point(810, 15)
         lblUserName.Name = "lblUserName"
@@ -84,18 +87,20 @@ Partial Class HeaderControl
         lblUserName.TabIndex = 4
         lblUserName.Text = "Nama Pengguna"
         lblUserName.TextAlign = ContentAlignment.MiddleLeft
+        lblUserName.UseMnemonic = False
         ' 
         ' lblUserRole
         ' 
         lblUserRole.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        lblUserRole.Font = New Font("Arial", 8.5F)
-        lblUserRole.ForeColor = Color.FromArgb(CByte(96), CByte(106), CByte(119))
+        lblUserRole.Font = New Font("Segoe UI", 8.5F)
+        lblUserRole.ForeColor = Color.FromArgb(CByte(100), CByte(116), CByte(139))
         lblUserRole.Location = New Point(810, 36)
         lblUserRole.Name = "lblUserRole"
         lblUserRole.Size = New Size(178, 18)
         lblUserRole.TabIndex = 5
         lblUserRole.Text = "Peran"
         lblUserRole.TextAlign = ContentAlignment.MiddleLeft
+        lblUserRole.UseMnemonic = False
         ' 
         ' lineBottom
         ' 
@@ -118,7 +123,7 @@ Partial Class HeaderControl
         Controls.Add(lblPeriod)
         Controls.Add(lblSubtitle)
         Controls.Add(lblTitle)
-        Font = New Font("Arial", 9.75F)
+        Font = New Font("Segoe UI", 9.5F)
         Name = "HeaderControl"
         Size = New Size(1000, 72)
         ResumeLayout(False)

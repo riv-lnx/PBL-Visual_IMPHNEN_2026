@@ -62,14 +62,14 @@ INSERT INTO butir_edom (id, kompetensi_edom_id, nomor, pertanyaan) VALUES
 (10, 2, 10, 'Kemampuan menjelaskan pokok bahasan/topik secara tepat sesuai Garis-garis Besar Pengajaran (GBPP) dan Satuan Acara Pengajaran (SAP)'),
 (11, 2, 11, 'Kemampuan memberi contoh relevan dari konsep yang diajarkan berdasarkan Program Studi'),
 (12, 2, 12, 'Kemampuan menjelaskan keterkaitan bidang/topik yang diajarkan dengan bidang/topik lain'),
-(13, 2, 13, 'Kemampuan menjeleaskan keterkaitan bidang/topik yang diajarkan dengan konteks kehidupan'),
+(13, 2, 13, 'Kemampuan menjelaskan keterkaitan bidang/topik yang diajarkan dengan konteks kehidupan'),
 (14, 2, 14, 'Penguasaan akan isu-isu mutakhir dalam bidang yang diajarkan (kemutakhiran bahan/referensi kuliah)'),
 (15, 2, 15, 'Penggunaan hasil-hasil penelitian untuk meningkatkan kualitas perkuliahan'),
 (16, 2, 16, 'Pelibatan mahasiswa dalam penelitian/kajian dan atau pengembangan/rekayasa/desain yang dilakukan dosen'),
 (17, 2, 17, 'Kemampuan menggunakan beragam teknologi komunikasi'),
 
 -- C. Kompetensi Kepribadian (Nomor 18 - 23)
-(18, 3, 18, 'Kewibaan sebagai pribadi dosen'),
+(18, 3, 18, 'Kewibawaan sebagai pribadi dosen'),
 (19, 3, 19, 'Kearifan dalam mengambil keputusan'),
 (20, 3, 20, 'Menjadi contoh dalam bersikap dan berperilaku'),
 (21, 3, 21, 'Satu kata dan tindakan'),

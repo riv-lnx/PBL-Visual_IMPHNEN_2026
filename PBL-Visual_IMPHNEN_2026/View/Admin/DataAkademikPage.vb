@@ -26,7 +26,6 @@ Public Class DataAkademikPage
     Private _dataPengampuan As New List(Of PengampuanDetailModel)()
 
     ' State Filter tiap tab
-    Private _fltPeriodeStatus As String = ""    ' "" / "aktif" / "tidak_aktif"
     Private _fltKelasJurusanId As Long = 0
     Private _fltKelasProdiId As Long = 0
     Private _fltMatkulJurusan As String = ""
@@ -35,6 +34,7 @@ Public Class DataAkademikPage
     Private _fltPengKelasId As Long = 0
 
     Private _filterDropDown As ToolStripDropDown
+    Private _statusPeriodeMenu As ContextMenuStrip
 
 #End Region
 
@@ -179,40 +179,87 @@ Public Class DataAkademikPage
         gridMatkul.Visible = (tab = AcademicTab.MataKuliah)
         gridPengampuan.Visible = (tab = AcademicTab.Pengampuan)
         btnSetAktif.Visible = (tab = AcademicTab.Periode OrElse tab = AcademicTab.Kelas)
+        btnFilter.Visible = (tab <> AcademicTab.Periode)
 
         Select Case tab
             Case AcademicTab.Periode
                 txtCari.PlaceholderText = "Cari tahun ajaran, semester, atau instrumen..."
-                lblTabInfo.Text = "Daftar Periode Akademik (Hanya Satu Periode Aktif)"
+                lblTabInfo.Text = "Daftar Periode Akademik (Klik baris untuk ubah status)"
                 btnTambah.Text = "Tambah Periode"
-                btnSetAktif.Text = "Jadikan Aktif"
-                btnSetAktif.Icon = IconKind.Star
-                btnSetAktif.ForeColor = Color.FromArgb(180, 83, 9)
-                btnSetAktif.BorderColor = Color.FromArgb(217, 119, 6)
-                btnSetAktif.Size = New Size(136, 36)
-                btnSetAktif.Location = New Point(btnTambah.Left - 148, 4)
+                btnTambah.Size = New Size(154, 36)
+                btnSetAktif.Text = "Ubah Status  ▾"
+                btnSetAktif.Icon = IconKind.None
+                btnSetAktif.ForeColor = AppTheme.Primary
+                btnSetAktif.BorderColor = AppTheme.Primary
+                btnSetAktif.Size = New Size(146, 36)
             Case AcademicTab.Kelas
                 txtCari.PlaceholderText = "Cari nama kelas, program studi, atau jurusan..."
                 lblTabInfo.Text = "Daftar Kelas per Program Studi"
                 btnTambah.Text = "Tambah Kelas"
-                btnSetAktif.Text = "Pindah Kelas Mhs"
+                btnTambah.Size = New Size(140, 36)
+                btnSetAktif.Text = "Pindah Kelas Mahasiswa"
                 btnSetAktif.Icon = IconKind.Users
                 btnSetAktif.ForeColor = AppTheme.Primary
                 btnSetAktif.BorderColor = AppTheme.Primary
-                btnSetAktif.Size = New Size(156, 36)
-                btnSetAktif.Location = New Point(btnTambah.Left - 168, 4)
+                btnSetAktif.Size = New Size(206, 36)
             Case AcademicTab.MataKuliah
                 txtCari.PlaceholderText = "Cari kode atau nama mata kuliah..."
                 lblTabInfo.Text = "Daftar Master Mata Kuliah"
-                btnTambah.Text = "Tambah MK"
+                btnTambah.Text = "Tambah Mata Kuliah"
+                btnTambah.Size = New Size(170, 36)
             Case AcademicTab.Pengampuan
                 txtCari.PlaceholderText = "Cari nama dosen, mata kuliah, atau kelas..."
                 lblTabInfo.Text = "Penetapan Pengampuan Dosen (Mendukung Team Teaching)"
                 btnTambah.Text = "Tetapkan Dosen"
+                btnTambah.Size = New Size(154, 36)
         End Select
 
+        AdjustSearchRowLayout()
+        LayoutActionRowButtons()
         UpdateFilterButtonVisual()
         MuatDataTabAktif()
+    End Sub
+
+    Private Sub LayoutActionRowButtons()
+        If pnlActionRow Is Nothing OrElse pnlActionRow.ClientSize.Width <= 0 Then Return
+        Dim totalW As Integer = pnlActionRow.ClientSize.Width
+        Dim gap As Integer = 10
+        Dim yPos As Integer = (pnlActionRow.ClientSize.Height - btnTambah.Height) \ 2
+
+        btnTambah.Location = New Point(totalW - btnTambah.Width, yPos)
+        If btnSetAktif.Visible Then
+            btnSetAktif.Location = New Point(btnTambah.Left - gap - btnSetAktif.Width, yPos)
+        End If
+    End Sub
+
+    Private Sub pnlActionRow_Resize(sender As Object, e As EventArgs) Handles pnlActionRow.Resize
+        LayoutActionRowButtons()
+    End Sub
+
+    Private Sub AdjustSearchRowLayout()
+        If pnlSearchRow Is Nothing OrElse pnlSearchRow.ClientSize.Width <= 0 Then Return
+
+        Dim totalW As Integer = pnlSearchRow.ClientSize.Width
+        Dim gap As Integer = 10
+        Dim yPos As Integer = 2
+        Dim h As Integer = 38
+
+        If btnFilter.Visible Then
+            btnFilter.Location = New Point(totalW - btnFilter.Width, yPos)
+            btnFilter.Height = h
+            btnCari.Location = New Point(btnFilter.Left - gap - btnCari.Width, yPos)
+            btnCari.Height = h
+        Else
+            btnCari.Location = New Point(totalW - btnCari.Width, yPos)
+            btnCari.Height = h
+        End If
+
+        txtCari.Location = New Point(0, yPos)
+        txtCari.Size = New Size(Math.Max(180, btnCari.Left - gap), h)
+    End Sub
+
+    Private Sub pnlSearchRow_Resize(sender As Object, e As EventArgs) Handles pnlSearchRow.Resize
+        AdjustSearchRowLayout()
     End Sub
 
     Private Sub SetTabStyle(btn As RoundedButton, active As Boolean)
@@ -229,10 +276,9 @@ Public Class DataAkademikPage
     End Sub
 
     Private Sub UpdateFilterButtonVisual()
+        If Not btnFilter.Visible Then Return
         Dim cnt As Integer = 0
         Select Case _activeTab
-            Case AcademicTab.Periode
-                If _fltPeriodeStatus <> "" Then cnt += 1
             Case AcademicTab.Kelas
                 If _fltKelasJurusanId > 0 Then cnt += 1
                 If _fltKelasProdiId > 0 Then cnt += 1
@@ -281,15 +327,7 @@ Public Class DataAkademikPage
     End Sub
 
     Private Sub RenderPagePeriode()
-        Dim filtered As IEnumerable(Of PeriodeAkademikDetailModel) = _dataPeriode
-        If _fltPeriodeStatus = "aktif" Then
-            filtered = filtered.Where(Function(p) p.Status.ToLowerInvariant() = "aktif")
-        ElseIf _fltPeriodeStatus = "tidak_aktif" Then
-            filtered = filtered.Where(Function(p) p.Status.ToLowerInvariant() <> "aktif")
-        End If
-
-        Dim list = filtered.ToList()
-        Dim pageItems = Paginate(list, "periode")
+        Dim pageItems = Paginate(_dataPeriode, "periode")
 
         gridPeriode.Rows.Clear()
         For Each p In pageItems
@@ -307,6 +345,23 @@ Public Class DataAkademikPage
             gridPeriode.Rows(rowIndex).Tag = p
         Next
         gridPeriode.ClearSelection()
+        UpdatePeriodeSelectionInfo()
+    End Sub
+
+    Private Sub UpdatePeriodeSelectionInfo()
+        If _activeTab <> AcademicTab.Periode Then Return
+        If gridPeriode.SelectedRows.Count > 0 Then
+            Dim p = TryCast(gridPeriode.SelectedRows(0).Tag, PeriodeAkademikDetailModel)
+            If p IsNot Nothing Then
+                lblTabInfo.Text = "Terpilih: " & p.NamaPeriode & "  •  Status: " & p.StatusPeriodeText
+                Return
+            End If
+        End If
+        lblTabInfo.Text = "Daftar Periode Akademik (Klik baris untuk memilih)"
+    End Sub
+
+    Private Sub gridPeriode_SelectionChanged(sender As Object, e As EventArgs) Handles gridPeriode.SelectionChanged
+        UpdatePeriodeSelectionInfo()
     End Sub
 
     Private Sub MuatDataKelas()
@@ -411,26 +466,7 @@ Public Class DataAkademikPage
 
         Select Case _activeTab
             Case AcademicTab.Periode
-                pnl.Size = New Size(256, 132)
-                Dim lblSt As New Label() With {.Text = "Status Periode", .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold), .ForeColor = AppTheme.TextSecondary, .AutoSize = True, .Location = New Point(14, 12)}
-                Dim cmbSt As New ComboBox() With {.DropDownStyle = ComboBoxStyle.DropDownList, .Font = New Font("Segoe UI", 9.0F), .Location = New Point(14, 32), .Size = New Size(228, 24)}
-                cmbSt.Items.AddRange(New Object() {"Semua Status", "Aktif", "Tidak Aktif"})
-                cmbSt.SelectedIndex = If(_fltPeriodeStatus = "aktif", 1, If(_fltPeriodeStatus = "tidak_aktif", 2, 0))
-
-                AddFilterActionButtons(pnl, 78,
-                    Sub()
-                        _fltPeriodeStatus = ""
-                        UpdateFilterButtonVisual()
-                        _currentPage = 1
-                        RenderPagePeriode()
-                    End Sub,
-                    Sub()
-                        _fltPeriodeStatus = If(cmbSt.SelectedIndex = 1, "aktif", If(cmbSt.SelectedIndex = 2, "tidak_aktif", ""))
-                        UpdateFilterButtonVisual()
-                        _currentPage = 1
-                        RenderPagePeriode()
-                    End Sub)
-                pnl.Controls.AddRange({lblSt, cmbSt})
+                Return
 
             Case AcademicTab.Kelas
                 pnl.Size = New Size(256, 184)
@@ -640,25 +676,64 @@ Public Class DataAkademikPage
         End If
     End Sub
 
-    Private Sub JadikanAktifPeriode()
-        If gridPeriode.CurrentRow Is Nothing OrElse Not gridPeriode.CurrentRow.Selected Then
+    Private Sub TampilkanMenuUbahStatusPeriode()
+        If gridPeriode.SelectedRows.Count = 0 Then
             FormHelper.ShowWarning("Pilih salah satu periode pada tabel terlebih dahulu.")
             Return
         End If
-        Dim p = TryCast(gridPeriode.CurrentRow.Tag, PeriodeAkademikDetailModel)
+
+        Dim p = TryCast(gridPeriode.SelectedRows(0).Tag, PeriodeAkademikDetailModel)
         If p Is Nothing Then Return
-        If p.Status.ToLowerInvariant() = "aktif" Then
-            FormHelper.ShowInfo("Periode " & p.NamaPeriode & " sudah berstatus aktif.")
-            Return
+
+        If _statusPeriodeMenu Is Nothing Then
+            _statusPeriodeMenu = New ContextMenuStrip() With {
+                .Font = New Font("Segoe UI", 9.0F),
+                .BackColor = Color.White
+            }
         End If
-        If Not FormHelper.Confirm("Aktifkan periode " & p.NamaPeriode & "?" & vbCrLf & "Periode lain akan otomatis dinonaktifkan.", "Aktifkan Periode") Then Return
-        Dim hasil = DataAkademikController.SetPeriodeAktif(p.Id)
-        If hasil.Success Then
-            SyncHeaderPeriod()
-            FormHelper.ShowInfo(hasil.Message, "Periode Diaktifkan")
-            MuatDataPeriode()
+        _statusPeriodeMenu.Items.Clear()
+
+        Dim isAktif As Boolean = (p.Status.ToLowerInvariant() = "aktif")
+
+        Dim itemAktif As New ToolStripMenuItem("●  Aktifkan Periode") With {
+            .ForeColor = Color.FromArgb(21, 128, 61),
+            .Enabled = Not isAktif
+        }
+        AddHandler itemAktif.Click, Sub() UbahStatusPeriode(p, True)
+
+        Dim itemNonaktif As New ToolStripMenuItem("●  Nonaktifkan Periode") With {
+            .ForeColor = Color.FromArgb(185, 28, 28),
+            .Enabled = isAktif
+        }
+        AddHandler itemNonaktif.Click, Sub() UbahStatusPeriode(p, False)
+
+        _statusPeriodeMenu.Items.Add(itemAktif)
+        _statusPeriodeMenu.Items.Add(itemNonaktif)
+        _statusPeriodeMenu.Show(btnSetAktif, New Point(0, btnSetAktif.Height + 4))
+    End Sub
+
+    Private Sub UbahStatusPeriode(p As PeriodeAkademikDetailModel, aktifkan As Boolean)
+        If p Is Nothing Then Return
+        If aktifkan Then
+            If Not FormHelper.Confirm("Aktifkan periode " & p.NamaPeriode & "?" & vbCrLf & "Periode lain akan otomatis dinonaktifkan.", "Aktifkan Periode") Then Return
+            Dim hasil = DataAkademikController.SetPeriodeAktif(p.Id)
+            If hasil.Success Then
+                SyncHeaderPeriod()
+                FormHelper.ShowInfo(hasil.Message, "Periode Diaktifkan")
+                MuatDataPeriode()
+            Else
+                FormHelper.ShowError(hasil.Message, "Gagal Mengaktifkan")
+            End If
         Else
-            FormHelper.ShowError(hasil.Message, "Gagal Mengaktifkan")
+            If Not FormHelper.Confirm("Nonaktifkan periode " & p.NamaPeriode & "?" & vbCrLf & "Mahasiswa tidak akan dapat mengisi EDOM hingga ada periode yang diaktifkan kembali.", "Nonaktifkan Periode") Then Return
+            Dim hasil = DataAkademikController.SetPeriodeNonaktif(p.Id)
+            If hasil.Success Then
+                SyncHeaderPeriod()
+                FormHelper.ShowInfo(hasil.Message, "Periode Dinonaktifkan")
+                MuatDataPeriode()
+            Else
+                FormHelper.ShowError(hasil.Message, "Gagal Menonaktifkan")
+            End If
         End If
     End Sub
 
@@ -779,7 +854,7 @@ Public Class DataAkademikPage
 
     Private Sub btnSetAktif_Click(sender As Object, e As EventArgs) Handles btnSetAktif.Click
         If _activeTab = AcademicTab.Periode Then
-            JadikanAktifPeriode()
+            TampilkanMenuUbahStatusPeriode()
         ElseIf _activeTab = AcademicTab.Kelas Then
             BukaPindahKelasMahasiswa()
         End If

@@ -42,25 +42,22 @@ Public Class HasilEdomDosenPage
         gridHasil.Columns.Add("colStatus", "STATUS")
         gridHasil.Columns.Add("colDetail", "DETAIL")
 
-        gridHasil.Columns("colMatkulKelas").FillWeight = 24
-        gridHasil.Columns("colPedagogik").FillWeight = 9
-        gridHasil.Columns("colProfesional").FillWeight = 9
-        gridHasil.Columns("colKepribadian").FillWeight = 9
-        gridHasil.Columns("colSosial").FillWeight = 8
-        gridHasil.Columns("colNilaiEdom").FillWeight = 9
-        gridHasil.Columns("colJumlahMhs").FillWeight = 9
-        gridHasil.Columns("colStatus").FillWeight = 13
-        gridHasil.Columns("colDetail").FillWeight = 10
+        gridHasil.Columns("colMatkulKelas").FillWeight = 22
+        gridHasil.Columns("colPedagogik").FillWeight = 10
+        gridHasil.Columns("colProfesional").FillWeight = 10
+        gridHasil.Columns("colKepribadian").FillWeight = 10
+        gridHasil.Columns("colSosial").FillWeight = 9
+        gridHasil.Columns("colNilaiEdom").FillWeight = 11
+        gridHasil.Columns("colJumlahMhs").FillWeight = 8
+        gridHasil.Columns("colStatus").FillWeight = 11
+        gridHasil.Columns("colDetail").FillWeight = 9
 
-        For Each colName As String In {"colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom", "colJumlahMhs", "colStatus", "colDetail"}
+        For Each colName As String In {"colJumlahMhs", "colStatus", "colDetail"}
             gridHasil.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
-        gridHasil.Columns("colNilaiEdom").DefaultCellStyle.Font = New Font("Segoe UI", 9.5F, FontStyle.Bold)
-        gridHasil.Columns("colNilaiEdom").DefaultCellStyle.ForeColor = AppTheme.Primary
-
         GridHelper.StyleModernAccountGrid(gridHasil)
-        GridHelper.AttachTwoLineCell(gridHasil, "colMatkulKelas")
+        GridHelper.AttachTwoLineCell(gridHasil, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom")
         GridHelper.AttachDotStatusPills(gridHasil, "colStatus")
         GridHelper.AttachLihatButton(gridHasil, "colDetail")
     End Sub
@@ -88,6 +85,7 @@ Public Class HasilEdomDosenPage
     End Sub
 
     Public Overrides Sub OnPageShown()
+        LayoutTopHeaderButtons()
         LoadData(resetPage:=True)
 
         If _selectedPengampuanId > 0 Then
@@ -97,6 +95,19 @@ Public Class HasilEdomDosenPage
                 BukaDetail(target)
             End If
         End If
+    End Sub
+
+    Private Sub LayoutTopHeaderButtons()
+        If pnlTopHeader Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
+        Dim w As Integer = pnlTopHeader.ClientSize.Width
+        Dim gap As Integer = 10
+        Dim y As Integer = 10
+        btnRefresh.Location = New Point(w - btnRefresh.Width, y)
+        btnEkspor.Location = New Point(btnRefresh.Left - gap - btnEkspor.Width, y)
+    End Sub
+
+    Private Sub pnlTopHeader_Resize(sender As Object, e As EventArgs) Handles pnlTopHeader.Resize
+        LayoutTopHeaderButtons()
     End Sub
 
 #End Region
@@ -136,32 +147,40 @@ Public Class HasilEdomDosenPage
         statResponden.Value = totalResponden.ToString("N0") & " Mhs"
         statResponden.Subtitle = String.Format("{0:0.#}% dari {1:N0} peserta kelas", persenTotal, totalPeserta)
 
-        Dim bernilai = _rekapList.Where(Function(x) x.SkorRataRata > 0).ToList()
-        If bernilai.Count > 0 Then
-            Dim rataRata As Double = Math.Round(bernilai.Average(Function(x) x.SkorRataRata), 2)
+        ' Hanya tampilkan agregasi resmi untuk kelas yang telah diverifikasi & dikirim oleh Admin
+        Dim terverifikasi = _rekapList.Where(Function(x) x.IsDikonfirmasi AndAlso x.JumlahResponden > 0).ToList()
+        Dim listFuzzy = terverifikasi.Where(Function(x) x.HasFuzzy).ToList()
+        Dim totalRespFuzzy As Integer = listFuzzy.Sum(Function(x) x.JumlahResponden)
+        Dim totalRespVerif As Integer = terverifikasi.Sum(Function(x) x.JumlahResponden)
+
+        If totalRespFuzzy > 0 Then
+            Dim rataFuzzy As Double = Math.Round(listFuzzy.Sum(Function(x) x.NilaiFuzzy.Value * x.JumlahResponden) / totalRespFuzzy, 2)
+            statSkorRataRata.Value = rataFuzzy.ToString("0.00") & "%"
+            statSkorRataRata.Subtitle = String.Format("Hasil Fuzzy Mamdani ({0} kelas terverifikasi)", listFuzzy.Count)
+            statPredikat.Value = If(listFuzzy.Count = 1 AndAlso Not String.IsNullOrWhiteSpace(listFuzzy(0).KategoriFuzzy),
+                                    listFuzzy(0).KategoriFuzzy,
+                                    FuzzyEngine.KategoriDariSkor100(rataFuzzy))
+        ElseIf totalRespVerif > 0 Then
+            Dim rataRata As Double = Math.Round(terverifikasi.Sum(Function(x) x.SkorRataRata * x.JumlahResponden) / totalRespVerif, 2)
             Dim rata100 As String = HasilEdomDosenController.FormatSkor100(rataRata)
-            statSkorRataRata.Value = rata100 & " / 100"
-            statSkorRataRata.Subtitle = String.Format("Skala 5: {0:0.00} / 5.00 ({1} kelas)", rataRata, bernilai.Count)
+            statSkorRataRata.Value = rata100 & "%"
+            statSkorRataRata.Subtitle = String.Format("Skala 5: {0:0.00} / 5.00 ({1} kelas)", rataRata, terverifikasi.Count)
             statPredikat.Value = DashboardDosenController.TentukanPredikat(rataRata)
         Else
-            statSkorRataRata.Value = "- / 100"
-            statSkorRataRata.Subtitle = "Belum ada respon evaluasi"
-            statPredikat.Value = "Belum Ada Nilai"
+            statSkorRataRata.Value = "-"
+            statSkorRataRata.Subtitle = If(totalResponden > 0, "Menunggu verifikasi Admin", "Belum ada respon evaluasi")
+            statPredikat.Value = If(totalResponden > 0, "Menunggu", "Belum Ada Nilai")
         End If
 
         Dim semuaDikonfirmasi As Boolean = _rekapList.Count > 0 AndAlso _rekapList.All(Function(x) x.IsDikonfirmasi)
+        statPredikat.AccentColor = AppTheme.Primary
+        statPredikat.ValueColor = Color.Empty
         If semuaDikonfirmasi Then
-            statPredikat.Subtitle = "Semua hasil telah dikonfirmasi Admin"
-            statPredikat.ValueColor = AppTheme.Success
-            statPredikat.AccentColor = AppTheme.Success
+            statPredikat.Subtitle = "Semua hasil telah diverifikasi Admin"
         ElseIf _rekapList.Count > 0 AndAlso _rekapList.Any(Function(x) x.IsDikonfirmasi) Then
-            statPredikat.Subtitle = "Sebagian hasil telah dikonfirmasi Admin"
-            statPredikat.ValueColor = AppTheme.Primary
-            statPredikat.AccentColor = AppTheme.Primary
+            statPredikat.Subtitle = "Sebagian hasil telah diverifikasi Admin"
         Else
-            statPredikat.Subtitle = "Menunggu konfirmasi publikasi Admin"
-            statPredikat.ValueColor = Color.FromArgb(180, 83, 9)
-            statPredikat.AccentColor = Color.FromArgb(217, 119, 6)
+            statPredikat.Subtitle = "Menunggu verifikasi & pengiriman Admin"
         End If
 
         ApplyFilterAndSort(resetPage)
@@ -205,11 +224,26 @@ Public Class HasilEdomDosenPage
 
         gridHasil.Rows.Clear()
         For Each p In slice
-            Dim pedTeks = HasilEdomDosenController.FormatSkor100(p.KompetensiPedagogik)
-            Dim profTeks = HasilEdomDosenController.FormatSkor100(p.KompetensiProfesional)
-            Dim kepTeks = HasilEdomDosenController.FormatSkor100(p.KompetensiKepribadian)
-            Dim sosTeks = HasilEdomDosenController.FormatSkor100(p.KompetensiSosial)
-            Dim nilaiEdomTeks = HasilEdomDosenController.FormatSkor100(p.SkorRataRata)
+            Dim pedTeks As String
+            Dim profTeks As String
+            Dim kepTeks As String
+            Dim sosTeks As String
+            Dim nilaiEdomTeks As String
+
+            If p.IsDikonfirmasi Then
+                pedTeks = FormatPersenKategori(p.SkorPedagogikTampil, p.KategoriPedagogik)
+                profTeks = FormatPersenKategori(p.SkorProfesionalTampil, p.KategoriProfesional)
+                kepTeks = FormatPersenKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
+                sosTeks = FormatPersenKategori(p.SkorSosialTampil, p.KategoriSosial)
+                nilaiEdomTeks = FormatPersenKategori(p.NilaiEdomTampil, p.Predikat)
+            Else
+                pedTeks = "-|Menunggu"
+                profTeks = "-|Menunggu"
+                kepTeks = "-|Menunggu"
+                sosTeks = "-|Menunggu"
+                nilaiEdomTeks = "-|Belum dikirim"
+            End If
+
             Dim statusTeks As String = If(p.IsDikonfirmasi, "Terkirim", "Menunggu")
             Dim respTeks As String = If(p.JumlahPeserta > 0, p.JumlahResponden & " / " & p.JumlahPeserta, p.JumlahResponden.ToString())
 
@@ -231,6 +265,13 @@ Public Class HasilEdomDosenPage
         _selectedRowItem = Nothing
         paginationBar.UpdateState(_currentPage, PageSize, totalItems, "kelas")
     End Sub
+
+    Private Shared Function FormatPersenKategori(val As Double?, kategori As String) As String
+        If Not val.HasValue OrElse val.Value <= 0 Then Return "-|-"
+        Dim s100 As Double = HasilEdomDosenController.KonversiSkor100(val)
+        Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", FuzzyEngine.KategoriDariSkor100(s100), kategori)
+        Return s100.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) & "%|" & kat
+    End Function
 
     Private Sub UpdateFilterButtonLabel()
         Dim activeCount As Integer = 0

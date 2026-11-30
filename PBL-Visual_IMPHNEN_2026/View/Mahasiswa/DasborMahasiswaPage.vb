@@ -53,21 +53,22 @@ Public Class DasborMahasiswaPage
     End Sub
 
     Private Sub LoadData()
+        AppSession.RefreshAcademicPeriod()
         lblGreeting.Text = "Selamat Datang, " & If(String.IsNullOrWhiteSpace(AppSession.UserName), "Mahasiswa", AppSession.UserName)
         lblPeriodePill.Text = "Tahun Ajaran: " & If(String.IsNullOrWhiteSpace(AppSession.AcademicPeriod), "Belum Aktif", AppSession.AcademicPeriod)
+        LayoutGreetingHeader()
 
         Dim tugasRaw As List(Of TugasEvaluasiModel) = DashboardMahasiswaController.GetTugas()
-        Dim belum As Integer = tugasRaw.Where(Function(t) t.Status = "belum").Count()
-        Dim draft As Integer = tugasRaw.Where(Function(t) t.Status = "draft").Count()
         Dim selesai As Integer = tugasRaw.Where(Function(t) t.Status = "selesai").Count()
+        Dim belum As Integer = tugasRaw.Count - selesai
 
         statBelum.Value = belum.ToString("N0")
-        statDraft.Value = draft.ToString("N0")
+        statDraft.Value = tugasRaw.Count.ToString("N0")
         statSelesai.Value = selesai.ToString("N0")
 
         ' Perbarui teks tombol CTA di kanan atas
-        If belum + draft > 0 Then
-            btnIsiSekarang.Text = "Isi EDOM (" & (belum + draft) & " Sisa)"
+        If belum > 0 Then
+            btnIsiSekarang.Text = "Isi EDOM (" & belum & " Sisa)"
             btnIsiSekarang.BackColor = AppTheme.Primary
         ElseIf tugasRaw.Count > 0 Then
             btnIsiSekarang.Text = "Semua Selesai ✓"
@@ -79,24 +80,27 @@ Public Class DasborMahasiswaPage
 
         barProgress.SetSegments(
             New SegmentItem("Selesai", selesai, AppTheme.Success),
-            New SegmentItem("Draft", draft, AppTheme.Warning),
             New SegmentItem("Belum Diisi", belum, AppTheme.Danger)
         )
         hdrProgress.SideText = String.Format("{0} dari {1} dosen selesai dievaluasi", selesai, tugasRaw.Count)
 
-        ' Prioritaskan tugas yang belum diisi (0) -> draft (1) -> selesai (2)
-        _tugasList = tugasRaw.OrderBy(Function(t) StatusPriority(t.Status)).ThenBy(Function(t) t.NamaDosen).ToList()
+        ' Prioritaskan tugas yang belum diisi (0) -> selesai (1)
+        _tugasList = tugasRaw.OrderBy(Function(t) If(t.Status = "selesai", 1, 0)).ThenBy(Function(t) t.NamaDosen).ToList()
         _currentPage = 1
         RenderCurrentPage()
     End Sub
 
-    Private Shared Function StatusPriority(status As String) As Integer
-        Select Case status
-            Case "belum" : Return 0
-            Case "draft" : Return 1
-            Case Else : Return 2
-        End Select
-    End Function
+    Private Sub LayoutGreetingHeader()
+        If pnlGreeting Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
+        Dim w As Integer = pnlGreeting.ClientSize.Width
+        Dim gap As Integer = 10
+        btnIsiSekarang.Location = New Point(w - btnIsiSekarang.Width, 6)
+        cardPeriodeBadge.Location = New Point(btnIsiSekarang.Left - gap - cardPeriodeBadge.Width, 6)
+    End Sub
+
+    Private Sub pnlGreeting_Resize(sender As Object, e As EventArgs) Handles pnlGreeting.Resize
+        LayoutGreetingHeader()
+    End Sub
 
     Private Sub RenderCurrentPage()
         Dim totalItems As Integer = _tugasList.Count
@@ -107,7 +111,7 @@ Public Class DasborMahasiswaPage
 
         gridTugas.Rows.Clear()
         For Each t In slice
-            Dim aksiText As String = If(t.Status = "selesai", "Lihat Detail ›", If(t.Status = "draft", "Lanjutkan ›", "Isi EDOM ›"))
+            Dim aksiText As String = If(t.Status = "selesai", "Lihat Detail ›", "Isi EDOM ›")
             Dim rowIdx = gridTugas.Rows.Add(
                 t.NamaDosen & "|" & t.MataKuliah,
                 If(String.IsNullOrWhiteSpace(t.KodeMataKuliah), "-", t.KodeMataKuliah) & "|Kelas " & t.Kelas,
@@ -166,12 +170,7 @@ Public Class DasborMahasiswaPage
     End Sub
 
     Private Sub statDraft_Click(sender As Object, e As EventArgs) Handles statDraft.Click
-        Dim draft As TugasEvaluasiModel = _tugasList.FirstOrDefault(Function(t) t.Status = "draft")
-        If draft IsNot Nothing Then
-            RequestNavigate("isi", draft.PengampuanId)
-        Else
-            RequestNavigate("isi")
-        End If
+        RequestNavigate("isi")
     End Sub
 
     Private Sub statSelesai_Click(sender As Object, e As EventArgs) Handles statSelesai.Click

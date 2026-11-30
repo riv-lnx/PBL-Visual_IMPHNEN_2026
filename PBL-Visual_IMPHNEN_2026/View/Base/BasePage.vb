@@ -13,7 +13,7 @@ Public Class BasePage
     Public Event NavigateRequested(key As String, parameter As Object)
 
     Public Sub New()
-        Font = New Font("Arial", 9.75F)
+        Font = New Font("Segoe UI", 9.5F)
         BackColor = Color.FromArgb(244, 246, 250)
         Dock = DockStyle.Fill
         DoubleBuffered = True
@@ -41,6 +41,11 @@ Public Class BasePage
 
     ''' <summary>Dipanggil SEBELUM halaman dibuang (pindah menu / keluar). Override untuk menyimpan draft, dsb.</summary>
     Public Overridable Sub OnPageLeaving()
+    End Sub
+
+    Protected Overrides Sub OnLoad(e As EventArgs)
+        MyBase.OnLoad(e)
+        FormHelper.DisableLabelMnemonics(Me)
     End Sub
 
     Protected Sub RequestNavigate(key As String, Optional parameter As Object = Nothing)

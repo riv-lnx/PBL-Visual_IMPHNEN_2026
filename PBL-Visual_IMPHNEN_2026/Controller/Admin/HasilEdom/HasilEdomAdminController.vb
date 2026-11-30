@@ -1,5 +1,6 @@
 Imports System.IO
 Imports System.Text
+Imports System.Threading.Tasks
 
 ''' <summary>
 ''' Controller untuk Hasil EDOM pada sisi Admin (Menu: Hasil EDOM).
@@ -9,11 +10,16 @@ Imports System.Text
 Public Class HasilEdomAdminController
 
     ''' <summary>
-    ''' Mengambil daftar ringkasan evaluasi dosen (1 baris per Dosen).
-    ''' Mengagregasikan seluruh mata kuliah dan kelas yang diampu oleh masing-masing dosen.
+    ''' Mengambil daftar ringkasan evaluasi dosen (1 baris per Dosen) untuk periode aktif (atau periodeId tertentu).
+    ''' Skor dosen dihitung sebagai rata-rata berbobot jumlah responden mahasiswa dari 4 kompetensi EDOM.
     ''' </summary>
-    Public Shared Function GetDaftarRingkasanDosen(Optional periodeId As Long = 0, Optional keyword As String = "") As List(Of RingkasanDosenHasilEdomModel)
+    Public Shared Function GetDaftarRingkasanDosen(Optional periodeId As Long = -1, Optional keyword As String = "") As List(Of RingkasanDosenHasilEdomModel)
         Dim mapDosen As New Dictionary(Of Long, RingkasanDosenHasilEdomModel)()
+
+        Dim targetPeriodeId As Long = periodeId
+        If targetPeriodeId < 0 Then
+            targetPeriodeId = PeriodeAkademikModel.GetActivePeriodeId()
+        End If
 
         ' 1. Muat seluruh data master dosen agar dosen yang belum ada pengampuan tetap terdaftar
         Try
@@ -39,51 +45,66 @@ Public Class HasilEdomAdminController
             System.Diagnostics.Debug.WriteLine("Error muat master dosen di Hasil EDOM: " & ex.Message)
         End Try
 
-        ' 2. Muat hasil rekapitulasi pengampuan dan pasangkan ke masing-masing dosen
-        Try
-            Dim dtRekap = HasilEdomModel.GetHasilRekapitulasi(periodeId)
-            For Each row As DataRow In dtRekap.Rows
-                Dim dId As Long = Convert.ToInt64(row("dosen_id"))
-                Dim dosenRingkas As RingkasanDosenHasilEdomModel = Nothing
+        ' 2. Muat hasil rekapitulasi pengampuan pada periode aktif (lewati jika tidak ada periode aktif)
+        If periodeId = 0 OrElse targetPeriodeId > 0 Then
+            Try
+                Dim dtRekap = HasilEdomModel.GetHasilRekapitulasi(If(periodeId = 0, 0L, targetPeriodeId))
+                For Each row As DataRow In dtRekap.Rows
+                    Dim dId As Long = Convert.ToInt64(row("dosen_id"))
+                    Dim dosenRingkas As RingkasanDosenHasilEdomModel = Nothing
 
-                If Not mapDosen.TryGetValue(dId, dosenRingkas) Then
-                    dosenRingkas = New RingkasanDosenHasilEdomModel With {
+                    If Not mapDosen.TryGetValue(dId, dosenRingkas) Then
+                        dosenRingkas = New RingkasanDosenHasilEdomModel With {
+                            .DosenId = dId,
+                            .Nip = If(row("nip") Is DBNull.Value, "-", row("nip").ToString()),
+                            .NamaDosen = row("nama_dosen").ToString(),
+                            .NamaJurusan = If(dtRekap.Columns.Contains("jurusan_nama") AndAlso row("jurusan_nama") IsNot DBNull.Value, row("jurusan_nama").ToString(), ""),
+                            .NamaProdi = If(dtRekap.Columns.Contains("prodi_nama") AndAlso row("prodi_nama") IsNot DBNull.Value, row("prodi_nama").ToString(), "")
+                        }
+                        mapDosen(dId) = dosenRingkas
+                    End If
+
+                    Dim pDetail As New HasilEdomDosenModel With {
+                        .PeriodeAkademikId = If(dtRekap.Columns.Contains("periode_akademik_id") AndAlso row("periode_akademik_id") IsNot DBNull.Value, Convert.ToInt64(row("periode_akademik_id")), targetPeriodeId),
+                        .PengampuanId = Convert.ToInt64(row("pengampuan_id")),
                         .DosenId = dId,
-                        .Nip = If(row("nip") Is DBNull.Value, "-", row("nip").ToString()),
-                        .NamaDosen = row("nama_dosen").ToString(),
-                        .NamaJurusan = If(dtRekap.Columns.Contains("jurusan_nama") AndAlso row("jurusan_nama") IsNot DBNull.Value, row("jurusan_nama").ToString(), ""),
-                        .NamaProdi = If(dtRekap.Columns.Contains("prodi_nama") AndAlso row("prodi_nama") IsNot DBNull.Value, row("prodi_nama").ToString(), "")
+                        .Nip = dosenRingkas.Nip,
+                        .NamaDosen = dosenRingkas.NamaDosen,
+                        .KodeMataKuliah = If(dtRekap.Columns.Contains("kode_mata_kuliah") AndAlso row("kode_mata_kuliah") IsNot DBNull.Value, row("kode_mata_kuliah").ToString(), ""),
+                        .MataKuliah = row("mata_kuliah").ToString(),
+                        .Kelas = row("kelas").ToString(),
+                        .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
+                        .JumlahMahasiswa = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
+                        .JumlahPeserta = If(dtRekap.Columns.Contains("jumlah_peserta") AndAlso row("jumlah_peserta") IsNot DBNull.Value, Convert.ToInt32(row("jumlah_peserta")), 0),
+                        .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
+                        .KompetensiPedagogik = If(dtRekap.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0),
+                        .KompetensiProfesional = If(dtRekap.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),
+                        .KompetensiKepribadian = If(dtRekap.Columns.Contains("skor_kepribadian") AndAlso row("skor_kepribadian") IsNot DBNull.Value, Convert.ToDouble(row("skor_kepribadian")), 0.0),
+                        .KompetensiSosial = If(dtRekap.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0),
+                        .NilaiFuzzy = If(dtRekap.Columns.Contains("nilai_fuzzy") AndAlso row("nilai_fuzzy") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_fuzzy")), Double?), Nothing),
+                        .KategoriFuzzy = If(dtRekap.Columns.Contains("kategori_fuzzy") AndAlso row("kategori_fuzzy") IsNot DBNull.Value, row("kategori_fuzzy").ToString(), ""),
+                        .DetailFuzzyJson = If(dtRekap.Columns.Contains("detail_fuzzy") AndAlso row("detail_fuzzy") IsNot DBNull.Value, row("detail_fuzzy").ToString(), ""),
+                        .FuzzyPedagogik = If(dtRekap.Columns.Contains("fuzzy_pedagogik") AndAlso row("fuzzy_pedagogik") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_pedagogik")), Double?), Nothing),
+                        .FuzzyProfesional = If(dtRekap.Columns.Contains("fuzzy_profesional") AndAlso row("fuzzy_profesional") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_profesional")), Double?), Nothing),
+                        .FuzzyKepribadian = If(dtRekap.Columns.Contains("fuzzy_kepribadian") AndAlso row("fuzzy_kepribadian") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_kepribadian")), Double?), Nothing),
+                        .FuzzySosial = If(dtRekap.Columns.Contains("fuzzy_sosial") AndAlso row("fuzzy_sosial") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_sosial")), Double?), Nothing),
+                        .IsDikonfirmasi = If(dtRekap.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
                     }
-                    mapDosen(dId) = dosenRingkas
-                End If
+                    pDetail.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "A", pDetail.SkorPedagogikTampil)
+                    pDetail.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "B", pDetail.SkorProfesionalTampil)
+                    pDetail.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "C", pDetail.SkorKepribadianTampil)
+                    pDetail.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "D", pDetail.SkorSosialTampil)
+                    pDetail.Predikat = If(pDetail.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(pDetail.KategoriFuzzy), pDetail.KategoriFuzzy, TentukanPredikat(pDetail.SkorRataRata))
+                    pDetail.Kategori = pDetail.Predikat
 
-                Dim pDetail As New HasilEdomDosenModel With {
-                    .PengampuanId = Convert.ToInt64(row("pengampuan_id")),
-                    .DosenId = dId,
-                    .Nip = dosenRingkas.Nip,
-                    .NamaDosen = dosenRingkas.NamaDosen,
-                    .KodeMataKuliah = If(dtRekap.Columns.Contains("kode_mata_kuliah") AndAlso row("kode_mata_kuliah") IsNot DBNull.Value, row("kode_mata_kuliah").ToString(), ""),
-                    .MataKuliah = row("mata_kuliah").ToString(),
-                    .Kelas = row("kelas").ToString(),
-                    .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
-                    .JumlahMahasiswa = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
-                    .JumlahPeserta = If(dtRekap.Columns.Contains("jumlah_peserta") AndAlso row("jumlah_peserta") IsNot DBNull.Value, Convert.ToInt32(row("jumlah_peserta")), 0),
-                    .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
-                    .KompetensiPedagogik = If(dtRekap.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0),
-                    .KompetensiProfesional = If(dtRekap.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),
-                    .KompetensiKepribadian = If(dtRekap.Columns.Contains("skor_kepribadian") AndAlso row("skor_kepribadian") IsNot DBNull.Value, Convert.ToDouble(row("skor_kepribadian")), 0.0),
-                    .KompetensiSosial = If(dtRekap.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0),
-                    .IsDikonfirmasi = If(dtRekap.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
-                }
-                pDetail.Predikat = TentukanPredikat(pDetail.SkorRataRata)
+                    dosenRingkas.DaftarPengampuan.Add(pDetail)
+                Next
+            Catch ex As Exception
+                System.Diagnostics.Debug.WriteLine("Error muat pengampuan di Hasil EDOM: " & ex.Message)
+            End Try
+        End If
 
-                dosenRingkas.DaftarPengampuan.Add(pDetail)
-            Next
-        Catch ex As Exception
-            System.Diagnostics.Debug.WriteLine("Error muat pengampuan di Hasil EDOM: " & ex.Message)
-        End Try
-
-        ' 3. Hitung agregasi untuk setiap dosen
+        ' 3. Hitung agregasi untuk setiap dosen (akumulasi berbobot responden mahasiswa)
         Dim listResult As New List(Of RingkasanDosenHasilEdomModel)()
         For Each d In mapDosen.Values
             d.JumlahPengampuan = d.DaftarPengampuan.Count
@@ -91,13 +112,32 @@ Public Class HasilEdomAdminController
             d.TotalPeserta = d.DaftarPengampuan.Sum(Function(p) p.JumlahPeserta)
             d.IsDikonfirmasi = d.DaftarPengampuan.Count > 0 AndAlso d.DaftarPengampuan.All(Function(p) p.IsDikonfirmasi)
 
-            Dim pengampuanBernilai = d.DaftarPengampuan.Where(Function(p) p.SkorRataRata > 0).ToList()
-            If pengampuanBernilai.Count > 0 Then
-                d.SkorRataRata = Math.Round(pengampuanBernilai.Average(Function(p) p.SkorRataRata), 2)
+            Dim pengampuanBernilai = d.DaftarPengampuan.Where(Function(p) p.SkorRataRata > 0 AndAlso p.JumlahResponden > 0).ToList()
+            Dim totalRespBernilai As Integer = pengampuanBernilai.Sum(Function(p) p.JumlahResponden)
+            If totalRespBernilai > 0 Then
+                Dim totalAkumulasi As Double = pengampuanBernilai.Sum(Function(p) p.SkorRataRata * p.JumlahResponden)
+                d.SkorRataRata = Math.Round(totalAkumulasi / totalRespBernilai, 2)
             Else
                 d.SkorRataRata = 0.0
             End If
-            d.Predikat = TentukanPredikat(d.SkorRataRata)
+
+            ' Agregasi Nilai Fuzzy Python berbobot responden mahasiswa
+            Dim pengampuanFuzzy = d.DaftarPengampuan.Where(Function(p) p.HasFuzzy AndAlso p.JumlahResponden > 0).ToList()
+            Dim totalRespFuzzy As Integer = pengampuanFuzzy.Sum(Function(p) p.JumlahResponden)
+            If totalRespFuzzy > 0 Then
+                Dim totalAkumulasiFuzzy As Double = pengampuanFuzzy.Sum(Function(p) p.NilaiFuzzy.Value * p.JumlahResponden)
+                d.NilaiFuzzyRataRata = Math.Round(totalAkumulasiFuzzy / totalRespFuzzy, 2)
+                If pengampuanFuzzy.Count = 1 AndAlso Not String.IsNullOrWhiteSpace(pengampuanFuzzy(0).KategoriFuzzy) Then
+                    d.KategoriFuzzy = pengampuanFuzzy(0).KategoriFuzzy
+                Else
+                    d.KategoriFuzzy = FuzzyEngine.KategoriDariSkor100(d.NilaiFuzzyRataRata)
+                End If
+                d.Predikat = d.KategoriFuzzy
+            Else
+                d.NilaiFuzzyRataRata = 0.0
+                d.KategoriFuzzy = ""
+                d.Predikat = TentukanPredikat(d.SkorRataRata)
+            End If
 
             ' Filter pencarian
             If Not String.IsNullOrWhiteSpace(keyword) Then
@@ -165,27 +205,61 @@ Public Class HasilEdomAdminController
     End Function
 
     ''' <summary>
-    ''' Mengonfirmasi dan mengirimkan hasil evaluasi mata kuliah/pengampuan tertentu ke akun dosen.
+    ''' Menghitung Fuzzy Logic Python dan mengirimkan hasil evaluasi satu mata kuliah ke akun dosen.
     ''' </summary>
     Public Shared Function KonfirmasiKirimKeDosen(pengampuanId As Long) As OperationResult
-        Dim ok = HasilEdomModel.KonfirmasiDanKirimHasil(pengampuanId)
+        Dim errMsg As String = ""
+        Dim ok = HasilEdomModel.KonfirmasiDanKirimHasil(pengampuanId, errMsg)
         If ok Then
-            Return OperationResult.Ok("Hasil EDOM mata kuliah berhasil dikonfirmasi dan dikirim ke dosen.")
+            Return OperationResult.Ok("Hasil EDOM (Fuzzy Logic) berhasil dihitung, dikonfirmasi, dan dikirim ke dosen.")
         Else
-            Return OperationResult.Fail("Gagal mengonfirmasi hasil EDOM mata kuliah.")
+            Return OperationResult.Fail(If(String.IsNullOrWhiteSpace(errMsg), "Gagal mengonfirmasi hasil EDOM mata kuliah.", errMsg))
         End If
     End Function
 
+    Public Shared Function KonfirmasiKirimKeDosenAsync(pengampuanId As Long) As Task(Of OperationResult)
+        Return Task.Run(Function() KonfirmasiKirimKeDosen(pengampuanId))
+    End Function
+
     ''' <summary>
-    ''' Mengonfirmasi dan mengirimkan seluruh hasil evaluasi dosen ke akun dosen.
+    ''' Menghitung Fuzzy Logic Python (batch) dan mengirimkan seluruh hasil evaluasi dosen pada periode aktif ke akun dosen.
     ''' </summary>
-    Public Shared Function KonfirmasiKirimSemuaDosen(dosenId As Long, Optional periodeId As Long = 0) As OperationResult
-        Dim ok = HasilEdomModel.KonfirmasiDanKirimDosen(dosenId, periodeId)
+    Public Shared Function KonfirmasiKirimSemuaDosen(dosenId As Long, Optional periodeId As Long = -1) As OperationResult
+        Dim targetPeriodeId As Long = If(periodeId < 0, PeriodeAkademikModel.GetActivePeriodeId(), periodeId)
+        Dim errMsg As String = ""
+        Dim ok = HasilEdomModel.KonfirmasiDanKirimDosen(dosenId, targetPeriodeId, errMsg)
         If ok Then
-            Return OperationResult.Ok("Seluruh hasil EDOM berhasil dikonfirmasi dan dikirim ke akun dosen.")
+            Return OperationResult.Ok("Seluruh hasil EDOM (Fuzzy Logic) berhasil dihitung, dikonfirmasi, dan dikirim ke akun dosen.")
         Else
-            Return OperationResult.Fail("Gagal mengonfirmasi seluruh hasil EDOM dosen.")
+            Return OperationResult.Fail(If(String.IsNullOrWhiteSpace(errMsg), "Gagal mengonfirmasi seluruh hasil EDOM dosen.", errMsg))
         End If
+    End Function
+
+    Public Shared Function KonfirmasiKirimSemuaDosenAsync(dosenId As Long, Optional periodeId As Long = -1) As Task(Of OperationResult)
+        Return Task.Run(Function() KonfirmasiKirimSemuaDosen(dosenId, periodeId))
+    End Function
+
+    ''' <summary>
+    ''' Menjalankan perhitungan Fuzzy Logic Python untuk seluruh pengampuan terevaluasi pada periode aktif.
+    ''' </summary>
+    Public Shared Function HitungFuzzySemuaPeriodeAktif() As OperationResult
+        Dim activePeriodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
+        If activePeriodeId <= 0 Then
+            Return OperationResult.Fail("Belum ada periode akademik yang aktif. Aktifkan periode terlebih dahulu di menu Data Akademik.")
+        End If
+
+        Dim jumlahSukses As Integer = 0
+        Dim errMsg As String = ""
+        Dim ok = HasilEdomModel.HitungDanSimpanFuzzyPeriode(activePeriodeId, jumlahSukses, errMsg)
+        If ok Then
+            Return OperationResult.Ok("Perhitungan Fuzzy Logic berhasil diproses & disimpan untuk " & jumlahSukses & " kelas pengampuan.")
+        Else
+            Return OperationResult.Fail(If(String.IsNullOrWhiteSpace(errMsg), "Gagal memproses Fuzzy Logic periode aktif.", errMsg))
+        End If
+    End Function
+
+    Public Shared Function HitungFuzzySemuaPeriodeAktifAsync() As Task(Of OperationResult)
+        Return Task.Run(Function() HitungFuzzySemuaPeriodeAktif())
     End Function
 
     ''' <summary>
@@ -227,11 +301,11 @@ Public Class HasilEdomAdminController
                         sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
                             dosen.NamaDosen.Replace("""", """"""),
                             p.MataKuliah.Replace("""", """"""),
-                            FormatSkor100(p.KompetensiPedagogik),
-                            FormatSkor100(p.KompetensiProfesional),
-                            FormatSkor100(p.KompetensiKepribadian),
-                            FormatSkor100(p.KompetensiSosial),
-                            FormatSkor100(p.SkorRataRata),
+                            FormatSkor100(p.SkorPedagogikTampil),
+                            FormatSkor100(p.SkorProfesionalTampil),
+                            FormatSkor100(p.SkorKepribadianTampil),
+                            FormatSkor100(p.SkorSosialTampil),
+                            FormatSkor100(p.NilaiEdomTampil),
                             p.JumlahResponden))
                     Next
                 Else
@@ -246,11 +320,13 @@ Public Class HasilEdomAdminController
         End Try
     End Function
 
-    ''' <summary>Mengambil daftar komentar mahasiswa untuk seorang dosen.</summary>
-    Public Shared Function GetDaftarKomentarDosen(dosenId As Long, Optional periodeId As Long = 0) As List(Of KomentarEdomModel)
+    ''' <summary>Mengambil daftar komentar mahasiswa untuk seorang dosen pada periode aktif.</summary>
+    Public Shared Function GetDaftarKomentarDosen(dosenId As Long, Optional periodeId As Long = -1) As List(Of KomentarEdomModel)
         Dim list As New List(Of KomentarEdomModel)()
         Try
-            Dim dt = EvaluasiModel.GetKomentarByDosen(dosenId, periodeId)
+            Dim targetPeriodeId As Long = If(periodeId < 0, PeriodeAkademikModel.GetActivePeriodeId(), periodeId)
+            If periodeId < 0 AndAlso targetPeriodeId <= 0 Then Return list
+            Dim dt = EvaluasiModel.GetKomentarByDosen(dosenId, targetPeriodeId)
             For Each row As DataRow In dt.Rows
                 list.Add(New KomentarEdomModel With {
                     .Id = Convert.ToInt64(row("id")),
@@ -282,11 +358,11 @@ Public Class HasilEdomAdminController
                 sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
                     dosen.NamaDosen.Replace("""", """"""),
                     p.MataKuliah.Replace("""", """"""),
-                    FormatSkor100(p.KompetensiPedagogik),
-                    FormatSkor100(p.KompetensiProfesional),
-                    FormatSkor100(p.KompetensiKepribadian),
-                    FormatSkor100(p.KompetensiSosial),
-                    FormatSkor100(p.SkorRataRata),
+                    FormatSkor100(p.SkorPedagogikTampil),
+                    FormatSkor100(p.SkorProfesionalTampil),
+                    FormatSkor100(p.SkorKepribadianTampil),
+                    FormatSkor100(p.SkorSosialTampil),
+                    FormatSkor100(p.NilaiEdomTampil),
                     p.JumlahResponden))
             Next
 

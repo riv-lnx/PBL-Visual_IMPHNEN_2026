@@ -62,11 +62,13 @@ Public Class DataAkademikController
                 PeriodeAkademikModel.Insert(p.TahunAjaran, p.Semester, p.TanggalMulai, p.TanggalSelesai,
                                            p.Status, p.InstrumenEdomId, p.StatusEdom,
                                            p.TanggalBukaEdom, p.TanggalTutupEdom)
+                AppSession.RefreshAcademicPeriod()
                 Return OperationResult.Ok("Periode akademik baru berhasil ditambahkan.")
             Else
                 PeriodeAkademikModel.Update(p.Id, p.TahunAjaran, p.Semester, p.TanggalMulai, p.TanggalSelesai,
                                            p.Status, p.InstrumenEdomId, p.StatusEdom,
                                            p.TanggalBukaEdom, p.TanggalTutupEdom)
+                AppSession.RefreshAcademicPeriod()
                 Return OperationResult.Ok("Periode akademik berhasil diperbarui.")
             End If
         Catch ex As Exception
@@ -78,9 +80,21 @@ Public Class DataAkademikController
         If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
         Try
             PeriodeAkademikModel.SetActivePeriode(periodeId)
+            AppSession.RefreshAcademicPeriod()
             Return OperationResult.Ok("Periode akademik berhasil diaktifkan.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Aktivasi periode"))
+        End Try
+    End Function
+
+    Public Shared Function SetPeriodeNonaktif(periodeId As Long) As OperationResult
+        If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
+        Try
+            PeriodeAkademikModel.SetNonactivePeriode(periodeId)
+            AppSession.RefreshAcademicPeriod()
+            Return OperationResult.Ok("Periode akademik berhasil dinonaktifkan.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Nonaktifkan periode"))
         End Try
     End Function
 
@@ -107,6 +121,7 @@ Public Class DataAkademikController
 
         Try
             PeriodeAkademikModel.UpdateStatusEdom(periodeId, status, tglBuka, tglTutup, Nothing)
+            AppSession.RefreshAcademicPeriod()
             Return OperationResult.Ok("Jadwal dan status EDOM berhasil diperbarui.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Pembaruan waktu EDOM"))

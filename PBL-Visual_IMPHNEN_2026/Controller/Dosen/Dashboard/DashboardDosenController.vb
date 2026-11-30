@@ -16,14 +16,26 @@ Public Class DashboardDosenController
                 stats.TotalMahasiswaPeserta = list.Sum(Function(x) x.JumlahPeserta)
                 stats.TotalResponden = list.Sum(Function(x) x.JumlahResponden)
 
-                Dim listAdaNilai = list.Where(Function(x) x.SkorRataRata > 0).ToList()
-                If listAdaNilai.Count > 0 Then
-                    stats.SkorRataRata = Math.Round(listAdaNilai.Average(Function(x) x.SkorRataRata), 2)
+                Dim listAdaNilai = list.Where(Function(x) x.SkorRataRata > 0 AndAlso x.JumlahResponden > 0).ToList()
+                Dim totalRespBernilai As Integer = listAdaNilai.Sum(Function(x) x.JumlahResponden)
+                If totalRespBernilai > 0 Then
+                    Dim totalAkumulasi As Double = listAdaNilai.Sum(Function(x) x.SkorRataRata * x.JumlahResponden)
+                    stats.SkorRataRata = Math.Round(totalAkumulasi / totalRespBernilai, 2)
                 Else
                     stats.SkorRataRata = 0.0
                 End If
 
-                stats.Predikat = TentukanPredikat(stats.SkorRataRata)
+                Dim listFuzzy = list.Where(Function(x) x.NilaiFuzzy.HasValue AndAlso x.NilaiFuzzy.Value > 0 AndAlso x.JumlahResponden > 0).ToList()
+                Dim totalRespFuzzy As Integer = listFuzzy.Sum(Function(x) x.JumlahResponden)
+                If totalRespFuzzy > 0 Then
+                    stats.NilaiFuzzyRataRata = Math.Round(listFuzzy.Sum(Function(x) x.NilaiFuzzy.Value * x.JumlahResponden) / totalRespFuzzy, 2)
+                    stats.Predikat = If(listFuzzy.Count = 1 AndAlso Not String.IsNullOrWhiteSpace(listFuzzy(0).KategoriFuzzy),
+                                        listFuzzy(0).KategoriFuzzy,
+                                        FuzzyEngine.KategoriDariSkor100(stats.NilaiFuzzyRataRata))
+                Else
+                    stats.NilaiFuzzyRataRata = 0.0
+                    stats.Predikat = TentukanPredikat(stats.SkorRataRata)
+                End If
                 Return stats
             End If
         Catch ex As Exception
@@ -54,7 +66,10 @@ Public Class DashboardDosenController
                 End If
             End If
 
-            Dim dt = PengampuanModel.GetByDosenId(resolvedDosenId)
+            Dim activePeriodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
+            If activePeriodeId <= 0 Then Return list
+
+            Dim dt = PengampuanModel.GetByDosenId(resolvedDosenId, activePeriodeId)
             For Each row As DataRow In dt.Rows
                 Dim item As New DosenPengampuanItemModel With {
                     .PengampuanId = Convert.ToInt64(row("pengampuan_id")),
@@ -68,9 +83,13 @@ Public Class DashboardDosenController
                     .JumlahPeserta = If(row("jumlah_peserta") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_peserta"))),
                     .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
                     .IsDikonfirmasi = If(dt.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False),
-                    .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor")))
+                    .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
+                    .NilaiFuzzy = If(dt.Columns.Contains("nilai_fuzzy") AndAlso row("nilai_fuzzy") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_fuzzy")), Double?), Nothing),
+                    .KategoriFuzzy = If(dt.Columns.Contains("predikat_resmi") AndAlso row("predikat_resmi") IsNot DBNull.Value, row("predikat_resmi").ToString(), "")
                 }
-                item.Predikat = TentukanPredikat(item.SkorRataRata)
+                item.Predikat = If(item.NilaiFuzzy.HasValue AndAlso item.NilaiFuzzy.Value > 0 AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy),
+                                   item.KategoriFuzzy,
+                                   TentukanPredikat(item.SkorRataRata))
                 list.Add(item)
             Next
         Catch ex As Exception
@@ -82,8 +101,8 @@ Public Class DashboardDosenController
 
     Public Shared Function TentukanPredikat(skor As Double) As String
         If skor >= 4.5 Then Return "Sangat Baik"
-        If skor >= 3.5 Then Return "Baik"
-        If skor >= 2.5 Then Return "Cukup"
+        If skor >= 3.75 Then Return "Baik"
+        If skor >= 3.0 Then Return "Cukup"
         If skor > 0 Then Return "Kurang"
         Return "Belum Ada Nilai"
     End Function
