@@ -221,7 +221,7 @@ Public Class DataAkademikPage
     End Sub
 
     Private Sub LayoutActionRowButtons()
-        If pnlActionRow Is Nothing OrElse pnlActionRow.ClientSize.Width <= 0 Then Return
+        If pnlActionRow Is Nothing OrElse btnTambah Is Nothing OrElse btnSetAktif Is Nothing OrElse pnlActionRow.ClientSize.Width <= 0 Then Return
         Dim totalW As Integer = pnlActionRow.ClientSize.Width
         Dim gap As Integer = 10
         Dim yPos As Integer = (pnlActionRow.ClientSize.Height - btnTambah.Height) \ 2
@@ -237,7 +237,7 @@ Public Class DataAkademikPage
     End Sub
 
     Private Sub AdjustSearchRowLayout()
-        If pnlSearchRow Is Nothing OrElse pnlSearchRow.ClientSize.Width <= 0 Then Return
+        If pnlSearchRow Is Nothing OrElse btnFilter Is Nothing OrElse btnCari Is Nothing OrElse txtCari Is Nothing OrElse pnlSearchRow.ClientSize.Width <= 0 Then Return
 
         Dim totalW As Integer = pnlSearchRow.ClientSize.Width
         Dim gap As Integer = 10

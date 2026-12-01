@@ -55,7 +55,8 @@ Public Class DasborMahasiswaPage
     Private Sub LoadData()
         AppSession.RefreshAcademicPeriod()
         lblGreeting.Text = "Selamat Datang, " & If(String.IsNullOrWhiteSpace(AppSession.UserName), "Mahasiswa", AppSession.UserName)
-        lblPeriodePill.Text = "Tahun Ajaran: " & If(String.IsNullOrWhiteSpace(AppSession.AcademicPeriod), "Belum Aktif", AppSession.AcademicPeriod)
+        ' Periode aktif sudah tampil di Top Navbar, jadi sembunyikan badge duplikat agar hero lebih bersih bergaya web
+        cardPeriodeBadge.Visible = False
         LayoutGreetingHeader()
 
         Dim tugasRaw As List(Of TugasEvaluasiModel) = DashboardMahasiswaController.GetTugas()
@@ -77,6 +78,8 @@ Public Class DasborMahasiswaPage
             btnIsiSekarang.Text = "Isi EDOM"
             btnIsiSekarang.BackColor = AppTheme.Primary
         End If
+        btnIsiSekarang.Width = 184
+        LayoutGreetingHeader()
 
         barProgress.SetSegments(
             New SegmentItem("Selesai", selesai, AppTheme.Success),
@@ -91,11 +94,13 @@ Public Class DasborMahasiswaPage
     End Sub
 
     Private Sub LayoutGreetingHeader()
-        If pnlGreeting Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
+        If pnlGreeting Is Nothing OrElse btnIsiSekarang Is Nothing OrElse cardPeriodeBadge Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlGreeting.ClientSize.Width
         Dim gap As Integer = 10
-        btnIsiSekarang.Location = New Point(w - btnIsiSekarang.Width, 6)
-        cardPeriodeBadge.Location = New Point(btnIsiSekarang.Left - gap - cardPeriodeBadge.Width, 6)
+        btnIsiSekarang.Location = New Point(w - btnIsiSekarang.Width, 8)
+        If cardPeriodeBadge.Visible Then
+            cardPeriodeBadge.Location = New Point(btnIsiSekarang.Left - gap - cardPeriodeBadge.Width, 8)
+        End If
     End Sub
 
     Private Sub pnlGreeting_Resize(sender As Object, e As EventArgs) Handles pnlGreeting.Resize

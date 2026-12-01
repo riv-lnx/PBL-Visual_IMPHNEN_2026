@@ -40,10 +40,10 @@ Public Class HasilEdomDosenController
             Dim dt = EvaluasiJawabanModel.GetDetailSkorButir(pengampuanId)
             For Each row As DataRow In dt.Rows
                 list.Add(New DosenHasilButirModel With {
-                    .NomorButir = Convert.ToInt32(row("nomor")),
-                    .Kompetensi = row("kompetensi").ToString(),
-                    .Pertanyaan = row("pertanyaan").ToString(),
-                    .SkorRataRata = Convert.ToDouble(row("skor"))
+                    .NomorButir = If(row("nomor") Is DBNull.Value, 0, Convert.ToInt32(row("nomor"))),
+                    .Kompetensi = If(row("kompetensi") Is DBNull.Value, "-", row("kompetensi").ToString()),
+                    .Pertanyaan = If(row("pertanyaan") Is DBNull.Value, "", row("pertanyaan").ToString()),
+                    .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor")))
                 })
             Next
         Catch ex As Exception
@@ -60,8 +60,8 @@ Public Class HasilEdomDosenController
             For Each row As DataRow In dt.Rows
                 list.Add(New KomentarEdomModel With {
                     .Id = Convert.ToInt64(row("id")),
-                    .Komentar = row("komentar").ToString(),
-                    .DikirimPada = Convert.ToDateTime(row("dikirim_pada")),
+                    .Komentar = If(row("komentar") Is DBNull.Value, "", row("komentar").ToString()),
+                    .DikirimPada = If(row("dikirim_pada") Is DBNull.Value, Date.Now, Convert.ToDateTime(row("dikirim_pada"))),
                     .Kelas = row("kelas").ToString(),
                     .MataKuliah = row("mata_kuliah").ToString(),
                     .KodeMataKuliah = If(dt.Columns.Contains("kode_mata_kuliah") AndAlso row("kode_mata_kuliah") IsNot DBNull.Value, row("kode_mata_kuliah").ToString(), "")
@@ -146,6 +146,12 @@ Public Class HasilEdomDosenController
                 If rekapList.Count = 0 Then
                     Return OperationResult.Fail("Mata kuliah terpilih belum memiliki data evaluasi.")
                 End If
+            End If
+
+            ' Hanya hasil evaluasi yang sudah diverifikasi & dikirim oleh Admin yang boleh diekspor
+            rekapList = rekapList.Where(Function(x) x.IsDikonfirmasi).ToList()
+            If rekapList.Count = 0 Then
+                Return OperationResult.Fail("Hasil evaluasi belum diverifikasi & dikirim oleh Admin sehingga belum dapat diekspor.")
             End If
 
             Dim sb As New StringBuilder()

@@ -12,6 +12,9 @@ Public Class BasePage
     ''' <summary>Halaman meminta kerangka membuka halaman lain.</summary>
     Public Event NavigateRequested(key As String, parameter As Object)
 
+    ''' <summary>Halaman meminta mode fokus penuh (menyembunyikan navbar/padding luar, mis. saat mengisi EDOM).</summary>
+    Public Event FocusModeChanged(isFocusMode As Boolean)
+
     Public Sub New()
         Font = New Font("Segoe UI", 9.5F)
         BackColor = Color.FromArgb(244, 246, 250)
@@ -50,6 +53,10 @@ Public Class BasePage
 
     Protected Sub RequestNavigate(key As String, Optional parameter As Object = Nothing)
         RaiseEvent NavigateRequested(key, parameter)
+    End Sub
+
+    Protected Sub SetFocusMode(enabled As Boolean)
+        RaiseEvent FocusModeChanged(enabled)
     End Sub
 
     ''' <summary>Ukuran piksel yang mengikuti skala DPI layar. Pakai untuk semua angka ukuran di kode.</summary>

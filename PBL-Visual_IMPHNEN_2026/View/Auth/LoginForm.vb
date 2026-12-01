@@ -74,6 +74,7 @@ Public Class LoginForm
     ''' </summary>
     Private Sub ApplyLayout()
         If ClientSize.Width < 100 OrElse ClientSize.Height < 100 Then Return
+        If pnlImage Is Nothing OrElse cardLogin Is Nothing Then Return
 
         Me.SuspendLayout()
 

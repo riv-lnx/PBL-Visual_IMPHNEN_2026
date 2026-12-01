@@ -88,7 +88,7 @@ Partial Class RiwayatPage
         '
         ' statTotalRiwayat
         '
-        statTotalRiwayat.AccentColor = Color.FromArgb(5, 150, 105)
+        statTotalRiwayat.AccentColor = Color.FromArgb(0, 70, 132)
         statTotalRiwayat.Caption = "EVALUASI SELESAI"
         statTotalRiwayat.Dock = DockStyle.Fill
         statTotalRiwayat.Icon = IconKind.Check
@@ -99,7 +99,7 @@ Partial Class RiwayatPage
         statTotalRiwayat.Subtitle = "Total kuesioner evaluasi berhasil dikirim"
         statTotalRiwayat.TabIndex = 0
         statTotalRiwayat.Value = "0 Evaluasi"
-        statTotalRiwayat.ValueColor = Color.FromArgb(5, 150, 105)
+        statTotalRiwayat.ValueColor = Color.FromArgb(0, 70, 132)
         '
         ' statStatus
         '

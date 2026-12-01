@@ -330,8 +330,8 @@ Public Class HasilEdomAdminController
             For Each row As DataRow In dt.Rows
                 list.Add(New KomentarEdomModel With {
                     .Id = Convert.ToInt64(row("id")),
-                    .Komentar = row("komentar").ToString(),
-                    .DikirimPada = Convert.ToDateTime(row("dikirim_pada")),
+                    .Komentar = If(row("komentar") Is DBNull.Value, "", row("komentar").ToString()),
+                    .DikirimPada = If(row("dikirim_pada") Is DBNull.Value, Date.Now, Convert.ToDateTime(row("dikirim_pada"))),
                     .Kelas = row("kelas").ToString(),
                     .MataKuliah = row("mata_kuliah").ToString(),
                     .KodeMataKuliah = If(dt.Columns.Contains("kode_mata_kuliah") AndAlso row("kode_mata_kuliah") IsNot DBNull.Value, row("kode_mata_kuliah").ToString(), "")

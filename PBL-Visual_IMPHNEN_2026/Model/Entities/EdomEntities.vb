@@ -6,8 +6,10 @@
 Public Class TugasEvaluasiModel
     Public Property PengampuanId As Long
     Public Property NamaDosen As String = ""
+    Public Property NipDosen As String = ""
     Public Property KodeMataKuliah As String = ""
     Public Property MataKuliah As String = ""
+    Public Property Sks As Integer = 0
     Public Property Kelas As String = ""
 
     ''' <summary>belum | draft | selesai</summary>

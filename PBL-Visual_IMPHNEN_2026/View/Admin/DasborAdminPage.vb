@@ -123,7 +123,7 @@ Public Class DasborAdminPage
     End Sub
 
     Private Sub LayoutGreetingHeader()
-        If pnlGreeting Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
+        If pnlGreeting Is Nothing OrElse btnAturPeriode Is Nothing OrElse cardPeriodeBadge Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlGreeting.ClientSize.Width
         Dim gap As Integer = 10
         btnAturPeriode.Location = New Point(w - btnAturPeriode.Width, 6)

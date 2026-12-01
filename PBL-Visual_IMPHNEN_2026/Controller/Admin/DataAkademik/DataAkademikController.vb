@@ -150,7 +150,7 @@ Public Class DataAkademikController
                     .NamaProdi = row("prodi_nama").ToString(),
                     .NamaJurusan = If(row("jurusan_nama") Is DBNull.Value, "-", row("jurusan_nama").ToString()),
                     .NamaKelas = row("nama_kelas").ToString(),
-                    .JumlahMahasiswa = Convert.ToInt32(row("jumlah_mahasiswa"))
+                    .JumlahMahasiswa = If(row("jumlah_mahasiswa") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_mahasiswa")))
                 })
             Next
         Catch ex As Exception
@@ -557,8 +557,8 @@ Public Class DataAkademikController
             .Id = Convert.ToInt64(row("id")),
             .TahunAjaran = row("tahun_ajaran").ToString(),
             .Semester = row("semester").ToString(),
-            .TanggalMulai = Convert.ToDateTime(row("tanggal_mulai")),
-            .TanggalSelesai = Convert.ToDateTime(row("tanggal_selesai")),
+            .TanggalMulai = If(row("tanggal_mulai") Is DBNull.Value, Date.Today, Convert.ToDateTime(row("tanggal_mulai"))),
+            .TanggalSelesai = If(row("tanggal_selesai") Is DBNull.Value, Date.Today, Convert.ToDateTime(row("tanggal_selesai"))),
             .Status = row("status").ToString(),
             .StatusEdom = row("status_edom").ToString()
         }

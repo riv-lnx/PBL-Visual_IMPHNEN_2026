@@ -23,8 +23,10 @@ Public Class IsiEdomController
                     list.Add(New TugasEvaluasiModel With {
                         .PengampuanId = Convert.ToInt64(row("pengampuan_id")),
                         .NamaDosen = row("nama_dosen").ToString(),
+                        .NipDosen = If(dt.Columns.Contains("nip_dosen") AndAlso row("nip_dosen") IsNot DBNull.Value, row("nip_dosen").ToString(), ""),
                         .KodeMataKuliah = row("kode_mata_kuliah").ToString(),
                         .MataKuliah = row("mata_kuliah").ToString(),
+                        .Sks = If(dt.Columns.Contains("sks") AndAlso row("sks") IsNot DBNull.Value, Convert.ToInt32(row("sks")), 0),
                         .Kelas = row("kelas").ToString(),
                         .Status = row("status_pengisian").ToString()
                     })

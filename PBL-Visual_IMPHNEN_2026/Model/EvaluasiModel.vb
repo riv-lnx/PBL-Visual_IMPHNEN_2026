@@ -11,8 +11,8 @@ Public Class EvaluasiModel
         Dim sql As String =
             "SELECT m.id AS mahasiswa_id, m.nim, " &
             "       p.id AS pengampuan_id, pa.id AS periode_akademik_id, pa.tahun_ajaran, pa.semester, " &
-            "       d.id AS dosen_id, d.nama AS nama_dosen, " &
-            "       mk.kode AS kode_mata_kuliah, mk.nama AS mata_kuliah, kl.nama AS kelas, " &
+            "       d.id AS dosen_id, d.nama AS nama_dosen, COALESCE(d.nip, '') AS nip_dosen, " &
+            "       mk.kode AS kode_mata_kuliah, mk.nama AS mata_kuliah, COALESCE(mk.sks, 0) AS sks, kl.nama AS kelas, " &
             "       e.id AS evaluasi_id, " &
             "       COALESCE(e.status, 'belum') AS status_pengisian " &
             "FROM mahasiswa m " &

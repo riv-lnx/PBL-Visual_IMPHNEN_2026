@@ -101,7 +101,7 @@ Public Class HasilEdomDosenPage
     End Sub
 
     Private Sub LayoutTopHeaderButtons()
-        If pnlTopHeader Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
+        If pnlTopHeader Is Nothing OrElse btnRefresh Is Nothing OrElse btnEkspor Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlTopHeader.ClientSize.Width
         Dim gap As Integer = 10
         Dim y As Integer = 10
@@ -485,6 +485,11 @@ Public Class HasilEdomDosenPage
 
         If _rekapList.Count = 0 Then
             FormHelper.ShowWarning("Tidak ada data evaluasi EDOM yang dapat diekspor.", "Peringatan")
+            Return
+        End If
+
+        If Not _rekapList.Any(Function(x) x.IsDikonfirmasi) Then
+            FormHelper.ShowWarning("Belum ada hasil evaluasi EDOM yang telah diverifikasi & dikirim oleh Admin untuk diekspor.", "Menunggu Verifikasi Admin")
             Return
         End If
 

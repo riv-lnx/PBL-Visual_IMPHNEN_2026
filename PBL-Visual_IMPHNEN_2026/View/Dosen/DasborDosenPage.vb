@@ -14,6 +14,33 @@ Public Class DasborDosenPage
     Public Sub New()
         InitializeComponent()
         SetupGridColumns()
+        SetupWebHeroAction()
+    End Sub
+
+    Private _btnLihatHasil As RoundedButton
+
+    Private Sub SetupWebHeroAction()
+        ' Periode aktif sudah tampil di Top Navbar; ganti area kanan hero dengan tombol CTA modern
+        cardPeriodeBadge.Visible = False
+        _btnLihatHasil = New RoundedButton With {
+            .Text = "Lihat Hasil EDOM →",
+            .Icon = IconKind.Report,
+            .Size = New Size(182, 40),
+            .CornerRadius = 10,
+            .BackColor = AppTheme.Primary,
+            .ForeColor = Color.White,
+            .ShowShadow = False,
+            .Font = New Font("Segoe UI", 8.75F, FontStyle.Bold)
+        }
+        AddHandler _btnLihatHasil.Click, Sub() RequestNavigate("hasil")
+        pnlGreeting.Controls.Add(_btnLihatHasil)
+        AddHandler pnlGreeting.Resize, Sub() LayoutGreetingHeader()
+        LayoutGreetingHeader()
+    End Sub
+
+    Private Sub LayoutGreetingHeader()
+        If pnlGreeting Is Nothing OrElse _btnLihatHasil Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
+        _btnLihatHasil.Location = New Point(pnlGreeting.ClientSize.Width - _btnLihatHasil.Width, 8)
     End Sub
 
     Private Sub SetupGridColumns()
@@ -88,7 +115,7 @@ Public Class DasborDosenPage
     Private Sub LoadData()
         AppSession.RefreshAcademicPeriod()
         lblGreeting.Text = "Selamat Datang, " & If(String.IsNullOrWhiteSpace(AppSession.UserName), "Dosen", AppSession.UserName)
-        lblPeriodePill.Text = "Tahun Ajaran: " & If(String.IsNullOrWhiteSpace(AppSession.AcademicPeriod), "Belum Aktif", AppSession.AcademicPeriod)
+        LayoutGreetingHeader()
 
         Dim dosenId As Long = GetCurrentDosenId()
         Dim stats = DashboardDosenController.GetDashboardStats(dosenId)

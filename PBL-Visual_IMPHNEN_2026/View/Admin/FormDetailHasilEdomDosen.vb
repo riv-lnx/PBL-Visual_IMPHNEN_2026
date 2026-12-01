@@ -246,17 +246,24 @@ Public Class FormDetailHasilEdomDosen
 
         Try
             Dim hasil = Await HasilEdomAdminController.KonfirmasiKirimKeDosenAsync(p.PengampuanId)
+            If IsDisposed Then Return
             If hasil.Success Then
                 ReloadDosenFromDb()
                 FormHelper.ShowInfo(hasil.Message, "Pengiriman Berhasil")
             Else
                 FormHelper.ShowWarning(hasil.Message, "Gagal Mengirim")
             End If
+        Catch ex As Exception
+            If Not IsDisposed Then
+                FormHelper.ShowError("Terjadi kesalahan saat memproses Fuzzy & mengirim hasil: " & ex.Message, "Kesalahan")
+            End If
         Finally
             _isProcessing = False
-            Cursor = Cursors.Default
-            btnTutup.Enabled = True
-            LoadDataGrid()
+            If Not IsDisposed Then
+                Cursor = Cursors.Default
+                btnTutup.Enabled = True
+                LoadDataGrid()
+            End If
         End Try
     End Sub
 
@@ -289,17 +296,24 @@ Public Class FormDetailHasilEdomDosen
 
         Try
             Dim hasil = Await HasilEdomAdminController.KonfirmasiKirimSemuaDosenAsync(_dosen.DosenId, -1)
+            If IsDisposed Then Return
             If hasil.Success Then
                 ReloadDosenFromDb()
                 FormHelper.ShowInfo(hasil.Message, "Pengiriman Berhasil")
             Else
                 FormHelper.ShowWarning(hasil.Message, "Gagal Mengirim")
             End If
+        Catch ex As Exception
+            If Not IsDisposed Then
+                FormHelper.ShowError("Terjadi kesalahan saat memproses Fuzzy & mengirim seluruh hasil: " & ex.Message, "Kesalahan")
+            End If
         Finally
             _isProcessing = False
-            Cursor = Cursors.Default
-            btnTutup.Enabled = True
-            LoadDataGrid()
+            If Not IsDisposed Then
+                Cursor = Cursors.Default
+                btnTutup.Enabled = True
+                LoadDataGrid()
+            End If
         End Try
     End Sub
 

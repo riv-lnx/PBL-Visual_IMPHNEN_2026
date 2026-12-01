@@ -72,7 +72,7 @@ Public Class HasilEdomAdminPage
     End Sub
 
     Private Sub LayoutTopHeaderButtons()
-        If pnlTopHeader Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
+        If pnlTopHeader Is Nothing OrElse btnRefresh Is Nothing OrElse btnHitungFuzzy Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlTopHeader.ClientSize.Width
         Dim gap As Integer = 10
         Dim y As Integer = 10
@@ -409,17 +409,24 @@ Public Class HasilEdomAdminPage
 
         Try
             Dim hasil = Await HasilEdomAdminController.HitungFuzzySemuaPeriodeAktifAsync()
+            If IsDisposed Then Return
             If hasil.Success Then
                 FormHelper.ShowInfo(hasil.Message, "Perhitungan Fuzzy Berhasil")
                 LoadData(resetPage:=False)
             Else
                 FormHelper.ShowWarning(hasil.Message, "Perhitungan Fuzzy Gagal")
             End If
+        Catch ex As Exception
+            If Not IsDisposed Then
+                FormHelper.ShowError("Terjadi kesalahan saat menghitung Fuzzy Logic: " & ex.Message, "Kesalahan")
+            End If
         Finally
-            Cursor = Cursors.Default
-            btnHitungFuzzy.Text = "Hitung Fuzzy"
-            btnHitungFuzzy.Enabled = True
-            btnRefresh.Enabled = True
+            If Not IsDisposed Then
+                Cursor = Cursors.Default
+                btnHitungFuzzy.Text = "Hitung Fuzzy"
+                btnHitungFuzzy.Enabled = True
+                btnRefresh.Enabled = True
+            End If
         End Try
     End Sub
 

@@ -1,6 +1,8 @@
 ''' <summary>
-''' KERANGKA aplikasi. Hanya menempelkan tiga bagian:
-'''   ucSidebar (kiri) + ucHeader (atas) + pnlContent (halaman aktif).
+''' KERANGKA aplikasi dengan Adaptive / Role-Based Navigation Layout:
+'''   - Admin           : Sidebar kiri (ucSidebar) + Header atas (ucHeader) + pnlContent.
+'''   - Mahasiswa/Dosen : Top Navbar modern bergaya website (ucTopNavbar) + pnlContent terpusat (max-width web container),
+'''                       serta dukungan Mode Fokus penuh (seperti formulir pengisian EDOM).
 ''' Berpindah halaman = NavigateTo(kunci). Halaman lama dibuang, halaman baru ditempel.
 '''
 ''' Keluar (logout): DialogResult = Retry  -> LoginForm tampil lagi.
@@ -9,6 +11,9 @@
 Public Class MainForm
 
     Private _currentPage As BasePage
+    Private _ucTopNavbar As TopNavbarControl
+    Private _useTopNavigation As Boolean = False
+    Private _isFocusMode As Boolean = False
 
     Private Sub MainForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Dim appIcon As Icon = AppLogoHelper.GetAppIcon()
@@ -17,17 +22,76 @@ Public Class MainForm
         AppSession.RefreshAcademicPeriod()
         Dim menu As List(Of MenuItemInfo) = PageFactory.GetMenu(AppSession.Role)
 
-        ucSidebar.LoadMenu(menu)
-        ucSidebar.RefreshUser()
-        ucHeader.RefreshUser()
+        ' Adaptive Navigation Layout: Mahasiswa & Dosen memakai Top Navbar modern bergaya website,
+        ' sedangkan Admin tetap memakai Sidebar kiri karena menunya lebih banyak.
+        _useTopNavigation = (AppSession.Role = UserRole.Mahasiswa OrElse AppSession.Role = UserRole.Dosen)
+
+        If _useTopNavigation Then
+            ucSidebar.Visible = False
+            ucHeader.Visible = False
+
+            _ucTopNavbar = New TopNavbarControl With {
+                .Dock = DockStyle.Top
+            }
+            AddHandler _ucTopNavbar.MenuSelected, AddressOf TopNavbar_MenuSelected
+            AddHandler _ucTopNavbar.LogoutRequested, AddressOf TopNavbar_LogoutRequested
+
+            Controls.Add(_ucTopNavbar)
+            ' Pastikan pnlContent tetap mengisi ruang di bawah navbar (Dock Top harus lebih belakang di Z-order)
+            pnlContent.BringToFront()
+
+            _ucTopNavbar.LoadMenu(menu)
+            _ucTopNavbar.RefreshUser()
+            ApplyAdaptiveContentPadding()
+        Else
+            ucSidebar.Visible = True
+            ucHeader.Visible = True
+            pnlContent.Padding = Padding.Empty
+
+            ucSidebar.LoadMenu(menu)
+            ucSidebar.RefreshUser()
+            ucHeader.RefreshUser()
+        End If
 
         If menu.Count > 0 Then NavigateTo(menu(0).Key)
     End Sub
 
-    ''' <summary>Memperbarui tampilan badge periode akademik di Header secara real-time.</summary>
+    Private Sub MainForm_Resize(sender As Object, e As EventArgs) Handles MyBase.Resize
+        If _useTopNavigation Then
+            ApplyAdaptiveContentPadding()
+        End If
+    End Sub
+
+    ''' <summary>
+    ''' Mengatur ruang pinggir horizontal secara adaptif agar halaman Mahasiswa &amp; Dosen
+    ''' tampil terpusat seperti website modern (max-width ~1280px) pada layar lebar,
+    ''' dan penuh (full-bleed) saat Mode Fokus pengisian EDOM aktif.
+    ''' </summary>
+    Private Sub ApplyAdaptiveContentPadding()
+        If Not _useTopNavigation Then
+            pnlContent.Padding = Padding.Empty
+            Return
+        End If
+
+        If _isFocusMode Then
+            pnlContent.Padding = Padding.Empty
+            Return
+        End If
+
+        Dim w As Integer = pnlContent.ClientSize.Width
+        Dim maxWebWidth As Integer = 1320
+        Dim sidePad As Integer = If(w > maxWebWidth, (w - maxWebWidth) \ 2, 0)
+        pnlContent.Padding = New Padding(sidePad, 4, sidePad, 4)
+    End Sub
+
+    ''' <summary>Memperbarui tampilan badge periode akademik di Header / Top Navbar secara real-time.</summary>
     Public Sub RefreshHeaderPeriod()
         AppSession.RefreshAcademicPeriod()
-        ucHeader.RefreshUser()
+        If _useTopNavigation AndAlso _ucTopNavbar IsNot Nothing Then
+            _ucTopNavbar.RefreshUser()
+        Else
+            ucHeader.RefreshUser()
+        End If
     End Sub
 
 #Region "Navigasi"
@@ -39,6 +103,9 @@ Public Class MainForm
 
         If _currentPage IsNot Nothing Then _currentPage.OnPageLeaving()
 
+        ' Reset mode fokus saat pindah halaman
+        SetShellFocusMode(False)
+
         pnlContent.SuspendLayout()
 
         Dim old As BasePage = _currentPage
@@ -46,20 +113,28 @@ Public Class MainForm
 
         page.Dock = DockStyle.Fill
         AddHandler page.NavigateRequested, AddressOf Page_NavigateRequested
+        AddHandler page.FocusModeChanged, AddressOf Page_FocusModeChanged
         page.SetParameter(parameter)
         pnlContent.Controls.Add(page)
 
         If old IsNot Nothing Then
             RemoveHandler old.NavigateRequested, AddressOf Page_NavigateRequested
+            RemoveHandler old.FocusModeChanged, AddressOf Page_FocusModeChanged
             pnlContent.Controls.Remove(old)
             old.Dispose()
         End If
 
         pnlContent.ResumeLayout()
 
-        ucHeader.SetPage(page.PageTitle, page.PageSubtitle)
-        ucHeader.RefreshUser()
-        ucSidebar.SetActive(key)
+        If _useTopNavigation AndAlso _ucTopNavbar IsNot Nothing Then
+            _ucTopNavbar.SetActive(key)
+            _ucTopNavbar.RefreshUser()
+            ApplyAdaptiveContentPadding()
+        Else
+            ucHeader.SetPage(page.PageTitle, page.PageSubtitle)
+            ucHeader.RefreshUser()
+            ucSidebar.SetActive(key)
+        End If
 
         ' Ditunda sampai halaman selesai di-layout/skala DPI, baru data dimuat.
         BeginInvoke(New MethodInvoker(Sub()
@@ -67,9 +142,24 @@ Public Class MainForm
                                       End Sub))
     End Sub
 
+    Private Sub SetShellFocusMode(enabled As Boolean)
+        If Not _useTopNavigation Then Return
+        If _isFocusMode = enabled Then Return
+
+        _isFocusMode = enabled
+        If _ucTopNavbar IsNot Nothing Then
+            _ucTopNavbar.Visible = Not enabled
+        End If
+        ApplyAdaptiveContentPadding()
+    End Sub
+
     ' Ditunda dengan BeginInvoke supaya halaman lama tidak dibuang saat masih memproses kliknya sendiri.
     Private Sub Page_NavigateRequested(key As String, parameter As Object)
         BeginInvoke(New MethodInvoker(Sub() NavigateTo(key, parameter)))
+    End Sub
+
+    Private Sub Page_FocusModeChanged(isFocusMode As Boolean)
+        SetShellFocusMode(isFocusMode)
     End Sub
 
     Private Sub ucSidebar_MenuSelected(key As String) Handles ucSidebar.MenuSelected
@@ -77,6 +167,18 @@ Public Class MainForm
     End Sub
 
     Private Sub ucSidebar_LogoutRequested() Handles ucSidebar.LogoutRequested
+        KonfirmasiKeluar()
+    End Sub
+
+    Private Sub TopNavbar_MenuSelected(key As String)
+        NavigateTo(key)
+    End Sub
+
+    Private Sub TopNavbar_LogoutRequested()
+        KonfirmasiKeluar()
+    End Sub
+
+    Private Sub KonfirmasiKeluar()
         If FormHelper.Confirm("Keluar dari aplikasi?", "Keluar") Then
             DialogResult = DialogResult.Retry
         End If

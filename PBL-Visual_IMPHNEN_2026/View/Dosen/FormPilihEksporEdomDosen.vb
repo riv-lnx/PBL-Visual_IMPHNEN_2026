@@ -71,11 +71,19 @@ Public Class FormPilihEksporEdomDosen
             End If
 
             Dim terpilih = _rekapList(cmbMataKuliah.SelectedIndex)
+            If Not terpilih.IsDikonfirmasi Then
+                FormHelper.ShowWarning("Hasil evaluasi untuk " & terpilih.MataKuliah & " (" & terpilih.Kelas & ") belum diverifikasi & dikirim oleh Admin.", "Menunggu Verifikasi Admin")
+                Return
+            End If
             SelectedPengampuanId = terpilih.PengampuanId
             SelectedMataKuliahNama = terpilih.MataKuliah
             SelectedKelas = terpilih.Kelas
             IsEksporSemua = False
         Else
+            If Not _rekapList.Any(Function(x) x.IsDikonfirmasi) Then
+                FormHelper.ShowWarning("Belum ada kelas yang hasil evaluasinya telah diverifikasi & dikirim oleh Admin.", "Menunggu Verifikasi Admin")
+                Return
+            End If
             SelectedPengampuanId = 0
             SelectedMataKuliahNama = "Semua_Mata_Kuliah"
             SelectedKelas = ""

@@ -135,6 +135,17 @@ Public Class FormDetailHasilEdomMatkulDosen
 
         gridButir.Rows.Clear()
         For Each b In listButir
+            If Not _pengampuan.IsDikonfirmasi Then
+                gridButir.Rows.Add(
+                    b.NomorButir.ToString(),
+                    b.Kompetensi.Replace("Kompetensi ", "").Trim(),
+                    b.Pertanyaan,
+                    "-",
+                    "Menunggu"
+                )
+                Continue For
+            End If
+
             Dim predikat As String = "Belum Ada Nilai"
             If b.SkorRataRata >= 4.5 Then
                 predikat = "Sangat Baik"
@@ -161,6 +172,20 @@ Public Class FormDetailHasilEdomMatkulDosen
     Private Sub LoadKomentarMahasiswa()
         pnlKomentar.SuspendLayout()
         pnlKomentar.Controls.Clear()
+
+        If Not _pengampuan.IsDikonfirmasi Then
+            btnTabKomentar.Text = "Masukan & Ulasan Mahasiswa (0)"
+            Dim lblWait As New Label With {
+                .Text = "Masukan & ulasan mahasiswa akan ditampilkan setelah Admin memverifikasi & mengirim hasil evaluasi kelas ini.",
+                .Dock = DockStyle.Fill,
+                .TextAlign = ContentAlignment.MiddleCenter,
+                .Font = New Font("Segoe UI", 10.0F, FontStyle.Italic),
+                .ForeColor = Color.FromArgb(148, 163, 184)
+            }
+            pnlKomentar.Controls.Add(lblWait)
+            pnlKomentar.ResumeLayout()
+            Return
+        End If
 
         Dim daftar = HasilEdomDosenController.GetDaftarKomentarPengampuan(_pengampuan.PengampuanId)
         btnTabKomentar.Text = String.Format("Masukan & Ulasan Mahasiswa ({0})", daftar.Count)
@@ -192,6 +217,11 @@ Public Class FormDetailHasilEdomMatkulDosen
     End Sub
 
     Private Sub btnEkspor_Click(sender As Object, e As EventArgs) Handles btnEkspor.Click
+        If Not _pengampuan.IsDikonfirmasi Then
+            FormHelper.ShowWarning("Hasil evaluasi kelas ini belum diverifikasi & dikirim oleh Admin sehingga belum dapat diekspor.", "Menunggu Verifikasi Admin")
+            Return
+        End If
+
         Using sfd As New SaveFileDialog()
             sfd.Filter = "CSV File (*.csv)|*.csv"
             Dim safeMk = _pengampuan.MataKuliah.Replace(" ", "_").Replace(".", "").Replace("/", "-")
