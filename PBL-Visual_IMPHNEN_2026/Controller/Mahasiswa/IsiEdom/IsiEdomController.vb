@@ -155,7 +155,7 @@ Public Class IsiEdomController
 
     ''' <summary>
     ''' Mengirim evaluasi final mahasiswa ke database MySQL (status menjadi 'selesai')
-    ''' lalu otomatis menghitung skor Fuzzy Logic Python untuk setiap kompetensi dan nilai akhir EDOM.
+    ''' lalu menghitung dan menyimpan rata-rata nilai setiap kompetensi.
     ''' </summary>
     Public Shared Function Kirim(pengampuanId As Long, jawaban As Dictionary(Of Long, Integer), komentar As String) As String
         Dim periodeAktif = DataAkademikController.GetPeriodeAktif()
@@ -176,18 +176,15 @@ Public Class IsiEdomController
         Try
             Dim evaluasiId As Long = EvaluasiModel.InsertOrUpdateDraft(pengampuanId, mhsId, komentar)
             EvaluasiJawabanModel.SaveJawabanBatch(evaluasiId, jawaban)
-            EvaluasiModel.KirimEvaluasi(evaluasiId, komentar)
+            If Not EvaluasiModel.KirimEvaluasi(evaluasiId, komentar) Then
+                Return "Gagal mengubah status evaluasi menjadi selesai."
+            End If
 
-            ' Hitung Fuzzy Logic Python otomatis untuk pengampuan ini (belum diverifikasi Admin)
-            Try
-                Dim fuzzyErr As String = ""
-                HasilEdomModel.HitungFuzzyOtomatis(pengampuanId, fuzzyErr)
-                If Not String.IsNullOrEmpty(fuzzyErr) Then
-                    System.Diagnostics.Debug.WriteLine("Auto Fuzzy warning: " & fuzzyErr)
-                End If
-            Catch exFuzzy As Exception
-                System.Diagnostics.Debug.WriteLine("Auto Fuzzy exception: " & exFuzzy.Message)
-            End Try
+            Dim hasilErr As String = ""
+            If Not HasilEdomModel.HitungDanSimpanRataRataKompetensi(pengampuanId, hasilErr) Then
+                System.Diagnostics.Debug.WriteLine("Perhitungan hasil kompetensi gagal: " & hasilErr)
+                Return "Evaluasi berhasil dikirim, tetapi perhitungan hasil kompetensi gagal: " & hasilErr
+            End If
 
             Return ""
         Catch ex As Exception

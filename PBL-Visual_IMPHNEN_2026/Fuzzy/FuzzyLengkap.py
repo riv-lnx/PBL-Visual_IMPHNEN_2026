@@ -30,6 +30,26 @@ rata_profesional["Cukup"] = fuzz.trimf(rata_profesional.universe, [2, 3, 4])
 rata_profesional["Baik"] = fuzz.trimf(rata_profesional.universe, [3, 4, 5])
 rata_profesional["Sangat Baik"] = fuzz.trimf(rata_profesional.universe, [4, 5, 5])
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 rata_kepribadian["Sangat Kurang"] = fuzz.trimf(rata_kepribadian.universe, [1, 1, 2])
 rata_kepribadian["Kurang"] = fuzz.trimf(rata_kepribadian.universe, [1, 2, 3])
 rata_kepribadian["Cukup"] = fuzz.trimf(rata_kepribadian.universe, [2, 3, 4])

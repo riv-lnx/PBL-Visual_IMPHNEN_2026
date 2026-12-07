@@ -2,14 +2,13 @@ Imports MySql.Data.MySqlClient
 
 ''' <summary>
 ''' Model akses data untuk tabel `hasil_edom` dan `hasil_edom_kompetensi`.
-''' Berisi seluruh query SQL, integrasi penyimpanan hasil perhitungan Fuzzy Logic Python
-''' (`nilai_fuzzy`, `kategori`, `detail_fuzzy`, `skor_fuzzy`), serta konfirmasi ke akun dosen.
+''' Berisi query SQL, penyimpanan nilai rata-rata kompetensi, integrasi hasil Fuzzy Logic Python,
+''' serta konfirmasi ke akun dosen.
 ''' </summary>
 Public Class HasilEdomModel
 
     ''' <summary>
-    ''' Mengambil rekapitulasi hasil EDOM seluruh pengampuan beserta breakdown 4 kompetensi,
-    ''' skor Fuzzy Python tersimpan (`hasil_edom` &amp; `hasil_edom_kompetensi`), dan status konfirmasi.
+    ''' Mengambil rekapitulasi EDOM beserta rata-rata kompetensi dan hasil fuzzy akhir yang tersimpan.
     ''' </summary>
     Public Shared Function GetHasilRekapitulasi(Optional periodeId As Long = 0) As DataTable
         Try
@@ -17,31 +16,35 @@ Public Class HasilEdomModel
                 "SELECT p.id AS pengampuan_id, p.periode_akademik_id, d.id AS dosen_id, d.nama AS nama_dosen, d.nip, " &
                 "       d.jurusan_id, j.nama AS jurusan_nama, d.program_studi_id, ps.nama AS prodi_nama, " &
                 "       mk.kode AS kode_mata_kuliah, mk.nama AS mata_kuliah, mk.sks, kl.nama AS kelas, " &
-                "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
+                "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e " &
+                "                 JOIN mahasiswa m ON m.id = e.mahasiswa_id AND m.status_mahasiswa = 'aktif' " &
+                "                 WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
                 "       COALESCE((SELECT COUNT(*) FROM mahasiswa m WHERE m.kelas_id = kl.id AND m.status_mahasiswa = 'aktif'), 0) AS jumlah_peserta, " &
                 "       COALESCE(ROUND(( " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END), 0) + " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END), 0) + " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END), 0) + " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END), 0) " &
+                "           COALESCE(hk.skor_pedagogik, 0) + " &
+                "           COALESCE(hk.skor_profesional, 0) + " &
+                "           COALESCE(hk.skor_kepribadian, 0) + " &
+                "           COALESCE(hk.skor_sosial, 0) " &
                 "       ) / NULLIF( " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END), " &
+                "           (CASE WHEN hk.skor_pedagogik IS NOT NULL THEN 1 ELSE 0 END) + " &
+                "           (CASE WHEN hk.skor_profesional IS NOT NULL THEN 1 ELSE 0 END) + " &
+                "           (CASE WHEN hk.skor_kepribadian IS NOT NULL THEN 1 ELSE 0 END) + " &
+                "           (CASE WHEN hk.skor_sosial IS NOT NULL THEN 1 ELSE 0 END), " &
                 "       0), 2), 0.0) AS skor, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END), 2), 0.0) AS skor_pedagogik, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END), 2), 0.0) AS skor_profesional, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END), 2), 0.0) AS skor_kepribadian, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END), 2), 0.0) AS skor_sosial, " &
+                "       COALESCE(ROUND(hk.skor_pedagogik, 2), 0.0) AS skor_pedagogik, " &
+                "       COALESCE(ROUND(hk.skor_profesional, 2), 0.0) AS skor_profesional, " &
+                "       COALESCE(ROUND(hk.skor_kepribadian, 2), 0.0) AS skor_kepribadian, " &
+                "       COALESCE(ROUND(hk.skor_sosial, 2), 0.0) AS skor_sosial, " &
                 "       h.nilai_fuzzy, " &
                 "       h.kategori AS kategori_fuzzy, " &
                 "       h.detail_fuzzy, " &
-                "       (SELECT hk.skor_fuzzy FROM hasil_edom_kompetensi hk JOIN kompetensi_edom kk ON kk.id = hk.kompetensi_edom_id WHERE hk.pengampuan_id = p.id AND kk.kode = 'A' LIMIT 1) AS fuzzy_pedagogik, " &
-                "       (SELECT hk.skor_fuzzy FROM hasil_edom_kompetensi hk JOIN kompetensi_edom kk ON kk.id = hk.kompetensi_edom_id WHERE hk.pengampuan_id = p.id AND kk.kode = 'B' LIMIT 1) AS fuzzy_profesional, " &
-                "       (SELECT hk.skor_fuzzy FROM hasil_edom_kompetensi hk JOIN kompetensi_edom kk ON kk.id = hk.kompetensi_edom_id WHERE hk.pengampuan_id = p.id AND kk.kode = 'C' LIMIT 1) AS fuzzy_kepribadian, " &
-                "       (SELECT hk.skor_fuzzy FROM hasil_edom_kompetensi hk JOIN kompetensi_edom kk ON kk.id = hk.kompetensi_edom_id WHERE hk.pengampuan_id = p.id AND kk.kode = 'D' LIMIT 1) AS fuzzy_sosial, " &
-                "       CASE WHEN h.pengampuan_id IS NOT NULL AND (h.detail_fuzzy IS NULL OR h.detail_fuzzy NOT LIKE '%""terverifikasi"":false%') THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
+                "       hk.skor_pedagogik AS fuzzy_pedagogik, " &
+                "       hk.skor_profesional AS fuzzy_profesional, " &
+                "       hk.skor_kepribadian AS fuzzy_kepribadian, " &
+                "       hk.skor_sosial AS fuzzy_sosial, " &
+                "       CASE WHEN h.pengampuan_id IS NOT NULL AND (h.detail_fuzzy IS NULL OR " &
+                "            COALESCE(JSON_UNQUOTE(JSON_EXTRACT(h.detail_fuzzy, '$.terverifikasi')), 'true') <> 'false') " &
+                "            THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
                 "       h.dihitung_pada AS tanggal_konfirmasi " &
                 "FROM pengampuan p " &
                 "JOIN dosen d ON p.dosen_id = d.id " &
@@ -50,12 +53,17 @@ Public Class HasilEdomModel
                 "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
                 "JOIN kelas kl ON p.kelas_id = kl.id " &
                 "LEFT JOIN hasil_edom h ON h.pengampuan_id = p.id " &
-                "LEFT JOIN evaluasi e ON e.pengampuan_id = p.id AND e.status = 'selesai' " &
-                "LEFT JOIN evaluasi_jawaban ej ON ej.evaluasi_id = e.id " &
-                "LEFT JOIN butir_edom b ON ej.butir_edom_id = b.id " &
-                "LEFT JOIN kompetensi_edom k ON b.kompetensi_edom_id = k.id " &
+                "LEFT JOIN ( " &
+                "    SELECT hk.pengampuan_id, " &
+                "           MAX(CASE WHEN kk.kode = 'A' THEN hk.skor_rata_rata END) AS skor_pedagogik, " &
+                "           MAX(CASE WHEN kk.kode = 'B' THEN hk.skor_rata_rata END) AS skor_profesional, " &
+                "           MAX(CASE WHEN kk.kode = 'C' THEN hk.skor_rata_rata END) AS skor_kepribadian, " &
+                "           MAX(CASE WHEN kk.kode = 'D' THEN hk.skor_rata_rata END) AS skor_sosial " &
+                "    FROM hasil_edom_kompetensi hk " &
+                "    JOIN kompetensi_edom kk ON kk.id = hk.kompetensi_edom_id " &
+                "    GROUP BY hk.pengampuan_id " &
+                ") hk ON hk.pengampuan_id = p.id " &
                 "WHERE (@pId = 0 OR p.periode_akademik_id = @pId) " &
-                "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, d.jurusan_id, j.nama, d.program_studi_id, ps.nama, mk.kode, mk.nama, mk.sks, kl.nama, h.pengampuan_id, h.nilai_fuzzy, h.kategori, h.detail_fuzzy, h.dihitung_pada " &
                 "ORDER BY d.nama ASC, mk.nama ASC;"
 
             Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@pId", periodeId))
@@ -63,44 +71,125 @@ Public Class HasilEdomModel
             Dim sqlFallback As String =
                 "SELECT p.id AS pengampuan_id, p.periode_akademik_id, d.id AS dosen_id, d.nama AS nama_dosen, d.nip, " &
                 "       mk.kode AS kode_mata_kuliah, mk.nama AS mata_kuliah, mk.sks, kl.nama AS kelas, " &
-                "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
+                "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e " &
+                "                 JOIN mahasiswa m ON m.id = e.mahasiswa_id AND m.status_mahasiswa = 'aktif' " &
+                "                 WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
                 "       COALESCE((SELECT COUNT(*) FROM mahasiswa m WHERE m.kelas_id = kl.id AND m.status_mahasiswa = 'aktif'), 0) AS jumlah_peserta, " &
                 "       COALESCE(ROUND(( " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END), 0) + " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END), 0) + " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END), 0) + " &
-                "           COALESCE(AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END), 0) " &
+                "           COALESCE(hk.skor_pedagogik, 0) + " &
+                "           COALESCE(hk.skor_profesional, 0) + " &
+                "           COALESCE(hk.skor_kepribadian, 0) + " &
+                "           COALESCE(hk.skor_sosial, 0) " &
                 "       ) / NULLIF( " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-                "           (CASE WHEN AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END), " &
+                "           (CASE WHEN hk.skor_pedagogik IS NOT NULL THEN 1 ELSE 0 END) + " &
+                "           (CASE WHEN hk.skor_profesional IS NOT NULL THEN 1 ELSE 0 END) + " &
+                "           (CASE WHEN hk.skor_kepribadian IS NOT NULL THEN 1 ELSE 0 END) + " &
+                "           (CASE WHEN hk.skor_sosial IS NOT NULL THEN 1 ELSE 0 END), " &
                 "       0), 2), 0.0) AS skor, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END), 2), 0.0) AS skor_pedagogik, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END), 2), 0.0) AS skor_profesional, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END), 2), 0.0) AS skor_kepribadian, " &
-                "       COALESCE(ROUND(AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END), 2), 0.0) AS skor_sosial, " &
+                "       COALESCE(ROUND(hk.skor_pedagogik, 2), 0.0) AS skor_pedagogik, " &
+                "       COALESCE(ROUND(hk.skor_profesional, 2), 0.0) AS skor_profesional, " &
+                "       COALESCE(ROUND(hk.skor_kepribadian, 2), 0.0) AS skor_kepribadian, " &
+                "       COALESCE(ROUND(hk.skor_sosial, 2), 0.0) AS skor_sosial, " &
+                "       hk.skor_pedagogik AS fuzzy_pedagogik, " &
+                "       hk.skor_profesional AS fuzzy_profesional, " &
+                "       hk.skor_kepribadian AS fuzzy_kepribadian, " &
+                "       hk.skor_sosial AS fuzzy_sosial, " &
                 "       h.nilai_fuzzy, h.kategori AS kategori_fuzzy, h.detail_fuzzy, " &
-                "       CASE WHEN h.pengampuan_id IS NOT NULL AND (h.detail_fuzzy IS NULL OR h.detail_fuzzy NOT LIKE '%""terverifikasi"":false%') THEN 1 ELSE 0 END AS is_dikonfirmasi " &
+                "       CASE WHEN h.pengampuan_id IS NOT NULL AND (h.detail_fuzzy IS NULL OR " &
+                "            COALESCE(JSON_UNQUOTE(JSON_EXTRACT(h.detail_fuzzy, '$.terverifikasi')), 'true') <> 'false') " &
+                "            THEN 1 ELSE 0 END AS is_dikonfirmasi " &
                 "FROM pengampuan p " &
                 "JOIN dosen d ON p.dosen_id = d.id " &
                 "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
                 "JOIN kelas kl ON p.kelas_id = kl.id " &
                 "LEFT JOIN hasil_edom h ON h.pengampuan_id = p.id " &
-                "LEFT JOIN evaluasi e ON e.pengampuan_id = p.id AND e.status = 'selesai' " &
-                "LEFT JOIN evaluasi_jawaban ej ON ej.evaluasi_id = e.id " &
-                "LEFT JOIN butir_edom b ON ej.butir_edom_id = b.id " &
-                "LEFT JOIN kompetensi_edom k ON b.kompetensi_edom_id = k.id " &
+                "LEFT JOIN ( " &
+                "    SELECT hk.pengampuan_id, " &
+                "           MAX(CASE WHEN kk.kode = 'A' THEN hk.skor_rata_rata END) AS skor_pedagogik, " &
+                "           MAX(CASE WHEN kk.kode = 'B' THEN hk.skor_rata_rata END) AS skor_profesional, " &
+                "           MAX(CASE WHEN kk.kode = 'C' THEN hk.skor_rata_rata END) AS skor_kepribadian, " &
+                "           MAX(CASE WHEN kk.kode = 'D' THEN hk.skor_rata_rata END) AS skor_sosial " &
+                "    FROM hasil_edom_kompetensi hk " &
+                "    JOIN kompetensi_edom kk ON kk.id = hk.kompetensi_edom_id " &
+                "    GROUP BY hk.pengampuan_id " &
+                ") hk ON hk.pengampuan_id = p.id " &
                 "WHERE (@pId = 0 OR p.periode_akademik_id = @pId) " &
-                "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, mk.kode, mk.nama, mk.sks, kl.nama, h.pengampuan_id, h.nilai_fuzzy, h.kategori, h.detail_fuzzy " &
                 "ORDER BY d.nama ASC, mk.nama ASC;"
             Return DBConnection.ExecuteQuery(sqlFallback, New MySqlParameter("@pId", periodeId))
         End Try
     End Function
 
     ''' <summary>
-    ''' Menghitung skor Fuzzy Logic Python otomatis setelah mahasiswa mengirim EDOM
-    ''' (disimpan dengan status belum diverifikasi Admin agar Admin dapat memverifikasi &amp; mengirim ke Dosen).
+    ''' Menghitung nilai setiap mahasiswa per kompetensi, merata-ratakannya, dan menyimpan hasil skala 20-100.
+    ''' </summary>
+    Public Shared Function HitungDanSimpanRataRataKompetensi(pengampuanId As Long, Optional ByRef errorMsg As String = "") As Boolean
+        errorMsg = ""
+        If pengampuanId <= 0 Then
+            errorMsg = "ID pengampuan tidak valid."
+            Return False
+        End If
+
+        Try
+            Dim sql As String =
+                "SELECT nilai_mahasiswa.kompetensi_edom_id, " &
+                "       ROUND(AVG(nilai_mahasiswa.nilai_mahasiswa), 2) AS skor_rata_rata " &
+                "FROM ( " &
+                "    SELECT e.id AS evaluasi_id, e.mahasiswa_id, e.pengampuan_id, b.kompetensi_edom_id, " &
+                "           (SUM(COALESCE(ej.nilai, 0)) / " &
+                "               ((SELECT COUNT(*) FROM butir_edom b2 " &
+                "                 WHERE b2.kompetensi_edom_id = b.kompetensi_edom_id) * 5.0)) * 100 AS nilai_mahasiswa " &
+                "    FROM evaluasi e " &
+                "    JOIN mahasiswa m ON m.id = e.mahasiswa_id AND m.status_mahasiswa = 'aktif' " &
+                "    JOIN pengampuan p ON p.id = e.pengampuan_id " &
+                "    JOIN periode_akademik pa ON pa.id = p.periode_akademik_id " &
+                "    JOIN kompetensi_edom k ON k.instrumen_edom_id = pa.instrumen_edom_id " &
+                "    JOIN butir_edom b ON b.kompetensi_edom_id = k.id " &
+                "    LEFT JOIN evaluasi_jawaban ej ON ej.evaluasi_id = e.id AND ej.butir_edom_id = b.id " &
+                "    WHERE e.pengampuan_id = @pId AND e.status = 'selesai' " &
+                "    GROUP BY e.id, e.mahasiswa_id, e.pengampuan_id, b.kompetensi_edom_id " &
+                ") nilai_mahasiswa " &
+                "GROUP BY nilai_mahasiswa.kompetensi_edom_id;"
+
+            Dim dt = DBConnection.ExecuteQuery(sql, New MySqlParameter("@pId", pengampuanId))
+            If dt.Rows.Count = 0 Then
+                errorMsg = "Tidak ditemukan evaluasi selesai dari mahasiswa aktif untuk pengampuan ini."
+                Return False
+            End If
+
+            ' Ensure the parent row exists because hasil_edom_kompetensi references it.
+            Dim sqlEnsureHasil As String =
+                "INSERT INTO hasil_edom (pengampuan_id, detail_fuzzy) " &
+                "VALUES (@pId, @detail) " &
+                "ON DUPLICATE KEY UPDATE pengampuan_id = VALUES(pengampuan_id);"
+            DBConnection.ExecuteNonQuery(sqlEnsureHasil,
+                New MySqlParameter("@pId", pengampuanId),
+                New MySqlParameter("@detail", "{""terverifikasi"":false}"))
+
+            Dim sqlUpsert As String =
+                "INSERT INTO hasil_edom_kompetensi " &
+                "    (pengampuan_id, kompetensi_edom_id, skor_rata_rata, skor_fuzzy) " &
+                "VALUES (@pId, @kompetensiId, @skorRataRata, 0) " &
+                "ON DUPLICATE KEY UPDATE " &
+                "    skor_rata_rata = VALUES(skor_rata_rata), " &
+                "    skor_fuzzy = 0;"
+
+            For Each row As DataRow In dt.Rows
+                DBConnection.ExecuteNonQuery(sqlUpsert,
+                    New MySqlParameter("@pId", pengampuanId),
+                    New MySqlParameter("@kompetensiId", Convert.ToInt64(row("kompetensi_edom_id"))),
+                    New MySqlParameter("@skorRataRata", Convert.ToDecimal(row("skor_rata_rata"))))
+            Next
+
+            Return True
+        Catch ex As Exception
+            errorMsg = "Gagal menghitung atau menyimpan rata-rata kompetensi: " & ex.Message
+            System.Diagnostics.Debug.WriteLine("Error HitungDanSimpanRataRataKompetensi: " & ex.ToString())
+            Return False
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Menghitung skor Fuzzy Logic Python untuk pengampuan dan menyimpannya dengan status belum diverifikasi Admin.
     ''' </summary>
     Public Shared Function HitungFuzzyOtomatis(pengampuanId As Long, Optional ByRef errorMsg As String = "") As Boolean
         Dim jumlahSukses As Integer = 0
