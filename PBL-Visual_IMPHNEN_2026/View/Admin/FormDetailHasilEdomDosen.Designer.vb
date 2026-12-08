@@ -252,7 +252,7 @@ Partial Class FormDetailHasilEdomDosen
         statRataRata.Margin = New Padding(0)
         statRataRata.Name = "statRataRata"
         statRataRata.Size = New Size(406, 102)
-        statRataRata.Subtitle = "Persentase & kategori Fuzzy Mamdani"
+        statRataRata.Subtitle = "Nilai & kategori Fuzzy Mamdani"
         statRataRata.TabIndex = 2
         statRataRata.Value = "-"
         '

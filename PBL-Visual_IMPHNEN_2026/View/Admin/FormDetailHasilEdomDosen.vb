@@ -80,13 +80,12 @@ Public Class FormDetailHasilEdomDosen
 
         If _dosen.HasFuzzy Then
             statRataRata.Caption = "HASIL FUZZY EDOM"
-            statRataRata.Value = _dosen.NilaiFuzzyRataRata.ToString("0.00") & "%"
-            statRataRata.Subtitle = String.Format("Kategori Fuzzy: {0}  •  Rata-rata: {1:0.00}/5.00", _dosen.KategoriFuzzy, _dosen.SkorRataRata)
+            statRataRata.Value = _dosen.NilaiFuzzyRataRata.ToString("0.00")
+            statRataRata.Subtitle = "Kategori Fuzzy: " & _dosen.KategoriFuzzy
         ElseIf _dosen.SkorRataRata > 0 Then
             statRataRata.Caption = "RATA-RATA NILAI EDOM"
-            Dim skor100 = HasilEdomAdminController.FormatSkor100(_dosen.SkorRataRata)
-            statRataRata.Value = skor100 & "%"
-            statRataRata.Subtitle = String.Format("Skala 5: {0:0.00} / 5.00 ({1}) • Klik Kirim untuk proses Fuzzy", _dosen.SkorRataRata, HasilEdomAdminController.TentukanPredikat(_dosen.SkorRataRata))
+            statRataRata.Value = _dosen.SkorRataRata.ToString("0.00")
+            statRataRata.Subtitle = "Rata-rata sebelum proses Fuzzy"
         Else
             statRataRata.Caption = "HASIL FUZZY EDOM"
             statRataRata.Value = "-"
@@ -203,9 +202,8 @@ Public Class FormDetailHasilEdomDosen
 
     Private Shared Function FormatPersenKategori(val As Double?, kategori As String) As String
         If Not val.HasValue OrElse val.Value <= 0 Then Return "-|-"
-        Dim s100 As Double = HasilEdomAdminController.KonversiSkor100(val)
-        Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", FuzzyEngine.KategoriDariSkor100(s100), kategori)
-        Return s100.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) & "%|" & kat
+        Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", "-", kategori)
+        Return val.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
     End Function
 
     Private Async Sub gridPengampuan_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseClick

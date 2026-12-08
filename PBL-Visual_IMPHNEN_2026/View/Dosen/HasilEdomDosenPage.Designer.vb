@@ -149,7 +149,7 @@ Partial Class HasilEdomDosenPage
         statSkorRataRata.Margin = New Padding(0, 0, 14, 0)
         statSkorRataRata.Name = "statSkorRataRata"
         statSkorRataRata.Size = New Size(360, 104)
-        statSkorRataRata.Subtitle = "Persentase hasil Fuzzy Mamdani"
+        statSkorRataRata.Subtitle = "Nilai Fuzzy Mamdani"
         statSkorRataRata.TabIndex = 1
         statSkorRataRata.Value = "-"
         '

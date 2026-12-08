@@ -121,30 +121,24 @@ Public Class DasborDosenPage
         Dim stats = DashboardDosenController.GetDashboardStats(dosenId)
         _pengampuanList = DashboardDosenController.GetDaftarPengampuan(dosenId)
 
-        ' 1. Kartu Statistik Utama (nilai resmi hanya dari kelas yang sudah diverifikasi Admin)
+        ' 1. Kartu Statistik Utama
         statMatkul.Value = _pengampuanList.Count.ToString("N0") & " Kelas"
-        statResponden.Value = stats.TotalResponden.ToString("N0") & " / " & stats.TotalMahasiswaPeserta.ToString("N0")
+        statMatkul.Subtitle = "Total kelas yang diampu pada periode aktif"
 
-        Dim kelasTerverifikasi = _pengampuanList.Where(Function(x) x.IsDikonfirmasi AndAlso x.JumlahResponden > 0).ToList()
-        Dim kelasFuzzy = kelasTerverifikasi.Where(Function(x) x.NilaiFuzzy.HasValue AndAlso x.NilaiFuzzy.Value > 0).ToList()
-        Dim respFuzzy As Integer = kelasFuzzy.Sum(Function(x) x.JumlahResponden)
-        Dim predikatText As String = "Belum Ada Nilai"
+        Dim mahasiswaSelesai As Integer = _pengampuanList.Sum(Function(x) If(x.JumlahPeserta > 0 AndAlso x.JumlahResponden >= x.JumlahPeserta, x.JumlahPeserta, x.JumlahResponden))
+        Dim totalMahasiswa As Integer = _pengampuanList.Sum(Function(x) x.JumlahPeserta)
+        statResponden.Caption = "MAHASISWA SELESAI"
+        statResponden.Value = mahasiswaSelesai.ToString("N0") & " Mhs"
+        statResponden.Subtitle = String.Format("{0} mahasiswa selesai mengisi dari {1} mahasiswa",
+                                               mahasiswaSelesai, totalMahasiswa)
 
-        If respFuzzy > 0 Then
-            Dim rataFuzzy As Double = Math.Round(kelasFuzzy.Sum(Function(x) x.NilaiFuzzy.Value * x.JumlahResponden) / respFuzzy, 2)
-            statSkor.Value = rataFuzzy.ToString("0.00") & "%"
-            predikatText = If(kelasFuzzy.Count = 1 AndAlso Not String.IsNullOrWhiteSpace(kelasFuzzy(0).KategoriFuzzy),
-                              kelasFuzzy(0).KategoriFuzzy,
-                              FuzzyEngine.KategoriDariSkor100(rataFuzzy))
-        ElseIf kelasTerverifikasi.Count > 0 Then
-            Dim respVerif As Integer = kelasTerverifikasi.Sum(Function(x) x.JumlahResponden)
-            Dim rataSkala5 As Double = Math.Round(kelasTerverifikasi.Sum(Function(x) x.SkorRataRata * x.JumlahResponden) / respVerif, 2)
-            statSkor.Value = Math.Round(rataSkala5 * 20.0, 2).ToString("0.##") & "%"
-            predikatText = DashboardDosenController.TentukanPredikat(rataSkala5)
-        Else
-            statSkor.Value = "-"
-            predikatText = If(stats.TotalResponden > 0, "Menunggu Verifikasi Admin", "Belum Ada Nilai")
-        End If
+        Dim pengampuanSelesai As Integer = _pengampuanList.Where(
+            Function(x) x.JumlahPeserta > 0 AndAlso x.JumlahResponden >= x.JumlahPeserta
+        ).Count()
+        statSkor.Caption = "PENGAMPUAN EDOM SELESAI"
+        statSkor.Value = pengampuanSelesai.ToString("N0") & " Pengampuan"
+        statSkor.Subtitle = String.Format("{0} pengampuan selesai dari {1} pengampuan",
+                                          pengampuanSelesai, _pengampuanList.Count)
 
         ' 2. Bar Partisipasi Responden
         Dim responden As Integer = stats.TotalResponden
@@ -154,7 +148,8 @@ Public Class DasborDosenPage
             New SegmentItem("Sudah Mengisi", responden, AppTheme.Success),
             New SegmentItem("Belum Mengisi", belum, AppTheme.Danger)
         )
-        hdrProgress.SideText = String.Format("{0:0.#}% partisipasi terkumpul  •  Predikat: {1}", stats.PersenResponden, predikatText)
+        hdrProgress.SideText = String.Format("{0} mahasiswa selesai dari {1} peserta",
+                                             responden, responden + belum)
 
         ' 3. Daftar Pengampuan Kelas
         _currentPage = 1
@@ -174,13 +169,13 @@ Public Class DasborDosenPage
             If Not p.IsDikonfirmasi Then
                 skorCell = "-|Menunggu verifikasi"
             ElseIf p.NilaiFuzzy.HasValue AndAlso p.NilaiFuzzy.Value > 0 Then
-                skorCell = p.NilaiFuzzy.Value.ToString("0.00") & "%|" & p.Predikat
+                skorCell = p.NilaiFuzzy.Value.ToString("0.00") & "|" & p.Predikat
             ElseIf p.SkorRataRata > 0 Then
-                skorCell = Math.Round(p.SkorRataRata * 20.0, 2).ToString("0.##") & "%|" & p.Predikat
+                    skorCell = p.SkorRataRata.ToString("0.00") & "|" & p.Predikat
             Else
                 skorCell = "-|Belum Ada Nilai"
             End If
-            Dim respCell As String = String.Format("{0} / {1} ({2:0.#}%)", p.JumlahResponden, p.JumlahPeserta, p.PersenTerisi)
+            Dim respCell As String = String.Format("{0} / {1}", p.JumlahResponden, p.JumlahPeserta)
             Dim statusCell As String = If(p.IsDikonfirmasi, "Terkirim", "Menunggu")
 
             Dim rowIdx = gridPengampuan.Rows.Add(

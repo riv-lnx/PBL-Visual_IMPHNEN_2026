@@ -122,42 +122,26 @@ Public Class HasilEdomAdminPage
                 _filteredRingkasan = q.OrderByDescending(Function(x) x.JumlahPengampuan).ThenBy(Function(x) x.NamaDosen).ToList()
         End Select
 
-        ' Perbarui StatCard ringkasan berdasarkan akumulasi seluruh mahasiswa yang mengisi EDOM
-        Dim totalDosen As Integer = _filteredRingkasan.Count
-        Dim totalResponden As Integer = _filteredRingkasan.Sum(Function(x) x.TotalResponden)
-        Dim bernilai = _filteredRingkasan.Where(Function(x) x.SkorRataRata > 0 AndAlso x.TotalResponden > 0).ToList()
+        Dim periodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
+        Dim completion = HasilEdomModel.GetCompletionStats(periodeId)
 
-        Dim semuaPengampuanBernilai = _filteredRingkasan _
-            .SelectMany(Function(d) d.DaftarPengampuan) _
-            .Where(Function(p) p.SkorRataRata > 0 AndAlso p.JumlahResponden > 0) _
-            .ToList()
-        Dim totalRespBernilai As Integer = semuaPengampuanBernilai.Sum(Function(p) p.JumlahResponden)
-        Dim totalAkumulasiSkor As Double = semuaPengampuanBernilai.Sum(Function(p) p.SkorRataRata * p.JumlahResponden)
-        Dim rataRata As Double = If(totalRespBernilai > 0, Math.Round(totalAkumulasiSkor / totalRespBernilai, 2), 0.0)
+        statTotalDosen.Value = completion("dosen_selesai").ToString("N0") & " Dosen"
+        statTotalDosen.Caption = "DOSEN SELESAI"
+        statTotalDosen.Subtitle = String.Format("{0} dosen selesai dari {1} dosen",
+                                                completion("dosen_selesai"),
+                                                completion("total_dosen"))
 
-        Dim semuaPengampuanFuzzy = _filteredRingkasan _
-            .SelectMany(Function(d) d.DaftarPengampuan) _
-            .Where(Function(p) p.HasFuzzy AndAlso p.JumlahResponden > 0) _
-            .ToList()
-        Dim totalRespFuzzy As Integer = semuaPengampuanFuzzy.Sum(Function(p) p.JumlahResponden)
-        Dim rataFuzzy As Double = If(totalRespFuzzy > 0, Math.Round(semuaPengampuanFuzzy.Sum(Function(p) p.NilaiFuzzy.Value * p.JumlahResponden) / totalRespFuzzy, 2), 0.0)
+        statTotalResponden.Value = completion("kelas_selesai").ToString("N0") & " Kelas"
+        statTotalResponden.Caption = "KELAS LENGKAP"
+        statTotalResponden.Subtitle = String.Format("{0} kelas selesai dari {1} kelas",
+                                                    completion("kelas_selesai"),
+                                                    completion("total_kelas"))
 
-        statTotalDosen.Value = totalDosen.ToString("N0") & " Dosen"
-        statTotalDosen.Subtitle = If(totalDosen > 0, bernilai.Count & " dosen sudah memiliki nilai", "Belum ada data evaluasi")
-
-        statTotalResponden.Value = totalResponden.ToString("N0") & " Mhs"
-        statTotalResponden.Subtitle = "Total partisipasi evaluasi terkumpul"
-
-        If rataFuzzy > 0 Then
-            statRataRataSkor.Value = rataFuzzy.ToString("0.00") & "%"
-            statRataRataSkor.Subtitle = String.Format("Kategori: {0}  •  Rata-rata: {1:0.00} / 5.00", FuzzyEngine.KategoriDariSkor100(rataFuzzy), rataRata)
-        ElseIf rataRata > 0 Then
-            statRataRataSkor.Value = Math.Round(rataRata * 20.0, 2).ToString("0.##") & "%"
-            statRataRataSkor.Subtitle = String.Format("Rata-rata: {0:0.00} / 5.00 ({1})", rataRata, HasilEdomAdminController.TentukanPredikat(rataRata))
-        Else
-            statRataRataSkor.Value = "-"
-            statRataRataSkor.Subtitle = "Belum ada data evaluasi"
-        End If
+        statRataRataSkor.Value = completion("pengampuan_selesai").ToString("N0") & " Pengampuan"
+        statRataRataSkor.Caption = "PENGAMPUAN EDOM SELESAI"
+        statRataRataSkor.Subtitle = String.Format("{0} pengampuan selesai dari {1} pengampuan",
+                                                  completion("pengampuan_selesai"),
+                                                  completion("total_pengampuan"))
 
         UpdateFilterButtonLabel()
 
@@ -179,9 +163,9 @@ Public Class HasilEdomAdminPage
             Dim kelasCell As String = d.JumlahPengampuan & " Kelas|" & d.TotalResponden & " Responden"
             Dim skorCell As String
             If d.HasFuzzy Then
-                skorCell = d.NilaiFuzzyRataRata.ToString("0.00") & "%|" & d.KategoriFuzzy & " (" & d.SkorRataRata.ToString("0.00") & "/5)"
+                skorCell = d.NilaiFuzzyRataRata.ToString("0.00") & "|" & d.KategoriFuzzy
             ElseIf d.TotalResponden > 0 AndAlso d.SkorRataRata > 0 Then
-                skorCell = Math.Round(d.SkorRataRata * 20.0, 2).ToString("0.##") & "%|Belum diproses Fuzzy"
+                skorCell = d.SkorRataRata.ToString("0.00") & "|Belum diproses Fuzzy"
             Else
                 skorCell = "-|Belum ada nilai"
             End If

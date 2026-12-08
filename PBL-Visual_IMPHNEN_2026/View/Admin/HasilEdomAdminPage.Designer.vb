@@ -164,7 +164,7 @@ Partial Class HasilEdomAdminPage
         statRataRataSkor.Margin = New Padding(0)
         statRataRataSkor.Name = "statRataRataSkor"
         statRataRataSkor.Size = New Size(374, 104)
-        statRataRataSkor.Subtitle = "Persentase & kategori Fuzzy Mamdani"
+        statRataRataSkor.Subtitle = "Jumlah pengampuan yang telah selesai"
         statRataRataSkor.TabIndex = 2
         statRataRataSkor.Value = "-"
         '

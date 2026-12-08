@@ -8,6 +8,89 @@ Imports MySql.Data.MySqlClient
 Public Class HasilEdomModel
 
     ''' <summary>
+    ''' Menghitung statistik penyelesaian EDOM untuk kartu ringkasan Admin.
+    ''' Pengampuan selesai bila jumlah responden unik sama dengan jumlah mahasiswa aktif di kelas.
+    ''' </summary>
+    Public Shared Function GetCompletionStats(Optional periodeId As Long = 0) As Dictionary(Of String, Integer)
+        Dim stats As New Dictionary(Of String, Integer) From {
+            {"total_dosen", 0},
+            {"dosen_selesai", 0},
+            {"total_mahasiswa", 0},
+            {"mahasiswa_selesai", 0},
+            {"total_kelas", 0},
+            {"kelas_selesai", 0},
+            {"total_pengampuan", 0},
+            {"pengampuan_selesai", 0}
+        }
+
+        If periodeId <= 0 Then periodeId = PeriodeAkademikModel.GetActivePeriodeId()
+        If periodeId <= 0 Then Return stats
+
+        Try
+            Dim sql As String =
+                "SELECT " &
+                "  (SELECT COUNT(DISTINCT p.dosen_id) FROM pengampuan p WHERE p.periode_akademik_id=@pId) AS total_dosen, " &
+                "  (SELECT COUNT(*) FROM dosen d WHERE d.id IN (" &
+                "    SELECT p.dosen_id FROM pengampuan p WHERE p.periode_akademik_id=@pId" &
+                "  ) AND NOT EXISTS (" &
+                "    SELECT 1 FROM pengampuan px " &
+                "    JOIN kelas kx ON kx.id=px.kelas_id " &
+                "    WHERE px.dosen_id=d.id AND px.periode_akademik_id=@pId " &
+                "      AND (SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e " &
+                "           JOIN mahasiswa mx ON mx.id=e.mahasiswa_id AND mx.status_mahasiswa='aktif' " &
+                "           WHERE e.pengampuan_id=px.id AND e.status='selesai') < " &
+                "      (SELECT COUNT(*) FROM mahasiswa mx2 WHERE mx2.kelas_id=kx.id AND mx2.status_mahasiswa='aktif')" &
+                "  )) AS dosen_selesai, " &
+                "  (SELECT COUNT(*) FROM mahasiswa m " &
+                "   WHERE m.status_mahasiswa='aktif' AND m.kelas_id IN (" &
+                "     SELECT DISTINCT p.kelas_id FROM pengampuan p WHERE p.periode_akademik_id=@pId)) AS total_mahasiswa, " &
+                "  (SELECT COUNT(*) FROM mahasiswa m " &
+                "   WHERE m.status_mahasiswa='aktif' AND m.kelas_id IN (" &
+                "     SELECT DISTINCT p.kelas_id FROM pengampuan p WHERE p.periode_akademik_id=@pId) " &
+                "   AND NOT EXISTS (" &
+                "     SELECT 1 FROM pengampuan px " &
+                "     WHERE px.periode_akademik_id=@pId AND px.kelas_id=m.kelas_id " &
+                "       AND NOT EXISTS (SELECT 1 FROM evaluasi ex " &
+                "                       WHERE ex.pengampuan_id=px.id AND ex.mahasiswa_id=m.id AND ex.status='selesai'))" &
+                "  ) AS mahasiswa_selesai, " &
+                "  (SELECT COUNT(DISTINCT p.kelas_id) FROM pengampuan p WHERE p.periode_akademik_id=@pId) AS total_kelas, " &
+                "  (SELECT COUNT(*) FROM kelas kl WHERE kl.id IN (" &
+                "    SELECT DISTINCT p.kelas_id FROM pengampuan p WHERE p.periode_akademik_id=@pId" &
+                "  ) AND NOT EXISTS (" &
+                "    SELECT 1 FROM pengampuan px WHERE px.kelas_id=kl.id AND px.periode_akademik_id=@pId " &
+                "      AND (SELECT COUNT(DISTINCT ex.mahasiswa_id) FROM evaluasi ex " &
+                "           JOIN mahasiswa mx ON mx.id=ex.mahasiswa_id AND mx.status_mahasiswa='aktif' " &
+                "           WHERE ex.pengampuan_id=px.id AND ex.status='selesai') < " &
+                "      (SELECT COUNT(*) FROM mahasiswa mx2 WHERE mx2.kelas_id=kl.id AND mx2.status_mahasiswa='aktif')" &
+                "  )) AS kelas_selesai, " &
+                "  (SELECT COUNT(*) FROM pengampuan p WHERE p.periode_akademik_id=@pId) AS total_pengampuan, " &
+                "  (SELECT COUNT(*) FROM pengampuan px " &
+                "   WHERE px.periode_akademik_id=@pId " &
+                "     AND (SELECT COUNT(DISTINCT ex.mahasiswa_id) FROM evaluasi ex " &
+                "          JOIN mahasiswa mx ON mx.id=ex.mahasiswa_id AND mx.status_mahasiswa='aktif' " &
+                "          WHERE ex.pengampuan_id=px.id AND ex.status='selesai') >= " &
+                "     (SELECT COUNT(*) FROM mahasiswa mx2 WHERE mx2.kelas_id=px.kelas_id AND mx2.status_mahasiswa='aktif')" &
+                "  ) AS pengampuan_selesai;"
+
+            Dim dt = DBConnection.ExecuteQuery(sql, New MySqlParameter("@pId", periodeId))
+            If dt.Rows.Count > 0 Then
+                stats("total_dosen") = Convert.ToInt32(dt.Rows(0)("total_dosen"))
+                stats("dosen_selesai") = Convert.ToInt32(dt.Rows(0)("dosen_selesai"))
+                stats("total_mahasiswa") = Convert.ToInt32(dt.Rows(0)("total_mahasiswa"))
+                stats("mahasiswa_selesai") = Convert.ToInt32(dt.Rows(0)("mahasiswa_selesai"))
+                stats("total_kelas") = Convert.ToInt32(dt.Rows(0)("total_kelas"))
+                stats("kelas_selesai") = Convert.ToInt32(dt.Rows(0)("kelas_selesai"))
+                stats("total_pengampuan") = Convert.ToInt32(dt.Rows(0)("total_pengampuan"))
+                stats("pengampuan_selesai") = Convert.ToInt32(dt.Rows(0)("pengampuan_selesai"))
+            End If
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Error GetCompletionStats: " & ex.Message)
+        End Try
+
+        Return stats
+    End Function
+
+    ''' <summary>
     ''' Mengambil rekapitulasi EDOM beserta rata-rata kompetensi dan hasil fuzzy akhir yang tersimpan.
     ''' </summary>
     Public Shared Function GetHasilRekapitulasi(Optional periodeId As Long = 0) As DataTable
@@ -369,6 +452,27 @@ Public Class HasilEdomModel
                         cmdK.Parameters.AddWithValue("@fC", If(adaFuzzy, CObj(fRes.SkorKepribadian), DBNull.Value))
                         cmdK.Parameters.AddWithValue("@fD", If(adaFuzzy, CObj(fRes.SkorSosial), DBNull.Value))
                         cmdK.ExecuteNonQuery()
+                    End Using
+
+                    ' nilai_rata_rata wajib berasal dari hasil kompetensi EDOM ID 1, 2, 3, dan 4
+                    ' pada pengampuan yang sama, bukan dari skor fuzzy.
+                    Dim sqlRataKompetensi As String =
+                        "SELECT ROUND(AVG(skor_rata_rata), 2) " &
+                        "FROM hasil_edom_kompetensi " &
+                        "WHERE pengampuan_id=@pId " &
+                        "AND kompetensi_edom_id IN (1,2,3,4);"
+                    Using cmdRata As New MySqlCommand(sqlRataKompetensi, conn)
+                        cmdRata.Parameters.AddWithValue("@pId", pId)
+                        Dim rataDariKompetensi = cmdRata.ExecuteScalar()
+                        If rataDariKompetensi IsNot Nothing AndAlso rataDariKompetensi IsNot DBNull.Value Then
+                            Dim rataBaru As Double = Convert.ToDouble(rataDariKompetensi)
+                            Using cmdUpdateRata As New MySqlCommand(
+                                "UPDATE hasil_edom SET nilai_rata_rata=@rata WHERE pengampuan_id=@pId;", conn)
+                                cmdUpdateRata.Parameters.AddWithValue("@pId", pId)
+                                cmdUpdateRata.Parameters.AddWithValue("@rata", rataBaru)
+                                cmdUpdateRata.ExecuteNonQuery()
+                            End Using
+                        End If
                     End Using
 
                     jumlahSukses += 1

@@ -141,50 +141,7 @@ Public Class HasilEdomDosenPage
     Private Sub LoadData(Optional resetPage As Boolean = True)
         Dim dosenId As Long = GetCurrentDosenId()
         _rekapList = HasilEdomDosenController.GetRekapHasilDosen(dosenId)
-
-        ' Perbarui Kartu Statistik dari keseluruhan kelas yang diampu
-        Dim totalResponden As Integer = _rekapList.Sum(Function(x) x.JumlahResponden)
-        Dim totalPeserta As Integer = _rekapList.Sum(Function(x) x.JumlahPeserta)
-        Dim persenTotal As Double = If(totalPeserta > 0, (totalResponden / CDbl(totalPeserta)) * 100.0, 0.0)
-
-        statResponden.Value = totalResponden.ToString("N0") & " Mhs"
-        statResponden.Subtitle = String.Format("{0:0.#}% dari {1:N0} peserta kelas", persenTotal, totalPeserta)
-
-        ' Hanya tampilkan agregasi resmi untuk kelas yang telah diverifikasi & dikirim oleh Admin
-        Dim terverifikasi = _rekapList.Where(Function(x) x.IsDikonfirmasi AndAlso x.JumlahResponden > 0).ToList()
-        Dim listFuzzy = terverifikasi.Where(Function(x) x.HasFuzzy).ToList()
-        Dim totalRespFuzzy As Integer = listFuzzy.Sum(Function(x) x.JumlahResponden)
-        Dim totalRespVerif As Integer = terverifikasi.Sum(Function(x) x.JumlahResponden)
-
-        If totalRespFuzzy > 0 Then
-            Dim rataFuzzy As Double = Math.Round(listFuzzy.Sum(Function(x) x.NilaiFuzzy.Value * x.JumlahResponden) / totalRespFuzzy, 2)
-            statSkorRataRata.Value = rataFuzzy.ToString("0.00") & "%"
-            statSkorRataRata.Subtitle = String.Format("Hasil Fuzzy Mamdani ({0} kelas terverifikasi)", listFuzzy.Count)
-            statPredikat.Value = If(listFuzzy.Count = 1 AndAlso Not String.IsNullOrWhiteSpace(listFuzzy(0).KategoriFuzzy),
-                                    listFuzzy(0).KategoriFuzzy,
-                                    FuzzyEngine.KategoriDariSkor100(rataFuzzy))
-        ElseIf totalRespVerif > 0 Then
-            Dim rataRata As Double = Math.Round(terverifikasi.Sum(Function(x) x.SkorRataRata * x.JumlahResponden) / totalRespVerif, 2)
-            Dim rata100 As String = HasilEdomDosenController.FormatSkor100(rataRata)
-            statSkorRataRata.Value = rata100 & "%"
-            statSkorRataRata.Subtitle = String.Format("Skala 5: {0:0.00} / 5.00 ({1} kelas)", rataRata, terverifikasi.Count)
-            statPredikat.Value = DashboardDosenController.TentukanPredikat(rataRata)
-        Else
-            statSkorRataRata.Value = "-"
-            statSkorRataRata.Subtitle = If(totalResponden > 0, "Menunggu verifikasi Admin", "Belum ada respon evaluasi")
-            statPredikat.Value = If(totalResponden > 0, "Menunggu", "Belum Ada Nilai")
-        End If
-
-        Dim semuaDikonfirmasi As Boolean = _rekapList.Count > 0 AndAlso _rekapList.All(Function(x) x.IsDikonfirmasi)
-        statPredikat.AccentColor = AppTheme.Primary
-        statPredikat.ValueColor = Color.Empty
-        If semuaDikonfirmasi Then
-            statPredikat.Subtitle = "Semua hasil telah diverifikasi Admin"
-        ElseIf _rekapList.Count > 0 AndAlso _rekapList.Any(Function(x) x.IsDikonfirmasi) Then
-            statPredikat.Subtitle = "Sebagian hasil telah diverifikasi Admin"
-        Else
-            statPredikat.Subtitle = "Menunggu verifikasi & pengiriman Admin"
-        End If
+        tblStats.Visible = False
 
         ApplyFilterAndSort(resetPage)
     End Sub
@@ -273,9 +230,8 @@ Public Class HasilEdomDosenPage
 
     Private Shared Function FormatPersenKategori(val As Double?, kategori As String) As String
         If Not val.HasValue OrElse val.Value <= 0 Then Return "-|-"
-        Dim s100 As Double = HasilEdomDosenController.KonversiSkor100(val)
-        Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", FuzzyEngine.KategoriDariSkor100(s100), kategori)
-        Return s100.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) & "%|" & kat
+        Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", "-", kategori)
+        Return val.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
     End Function
 
     Private Sub UpdateFilterButtonLabel()

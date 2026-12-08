@@ -256,7 +256,7 @@ Partial Class FormDetailHasilEdomMatkulDosen
         statNilai.Size = New Size(394, 102)
         statNilai.Subtitle = "Skala 5: - / 5.00"
         statNilai.TabIndex = 1
-        statNilai.Value = "- / 100"
+        statNilai.Value = "-"
         statNilai.ValueColor = Color.FromArgb(0, 70, 132)
         '
         ' statPredikat
