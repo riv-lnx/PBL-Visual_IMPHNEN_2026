@@ -165,7 +165,8 @@ def process_item(item):
 if __name__ == "__main__":
     try:
         if len(sys.argv) == 2 and sys.argv[1] == "--batch":
-            payload = json.loads(sys.stdin.read() or "[]")
+            payload_text = sys.stdin.buffer.read().decode("utf-8-sig")
+            payload = json.loads(payload_text or "[]")
             print(json.dumps([process_item(item) for item in payload], ensure_ascii=False))
         elif len(sys.argv) == 5:
             print(json.dumps(fuzzy_result(sys.argv[1:]), ensure_ascii=False))

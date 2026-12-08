@@ -165,7 +165,7 @@ Public Class FuzzyEngine
                     Return FuzzyResultModel.Fail("Python Fuzzy Error: " & errMsg, pengampuanId)
                 End If
 
-                Using doc = JsonDocument.Parse(stdout)
+                Using doc = JsonDocument.Parse(RemoveUtf8Bom(stdout))
                     Return ParseFuzzyJsonElement(doc.RootElement, pengampuanId)
                 End Using
             End Using
@@ -219,7 +219,7 @@ Public Class FuzzyEngine
                 .RedirectStandardOutput = True,
                 .RedirectStandardError = True,
                 .CreateNoWindow = True,
-                .StandardInputEncoding = Encoding.UTF8,
+                .StandardInputEncoding = New UTF8Encoding(False),
                 .StandardOutputEncoding = Encoding.UTF8,
                 .StandardErrorEncoding = Encoding.UTF8
             }
@@ -255,7 +255,7 @@ Public Class FuzzyEngine
                     Return hasil
                 End If
 
-                Using doc = JsonDocument.Parse(stdout)
+                Using doc = JsonDocument.Parse(RemoveUtf8Bom(stdout))
                     If doc.RootElement.ValueKind = JsonValueKind.Array Then
                         Dim resultIndex As Integer = 0
                         For Each elem In doc.RootElement.EnumerateArray()
@@ -371,6 +371,13 @@ Public Class FuzzyEngine
     Private Shared Function ClampSkala(val As Double) As Double
         If Double.IsNaN(val) OrElse Double.IsInfinity(val) Then Throw New ArgumentOutOfRangeException(NameOf(val), "Nilai input fuzzy harus berupa angka terbatas.")
         Return val
+    End Function
+
+    Private Shared Function RemoveUtf8Bom(value As String) As String
+        If Not String.IsNullOrEmpty(value) AndAlso value(0) = ChrW(&HFEFF) Then
+            Return value.Substring(1)
+        End If
+        Return value
     End Function
 
 End Class

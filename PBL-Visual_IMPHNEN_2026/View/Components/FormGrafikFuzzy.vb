@@ -250,6 +250,36 @@ Public Class FormGrafikFuzzy
         chartKepribadian.SetInputGraph("Kepribadian", _data.DetailFuzzyJson, "kepribadian")
         chartSosial.SetInputGraph("Sosial", _data.DetailFuzzyJson, "sosial")
         chartNilaiAkhir.SetOutputGraph(_data.DetailFuzzyJson, _data.SkorRataRata)
+
+        If chartPedagogik.HasDataError OrElse
+           chartProfesional.HasDataError OrElse
+           chartKepribadian.HasDataError OrElse
+           chartSosial.HasDataError OrElse
+           chartNilaiAkhir.HasDataError Then
+            If Not (_data.SkorPedagogikTampil.HasValue AndAlso
+                    _data.SkorProfesionalTampil.HasValue AndAlso
+                    _data.SkorKepribadianTampil.HasValue AndAlso
+                    _data.SkorSosialTampil.HasValue) Then Return
+
+            Dim result = FuzzyEngine.HitungFuzzy(
+                _data.SkorPedagogikTampil.Value,
+                _data.SkorProfesionalTampil.Value,
+                _data.SkorKepribadianTampil.Value,
+                _data.SkorSosialTampil.Value,
+                _data.PengampuanId)
+            If Not result.Success Then
+                lblFooterInfo.Text = "Data grafik tidak valid dan perhitungan ulang gagal: " & result.ErrorMessage
+                Return
+            End If
+
+            _data.DetailFuzzyJson = result.DetailFuzzyJson
+            lblFooterInfo.Text = "Detail grafik sebelumnya kosong/rusak; grafik dihitung ulang sementara dari rata-rata kompetensi."
+            chartPedagogik.SetInputGraph("Pedagogik", _data.DetailFuzzyJson, "pedagogik")
+            chartProfesional.SetInputGraph("Profesional", _data.DetailFuzzyJson, "profesional")
+            chartKepribadian.SetInputGraph("Kepribadian", _data.DetailFuzzyJson, "kepribadian")
+            chartSosial.SetInputGraph("Sosial", _data.DetailFuzzyJson, "sosial")
+            chartNilaiAkhir.SetOutputGraph(_data.DetailFuzzyJson, _data.SkorRataRata)
+        End If
     End Sub
 
 End Class

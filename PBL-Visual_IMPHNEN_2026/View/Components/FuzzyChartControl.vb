@@ -35,6 +35,12 @@ Public Class FuzzyChartControl
     Private _errorMessage As String = ""
     Private _outOfRange As Boolean
 
+    Public ReadOnly Property HasDataError As Boolean
+        Get
+            Return _errorMessage <> ""
+        End Get
+    End Property
+
     Public Sub New()
         SetStyle(ControlStyles.AllPaintingInWmPaint Or
                  ControlStyles.UserPaint Or
