@@ -6,218 +6,175 @@ import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
 
-KATEGORI_INPUT = ["Sangat Kecil", "Kecil", "Sedang", "Besar", "Sangat Besar"]
-KATEGORI_OUTPUT = ["Sangat Kurang", "Kurang", "Cukup", "Baik", "Sangat Baik"]
-TITIK_MF = [
+INPUT_NAMES = ["Sangat Kecil", "Kecil", "Sedang", "Besar", "Sangat Besar"]
+OUTPUT_NAMES = ["Sangat Kurang", "Kurang", "Cukup", "Baik", "Sangat Baik"]
+MF_POINTS = [
     [20, 20, 40],
     [20, 40, 60],
     [40, 60, 80],
     [60, 80, 100],
     [80, 100, 100],
 ]
+INPUT_KEYS = {
+    "pedagogik": "Pedagogik",
+    "profesional": "Profesional",
+    "kepribadian": "Kepribadian",
+    "sosial": "Sosial",
+}
 
 
-def buat_himpunan(variabel, kategori):
-    for nama, titik in zip(kategori, TITIK_MF):
-        variabel[nama] = fuzz.trimf(variabel.universe, titik)
+def add_membership_functions(variable, names):
+    for name, points in zip(names, MF_POINTS):
+        variable[name] = fuzz.trimf(variable.universe, points)
 
 
-def kategori_angka(a, b):
-    # Hasil = pembulatan (a + b) / 2, dengan 0.5 dibulatkan ke atas.
-    return int(np.floor(((a + b) / 2.0) + 0.5))
+def result_category(left, right):
+    return int(np.floor((left + right) / 2.0 + 0.5))
 
 
-def build_hierarchical_rules():
-    universe = np.arange(20, 101, 1)
-
-    ped = ctrl.Antecedent(universe, "Pedagogik")
-    pro = ctrl.Antecedent(universe, "Profesional")
-    kep = ctrl.Antecedent(universe, "Kepribadian")
-    sos = ctrl.Antecedent(universe, "Sosial")
-    akademik = ctrl.Consequent(universe, "Akademik")
-    karakter = ctrl.Consequent(universe, "Karakter")
-
-    akademik_in = ctrl.Antecedent(universe, "Akademik")
-    karakter_in = ctrl.Antecedent(universe, "Karakter")
-    nilai_edom = ctrl.Consequent(universe, "Nilai EDOM")
-
-    for variabel in [ped, pro, kep, sos, akademik, karakter,
-                     akademik_in, karakter_in]:
-        buat_himpunan(variabel, KATEGORI_INPUT)
-    buat_himpunan(nilai_edom, KATEGORI_OUTPUT)
-
-    rules_akademik = []
-    rules_karakter = []
-    rules_edom = []
-
-    for target in range(5):
-        combos_akademik = []
-        combos_karakter = []
-        combos_edom = []
-        for a in range(5):
-            for b in range(5):
-                if kategori_angka(a, b) == target:
-                    combos_akademik.append(
-                        ped[KATEGORI_INPUT[a]] & pro[KATEGORI_INPUT[b]]
-                    )
-                    combos_karakter.append(
-                        kep[KATEGORI_INPUT[a]] & sos[KATEGORI_INPUT[b]]
-                    )
-                    combos_edom.append(
-                        akademik_in[KATEGORI_INPUT[a]]
-                        & karakter_in[KATEGORI_INPUT[b]]
-                    )
-
-        antecedent = combos_akademik[0]
-        for combo in combos_akademik[1:]:
-            antecedent = antecedent | combo
-        rules_akademik.append(ctrl.Rule(antecedent, akademik[KATEGORI_INPUT[target]]))
-
-        antecedent = combos_karakter[0]
-        for combo in combos_karakter[1:]:
-            antecedent = antecedent | combo
-        rules_karakter.append(ctrl.Rule(antecedent, karakter[KATEGORI_INPUT[target]]))
-
-        antecedent = combos_edom[0]
-        for combo in combos_edom[1:]:
-            antecedent = antecedent | combo
-        rules_edom.append(
-            ctrl.Rule(antecedent, nilai_edom[KATEGORI_OUTPUT[target]])
-        )
-
-    akademik_system = ctrl.ControlSystemSimulation(
-        ctrl.ControlSystem(rules_akademik)
-    )
-    karakter_system = ctrl.ControlSystemSimulation(
-        ctrl.ControlSystem(rules_karakter)
-    )
-    edom_system = ctrl.ControlSystemSimulation(
-        ctrl.ControlSystem(rules_edom)
-    )
-
-    return (ped, pro, kep, sos, akademik, karakter, akademik_in,
-            karakter_in, nilai_edom, akademik_system, karakter_system,
-            edom_system)
+def create_rules(left, right, consequent, left_names, right_names, output_names):
+    rules = []
+    for a in range(5):
+        for b in range(5):
+            target = result_category(a, b)
+            antecedent = left[left_names[a]] & right[right_names[b]]
+            rules.append(ctrl.Rule(antecedent, consequent[output_names[target]]))
+    return rules
 
 
-(ped, pro, kep, sos, akademik, karakter, akademik_in,
- karakter_in, nilai_edom, akademik_system,
- karakter_system, edom_system) = build_hierarchical_rules()
+def new_system(rules):
+    return ctrl.ControlSystemSimulation(ctrl.ControlSystem(rules))
 
 
-def clamp_20_100(val):
-    angka = float(str(val).strip().replace(",", "."))
-    if angka <= 5.0:
-        angka = angka * 20.0
-    return max(20.0, min(100.0, angka))
+universe = np.arange(20, 101, 1)
+pedagogik = ctrl.Antecedent(universe, "Pedagogik")
+profesional = ctrl.Antecedent(universe, "Profesional")
+kepribadian = ctrl.Antecedent(universe, "Kepribadian")
+sosial = ctrl.Antecedent(universe, "Sosial")
+akademik = ctrl.Consequent(universe, "Akademik")
+karakter = ctrl.Consequent(universe, "Karakter")
+akademik_input = ctrl.Antecedent(universe, "Akademik")
+karakter_input = ctrl.Antecedent(universe, "Karakter")
+nilai_edom = ctrl.Consequent(universe, "Nilai EDOM")
+
+for variable in [
+    pedagogik, profesional, kepribadian, sosial,
+    akademik, karakter, akademik_input, karakter_input,
+]:
+    add_membership_functions(variable, INPUT_NAMES)
+add_membership_functions(nilai_edom, OUTPUT_NAMES)
+
+akademik_system = new_system(create_rules(
+    pedagogik, profesional, akademik, INPUT_NAMES, INPUT_NAMES, INPUT_NAMES
+))
+karakter_system = new_system(create_rules(
+    kepribadian, sosial, karakter, INPUT_NAMES, INPUT_NAMES, INPUT_NAMES
+))
+edom_system = new_system(create_rules(
+    akademik_input, karakter_input, nilai_edom,
+    INPUT_NAMES, INPUT_NAMES, OUTPUT_NAMES,
+))
 
 
-def kategori_dari_edom(nilai):
-    membership = {}
-    for nama in KATEGORI_OUTPUT:
-        membership[nama] = round(
-            float(fuzz.interp_membership(
-                nilai_edom.universe,
-                nilai_edom[nama].mf,
-                nilai,
-            )),
-            4,
-        )
-    kategori = max(membership, key=membership.get)
-    return kategori, membership
+def parse_number(value):
+    return float(str(value).strip().replace(",", "."))
 
 
-def kategori_dari_mf_input(variabel, nilai):
-    membership = {}
-    for nama in KATEGORI_INPUT:
-        membership[nama] = float(
-            fuzz.interp_membership(variabel.universe, variabel[nama].mf, nilai)
-        )
-    kategori_input = max(membership, key=membership.get)
-    kategori_index = KATEGORI_INPUT.index(kategori_input)
-    return KATEGORI_OUTPUT[kategori_index]
+def clamp_input(value):
+    return max(20.0, min(100.0, value))
 
 
-def hitung_fuzzy(rata_ped, rata_pro, rata_kep, rata_sos):
-    p = clamp_20_100(rata_ped)
-    pr = clamp_20_100(rata_pro)
-    k = clamp_20_100(rata_kep)
-    s = clamp_20_100(rata_sos)
-
-    akademik_system.input["Pedagogik"] = p
-    akademik_system.input["Profesional"] = pr
-    akademik_system.compute()
-    akademik_value = float(akademik_system.output["Akademik"])
-
-    karakter_system.input["Kepribadian"] = k
-    karakter_system.input["Sosial"] = s
-    karakter_system.compute()
-    karakter_value = float(karakter_system.output["Karakter"])
-
-    edom_system.input["Akademik"] = akademik_value
-    edom_system.input["Karakter"] = karakter_value
-    edom_system.compute()
-    edom_value = float(edom_system.output["Nilai EDOM"])
-
-    kategori, membership = kategori_dari_edom(edom_value)
-
+def membership_values(variable, value, names):
     return {
-        "pedagogik": round(p, 2),
-        "kategori_pedagogik": kategori_dari_mf_input(ped, p),
-        "profesional": round(pr, 2),
-        "kategori_profesional": kategori_dari_mf_input(pro, pr),
-        "kepribadian": round(k, 2),
-        "kategori_kepribadian": kategori_dari_mf_input(kep, k),
-        "sosial": round(s, 2),
-        "kategori_sosial": kategori_dari_mf_input(sos, s),
-        "akademik": round(akademik_value, 2),
-        "karakter": round(karakter_value, 2),
-        "nilai_edom": round(edom_value, 2),
-        "kategori": kategori,
-        "membership": membership,
+        name: round(float(fuzz.interp_membership(
+            variable.universe, variable[name].mf, value
+        )), 6)
+        for name in names
     }
 
 
-def parse_angka(teks):
-    return float(str(teks).strip().replace(",", "."))
+def output_rule_activations(academic_value, character_value):
+    academic_mu = membership_values(akademik_input, academic_value, INPUT_NAMES)
+    character_mu = membership_values(karakter_input, character_value, INPUT_NAMES)
+    activations = {name: 0.0 for name in OUTPUT_NAMES}
+    for a in range(5):
+        for b in range(5):
+            output_index = result_category(a, b)
+            firing = min(
+                academic_mu[INPUT_NAMES[a]],
+                character_mu[INPUT_NAMES[b]],
+            )
+            target = OUTPUT_NAMES[output_index]
+            activations[target] = max(activations[target], firing)
+    return activations
+
+
+def fuzzy_result(values):
+    raw_inputs = {
+        key: parse_number(value)
+        for key, value in zip(INPUT_KEYS, values)
+    }
+    bounded = {key: clamp_input(value) for key, value in raw_inputs.items()}
+    variables = {
+        "pedagogik": pedagogik,
+        "profesional": profesional,
+        "kepribadian": kepribadian,
+        "sosial": sosial,
+    }
+    memberships = {
+        key: membership_values(variables[key], bounded[key], INPUT_NAMES)
+        for key in INPUT_KEYS
+    }
+
+    akademik_system.input["Pedagogik"] = bounded["pedagogik"]
+    akademik_system.input["Profesional"] = bounded["profesional"]
+    akademik_system.compute()
+    academic_value = float(akademik_system.output["Akademik"])
+
+    karakter_system.input["Kepribadian"] = bounded["kepribadian"]
+    karakter_system.input["Sosial"] = bounded["sosial"]
+    karakter_system.compute()
+    character_value = float(karakter_system.output["Karakter"])
+
+    edom_system.input["Akademik"] = academic_value
+    edom_system.input["Karakter"] = character_value
+    edom_system.compute()
+    score = float(edom_system.output["Nilai EDOM"])
+
+    output_memberships = membership_values(nilai_edom, score, OUTPUT_NAMES)
+    category = max(output_memberships, key=output_memberships.get)
+    activations = output_rule_activations(academic_value, character_value)
+
+    return {
+        "input": raw_inputs,
+        "derajat_input": memberships,
+        "output": {
+            "nilai_fuzzy": round(score, 2),
+            "kategori": category,
+            "aktivasi": activations,
+        },
+    }
+
+
+def process_item(item):
+    return fuzzy_result([
+        item["ped"], item["pro"], item["kep"], item["sos"]
+    ])
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2 and sys.argv[1] == "--batch":
-        try:
-            raw = sys.stdin.read().strip()
-            items = json.loads(raw) if raw else []
-            outputs = []
-            for item in items:
-                res = hitung_fuzzy(
-                    parse_angka(item["ped"]),
-                    parse_angka(item["pro"]),
-                    parse_angka(item["kep"]),
-                    parse_angka(item["sos"]),
-                )
-                res["id"] = item.get("id", 0)
-                outputs.append(res)
-            print(json.dumps(outputs, ensure_ascii=False))
-        except Exception as exc:
-            sys.stderr.write(f"Batch Fuzzy Error: {exc}\n")
-            sys.exit(1)
-    elif len(sys.argv) == 5:
-        try:
-            hasil = hitung_fuzzy(
-                parse_angka(sys.argv[1]),
-                parse_angka(sys.argv[2]),
-                parse_angka(sys.argv[3]),
-                parse_angka(sys.argv[4]),
+    try:
+        if len(sys.argv) == 2 and sys.argv[1] == "--batch":
+            payload = json.loads(sys.stdin.read() or "[]")
+            print(json.dumps([process_item(item) for item in payload], ensure_ascii=False))
+        elif len(sys.argv) == 5:
+            print(json.dumps(fuzzy_result(sys.argv[1:]), ensure_ascii=False))
+        else:
+            sys.stderr.write(
+                "Penggunaan: python FuzzyLengkap.py <ped> <pro> <kep> <sos> "
+                "atau python FuzzyLengkap.py --batch\n"
             )
-            print(json.dumps(hasil, ensure_ascii=False))
-        except Exception as exc:
-            sys.stderr.write(f"Fuzzy Error: {exc}\n")
-            sys.exit(1)
-    else:
-        sys.stderr.write(
-            "Penggunaan:\n"
-            "  python FuzzyLengkap.py <rata_pedagogik> <rata_profesional> "
-            "<rata_kepribadian> <rata_sosial>\n"
-            "  python FuzzyLengkap.py --batch\n"
-        )
-        sys.exit(2)
+            sys.exit(2)
+    except Exception as exc:
+        sys.stderr.write(f"Fuzzy Error: {exc}\n")
+        sys.exit(1)

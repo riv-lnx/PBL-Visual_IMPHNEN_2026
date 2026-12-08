@@ -6,12 +6,11 @@
 Public Class DasborMahasiswaPage
 
     Private _tugasList As New List(Of TugasEvaluasiModel)()
-    Private _currentPage As Integer = 1
-    Private Const PageSize As Integer = 5
 
     Public Sub New()
         InitializeComponent()
         SetupGridColumns()
+        cardList.Controls.Remove(paginationBar)
     End Sub
 
     Private Sub SetupGridColumns()
@@ -89,7 +88,6 @@ Public Class DasborMahasiswaPage
 
         ' Prioritaskan tugas yang belum diisi (0) -> selesai (1)
         _tugasList = tugasRaw.OrderBy(Function(t) If(t.Status = "selesai", 1, 0)).ThenBy(Function(t) t.NamaDosen).ToList()
-        _currentPage = 1
         RenderCurrentPage()
     End Sub
 
@@ -108,14 +106,8 @@ Public Class DasborMahasiswaPage
     End Sub
 
     Private Sub RenderCurrentPage()
-        Dim totalItems As Integer = _tugasList.Count
-        Dim totalPages As Integer = Math.Max(1, CInt(Math.Ceiling(totalItems / CDbl(PageSize))))
-        If _currentPage > totalPages Then _currentPage = totalPages
-
-        Dim slice = _tugasList.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList()
-
         gridTugas.Rows.Clear()
-        For Each t In slice
+        For Each t In _tugasList
             Dim aksiText As String = If(t.Status = "selesai", "Lihat Detail ›", "Isi EDOM ›")
             Dim rowIdx = gridTugas.Rows.Add(
                 t.NamaDosen & "|" & t.MataKuliah,
@@ -127,12 +119,6 @@ Public Class DasborMahasiswaPage
         Next
 
         gridTugas.ClearSelection()
-        paginationBar.UpdateState(_currentPage, PageSize, totalItems, "dosen")
-    End Sub
-
-    Private Sub paginationBar_PageChanged(newPage As Integer) Handles paginationBar.PageChanged
-        _currentPage = newPage
-        RenderCurrentPage()
     End Sub
 
     Private Sub gridTugas_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridTugas.CellMouseClick

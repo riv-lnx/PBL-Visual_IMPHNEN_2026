@@ -54,22 +54,13 @@ Public Class PengampuanModel
             "       mk.kode AS kode_mk, mk.nama AS mata_kuliah, mk.sks, kl.nama AS kelas, " &
             "       COALESCE((SELECT COUNT(*) FROM mahasiswa m WHERE m.kelas_id = kl.id AND m.status_mahasiswa = 'aktif'), 0) AS jumlah_peserta, " &
             "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
-            "       COALESCE(ROUND(( " &
-            "           COALESCE(AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END), 0) + " &
-            "           COALESCE(AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END), 0) + " &
-            "           COALESCE(AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END), 0) + " &
-            "           COALESCE(AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END), 0) " &
-            "       ) / NULLIF( " &
-            "           (CASE WHEN AVG(CASE WHEN k.kode = 'A' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-            "           (CASE WHEN AVG(CASE WHEN k.kode = 'B' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-            "           (CASE WHEN AVG(CASE WHEN k.kode = 'C' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END) + " &
-            "           (CASE WHEN AVG(CASE WHEN k.kode = 'D' THEN ej.nilai END) IS NOT NULL THEN 1 ELSE 0 END), " &
-            "       0), 2), 0.0) AS skor, " &
-            "       CASE WHEN h.pengampuan_id IS NOT NULL AND (h.detail_fuzzy IS NULL OR h.detail_fuzzy NOT LIKE '%""terverifikasi"":false%') THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
+            "       COALESCE(h.nilai_rata_rata, 0.0) AS skor, " &
+            "       CASE WHEN pa.status_edom='dipublikasi' THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
             "       h.nilai_rata_rata AS nilai_edom_resmi, " &
             "       h.nilai_fuzzy, " &
             "       h.kategori AS predikat_resmi " &
             "FROM pengampuan p " &
+            "JOIN periode_akademik pa ON pa.id=p.periode_akademik_id " &
             "JOIN dosen d ON p.dosen_id = d.id " &
             "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
             "JOIN kelas kl ON p.kelas_id = kl.id " &
@@ -79,7 +70,7 @@ Public Class PengampuanModel
             "LEFT JOIN butir_edom b ON ej.butir_edom_id = b.id " &
             "LEFT JOIN kompetensi_edom k ON b.kompetensi_edom_id = k.id " &
             "WHERE p.dosen_id = @dosenId AND (@pId = 0 OR p.periode_akademik_id = @pId) " &
-            "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, mk.kode, mk.nama, mk.sks, kl.nama, h.pengampuan_id, h.nilai_rata_rata, h.nilai_fuzzy, h.kategori, h.detail_fuzzy " &
+            "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, mk.kode, mk.nama, mk.sks, kl.nama, pa.status_edom, h.pengampuan_id, h.nilai_rata_rata, h.nilai_fuzzy, h.kategori, h.detail_fuzzy " &
             "ORDER BY mk.nama ASC, kl.nama ASC;"
         Return DBConnection.ExecuteQuery(sql,
             New MySqlParameter("@dosenId", dosenId),

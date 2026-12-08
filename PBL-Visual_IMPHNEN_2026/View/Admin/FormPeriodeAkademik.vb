@@ -38,9 +38,15 @@ Public Class FormPeriodeAkademik
         MuatPilihanInstrumen()
 
         If _isNew Then
+            cmbStatusEdom.Items.Remove("Dipublikasi")
             SiapkanModeTambah()
         Else
             SiapkanModeEdit(_dataLama)
+            If _dataLama.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
+                cmbStatusEdom.Enabled = False
+            Else
+                cmbStatusEdom.Items.Remove("Dipublikasi")
+            End If
         End If
 
         txtTahunAjaran.Select()

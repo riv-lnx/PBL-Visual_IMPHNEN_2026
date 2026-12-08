@@ -745,7 +745,7 @@ Public Class IsiEdomPage
         Dim colW As Integer = Math.Min(880, availW)
         Dim colX As Integer = Math.Max(24, (pnlFocusScroll.ClientSize.Width - colW) \ 2)
 
-        pnlFormColumn.Location = New Point(colX, 20)
+        pnlFormColumn.Location = New Point(colX, 0)
         If pnlFormColumn.Width <> colW Then
             pnlFormColumn.Width = colW
             ReflowFormColumn()

@@ -167,7 +167,7 @@ Public Class DasborDosenPage
         For Each p In slice
             Dim skorCell As String
             If Not p.IsDikonfirmasi Then
-                skorCell = "-|Menunggu verifikasi"
+                skorCell = "-|Menunggu publikasi"
             ElseIf p.NilaiFuzzy.HasValue AndAlso p.NilaiFuzzy.Value > 0 Then
                 skorCell = p.NilaiFuzzy.Value.ToString("0.00") & "|" & p.Predikat
             ElseIf p.SkorRataRata > 0 Then
@@ -176,7 +176,7 @@ Public Class DasborDosenPage
                 skorCell = "-|Belum Ada Nilai"
             End If
             Dim respCell As String = String.Format("{0} / {1}", p.JumlahResponden, p.JumlahPeserta)
-            Dim statusCell As String = If(p.IsDikonfirmasi, "Terkirim", "Menunggu")
+            Dim statusCell As String = If(p.IsDikonfirmasi, "Dipublikasi", "Menunggu Publikasi")
 
             Dim rowIdx = gridPengampuan.Rows.Add(
                 p.MataKuliah & "|" & If(String.IsNullOrWhiteSpace(p.KodeMataKuliah), "-", p.KodeMataKuliah),

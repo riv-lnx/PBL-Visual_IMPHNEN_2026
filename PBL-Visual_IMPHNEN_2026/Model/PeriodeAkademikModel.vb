@@ -53,6 +53,39 @@ Public Class PeriodeAkademikModel
         Return 0L
     End Function
 
+    ''' <summary>Mengambil periode EDOM yang sudah mencapai tanggal tutup dan belum dipublikasi.</summary>
+    Public Shared Function GetDueEdomPeriodIds() As List(Of Long)
+        Dim dt = DBConnection.ExecuteQuery(
+            "SELECT id FROM periode_akademik " &
+            "WHERE status_edom IN ('dibuka','ditutup') AND tanggal_tutup_edom IS NOT NULL " &
+            "AND tanggal_tutup_edom <= CURDATE() ORDER BY tanggal_tutup_edom, id;")
+        Dim ids As New List(Of Long)()
+        For Each row As DataRow In dt.Rows
+            ids.Add(Convert.ToInt64(row("id")))
+        Next
+        Return ids
+    End Function
+
+    ''' <summary>Mengambil status EDOM periode untuk validasi transisi.</summary>
+    Public Shared Function GetStatusEdom(id As Long) As String
+        Dim value = DBConnection.ExecuteScalar(
+            "SELECT status_edom FROM periode_akademik WHERE id=@id LIMIT 1;",
+            New MySqlParameter("@id", id))
+        Return If(value Is Nothing OrElse Convert.IsDBNull(value), "", value.ToString().ToLowerInvariant())
+    End Function
+
+    Public Shared Function SetEdomDitutup(id As Long) As Boolean
+        Return DBConnection.ExecuteNonQuery(
+            "UPDATE periode_akademik SET status_edom='ditutup' WHERE id=@id AND status_edom='dibuka';",
+            New MySqlParameter("@id", id)) > 0
+    End Function
+
+    Public Shared Function SetEdomDipublikasi(id As Long) As Boolean
+        Return DBConnection.ExecuteNonQuery(
+            "UPDATE periode_akademik SET status_edom='dipublikasi' WHERE id=@id AND status_edom='ditutup';",
+            New MySqlParameter("@id", id)) > 0
+    End Function
+
     ''' <summary>Menambahkan baris periode akademik baru (menonaktifkan periode aktif lain jika status = aktif).</summary>
     Public Shared Function Insert(tahunAjaran As String, semester As String,
                                  tanggalMulai As Date, tanggalSelesai As Date,

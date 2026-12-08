@@ -54,6 +54,11 @@ Public Class DataAkademikController
             If p.TanggalTutupEdom.Value < p.TanggalBukaEdom.Value Then
                 Return OperationResult.Fail("Tanggal penutupan EDOM tidak boleh lebih awal dari pembukaan.")
             End If
+            If p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
+                If isNew OrElse PeriodeAkademikModel.GetStatusEdom(p.Id) <> "dipublikasi" Then
+                    Return OperationResult.Fail("Gunakan tombol 'Kirim Hasil' untuk mempublikasikan hasil EDOM.")
+                End If
+            End If
         End If
 
         ' 2. Eksekusi via Model
@@ -115,6 +120,12 @@ Public Class DataAkademikController
 
     Public Shared Function UpdateWaktuEdom(periodeId As Long, status As String, tglBuka As Date?, tglTutup As Date?) As OperationResult
         If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
+        If PeriodeAkademikModel.GetStatusEdom(periodeId) = "dipublikasi" Then
+            Return OperationResult.Fail("Periode yang telah dipublikasi tidak dapat diubah kembali.")
+        End If
+        If status.ToLowerInvariant() = "dipublikasi" Then
+            Return OperationResult.Fail("Gunakan tombol 'Kirim Hasil' untuk mempublikasikan hasil EDOM.")
+        End If
         If tglBuka.HasValue AndAlso tglTutup.HasValue AndAlso tglTutup.Value < tglBuka.Value Then
             Return OperationResult.Fail("Tanggal penutupan tidak boleh lebih awal dari tanggal pembukaan.")
         End If
@@ -125,6 +136,20 @@ Public Class DataAkademikController
             Return OperationResult.Ok("Jadwal dan status EDOM berhasil diperbarui.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Pembaruan waktu EDOM"))
+        End Try
+    End Function
+
+    Public Shared Function FinalisasiHasilEdom(periodeId As Long) As OperationResult
+        If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
+        Try
+            Dim errorMsg As String = ""
+            If Not HasilEdomModel.FinalisasiPeriodeEdom(periodeId, errorMsg) Then
+                Return OperationResult.Fail(errorMsg)
+            End If
+            AppSession.RefreshAcademicPeriod()
+            Return OperationResult.Ok("Hasil EDOM berhasil dihitung dan dipublikasi untuk seluruh pengampuan pada periode tersebut.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Finalisasi hasil EDOM"))
         End Try
     End Function
 

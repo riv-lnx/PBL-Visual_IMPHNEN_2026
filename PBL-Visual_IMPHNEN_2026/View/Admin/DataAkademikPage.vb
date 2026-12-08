@@ -52,21 +52,30 @@ Public Class DataAkademikPage
         gridPeriode.Columns.Add("colJadwal", "JADWAL PENGISIAN & KALENDER")
         gridPeriode.Columns.Add("colStatusPeriode", "STATUS PERIODE")
         gridPeriode.Columns.Add("colStatusEdom", "STATUS EDOM")
+        gridPeriode.Columns.Add(New DataGridViewButtonColumn With {
+            .Name = "colFinalisasi",
+            .HeaderText = "FINALISASI EDOM",
+            .FlatStyle = FlatStyle.Flat,
+            .UseColumnTextForButtonValue = False
+        })
         gridPeriode.Columns.Add("colAksi", "AKSI")
 
-        gridPeriode.Columns("colPeriode").FillWeight = 20
-        gridPeriode.Columns("colInstrumen").FillWeight = 20
-        gridPeriode.Columns("colJadwal").FillWeight = 24
-        gridPeriode.Columns("colStatusPeriode").FillWeight = 12
-        gridPeriode.Columns("colStatusEdom").FillWeight = 12
-        gridPeriode.Columns("colAksi").FillWeight = 15
+        gridPeriode.Columns("colPeriode").FillWeight = 17
+        gridPeriode.Columns("colInstrumen").FillWeight = 17
+        gridPeriode.Columns("colJadwal").FillWeight = 21
+        gridPeriode.Columns("colStatusPeriode").FillWeight = 10
+        gridPeriode.Columns("colStatusEdom").FillWeight = 10
+        gridPeriode.Columns("colFinalisasi").FillWeight = 13
+        gridPeriode.Columns("colAksi").FillWeight = 12
 
         gridPeriode.Columns("colStatusPeriode").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridPeriode.Columns("colStatusEdom").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        gridPeriode.Columns("colFinalisasi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridPeriode.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
         GridHelper.StyleModernAccountGrid(gridPeriode)
         GridHelper.AutoFitHeaderWidths(gridPeriode)
+        gridPeriode.Columns("colFinalisasi").MinimumWidth = 112
         gridPeriode.Columns("colAksi").MinimumWidth = 142
         GridHelper.AttachTwoLineCell(gridPeriode, "colPeriode", "colJadwal")
         GridHelper.AttachDotStatusPills(gridPeriode, "colStatusPeriode", "colStatusEdom")
@@ -340,9 +349,16 @@ Public Class DataAkademikPage
                 jadwalText,
                 p.StatusPeriodeText,
                 p.StatusEdomText,
+                If(p.StatusEdom.ToLowerInvariant() = "dipublikasi", "Dipublikasi", If(p.StatusEdom.ToLowerInvariant() = "dibuka" OrElse p.StatusEdom.ToLowerInvariant() = "ditutup", "Kirim Hasil", "Belum Dibuka")),
                 ""
             )
             gridPeriode.Rows(rowIndex).Tag = p
+            gridPeriode.Rows(rowIndex).Cells("colFinalisasi").ReadOnly =
+                p.StatusEdom.ToLowerInvariant() <> "dibuka" AndAlso
+                p.StatusEdom.ToLowerInvariant() <> "ditutup"
+            If p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
+                gridPeriode.Rows(rowIndex).Cells("colFinalisasi").Style.ForeColor = AppTheme.Success
+            End If
         Next
         gridPeriode.ClearSelection()
         UpdatePeriodeSelectionInfo()
@@ -676,6 +692,28 @@ Public Class DataAkademikPage
         End If
     End Sub
 
+    Private Sub KirimHasilEdom(p As PeriodeAkademikDetailModel)
+        If p Is Nothing OrElse p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then Return
+        If p.StatusEdom.ToLowerInvariant() <> "dibuka" AndAlso p.StatusEdom.ToLowerInvariant() <> "ditutup" Then
+            FormHelper.ShowWarning("Periode EDOM harus sudah dibuka sebelum hasil dapat dipublikasikan.")
+            Return
+        End If
+        If Not FormHelper.Confirm(
+            "Kirim seluruh hasil EDOM untuk periode " & p.TahunAjaran & " Semester " &
+            KapitalAwal(p.Semester) & "?" & vbCrLf & vbCrLf &
+            "Status EDOM akan ditutup dan hasil tersedia bagi dosen.",
+            "Finalisasi EDOM") Then Return
+
+        Dim result = DataAkademikController.FinalisasiHasilEdom(p.Id)
+        If result.Success Then
+            FormHelper.ShowInfo(result.Message, "Hasil Dipublikasi")
+            MuatDataPeriode()
+        Else
+            FormHelper.ShowError(result.Message, "Gagal Mengirim Hasil")
+            MuatDataPeriode()
+        End If
+    End Sub
+
     Private Sub TampilkanMenuUbahStatusPeriode()
         If gridPeriode.SelectedRows.Count = 0 Then
             FormHelper.ShowWarning("Pilih salah satu periode pada tabel terlebih dahulu.")
@@ -892,6 +930,10 @@ Public Class DataAkademikPage
     Private Sub Grid_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPeriode.CellMouseClick, gridKelas.CellMouseClick, gridMatkul.CellMouseClick, gridPengampuan.CellMouseClick
         If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
         Dim grid = DirectCast(sender, DataGridView)
+        If grid Is gridPeriode AndAlso grid.Columns(e.ColumnIndex).Name = "colFinalisasi" Then
+            KirimHasilEdom(TryCast(grid.Rows(e.RowIndex).Tag, PeriodeAkademikDetailModel))
+            Return
+        End If
         If grid.Columns(e.ColumnIndex).Name <> "colAksi" Then Return
 
         Dim cellRect = grid.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, False)
@@ -931,7 +973,10 @@ Public Class DataAkademikPage
 
     Private Sub Grid_CellMouseEnter(sender As Object, e As DataGridViewCellEventArgs) Handles gridPeriode.CellMouseEnter, gridKelas.CellMouseEnter, gridMatkul.CellMouseEnter, gridPengampuan.CellMouseEnter
         Dim grid = DirectCast(sender, DataGridView)
-        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso grid.Columns(e.ColumnIndex).Name = "colAksi" Then
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 AndAlso
+           (grid.Columns(e.ColumnIndex).Name = "colAksi" OrElse
+            (grid Is gridPeriode AndAlso grid.Columns(e.ColumnIndex).Name = "colFinalisasi" AndAlso
+             Not grid.Rows(e.RowIndex).Cells(e.ColumnIndex).ReadOnly)) Then
             grid.Cursor = Cursors.Hand
         Else
             grid.Cursor = Cursors.Default

@@ -1,16 +1,17 @@
 ''' <summary>
 ''' Dialog rincian detail evaluasi dosen (EDOM) untuk seorang dosen tertentu pada sisi Admin.
 ''' Bergaya modal modern seragam dengan StatCard, tab pill modern, tabel 2 baris dengan
-''' dot-pill status dan tombol aksi pill, serta konfirmasi pengiriman ke akun dosen.
+''' dot-pill status dan hasil fuzzy terpisah untuk setiap pengampuan.
 ''' </summary>
 Public Class FormDetailHasilEdomDosen
 
     Private _dosen As RingkasanDosenHasilEdomModel
-    Private _isProcessing As Boolean = False
 
     Public Sub New(dosen As RingkasanDosenHasilEdomModel)
         InitializeComponent()
         _dosen = dosen
+        btnKirimSemua.Visible = False
+        lblInfoGrid.Text = "Nilai Fuzzy dihitung dan ditampilkan per pengampuan."
         RoundedHelper.ApplyRegion(pnlAccent, 2)
         FormHelper.SetupModernModal(Me, pnlHeader, lblTitle, lblDosenInfo)
         SetupGridColumns()
@@ -20,14 +21,13 @@ Public Class FormDetailHasilEdomDosen
         gridPengampuan.Columns.Clear()
         gridPengampuan.Columns.Add("colMatkulKelas", "MATA KULIAH & KELAS")
         gridPengampuan.Columns.Add("colStatusIsi", "PENGISIAN")
-        gridPengampuan.Columns.Add("colStatusKirim", "KONFIRMASI")
+        gridPengampuan.Columns.Add("colStatusKirim", "PUBLIKASI")
         gridPengampuan.Columns.Add("colPedagogik", "PEDAGOGIK")
         gridPengampuan.Columns.Add("colProfesional", "PROFESIONAL")
         gridPengampuan.Columns.Add("colKepribadian", "KEPRIBADIAN")
         gridPengampuan.Columns.Add("colSosial", "SOSIAL")
         gridPengampuan.Columns.Add("colNilaiEdom", "NILAI EDOM")
         gridPengampuan.Columns.Add("colGrafik", "GRAFIK FUZZY")
-        gridPengampuan.Columns.Add("colAksi", "AKSI")
 
         gridPengampuan.Columns("colMatkulKelas").FillWeight = 19
         gridPengampuan.Columns("colStatusIsi").FillWeight = 11
@@ -38,9 +38,8 @@ Public Class FormDetailHasilEdomDosen
         gridPengampuan.Columns("colSosial").FillWeight = 8
         gridPengampuan.Columns("colNilaiEdom").FillWeight = 9
         gridPengampuan.Columns("colGrafik").FillWeight = 9
-        gridPengampuan.Columns("colAksi").FillWeight = 11
 
-        For Each colName As String In {"colStatusIsi", "colStatusKirim", "colGrafik", "colAksi"}
+        For Each colName As String In {"colStatusIsi", "colStatusKirim", "colGrafik"}
             gridPengampuan.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
@@ -48,7 +47,6 @@ Public Class FormDetailHasilEdomDosen
         GridHelper.AttachTwoLineCell(gridPengampuan, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom")
         GridHelper.AttachDotStatusPills(gridPengampuan, "colStatusIsi", "colStatusKirim")
         GridHelper.AttachGrafikButton(gridPengampuan, "colGrafik")
-        GridHelper.AttachPillActionButton(gridPengampuan, "colAksi")
     End Sub
 
     Private Sub FormDetailHasilEdomDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -78,28 +76,9 @@ Public Class FormDetailHasilEdomDosen
         statPengampuan.Value = _dosen.JumlahPengampuan & " Kelas"
         statResponden.Value = _dosen.TotalResponden.ToString("N0") & " Mhs"
 
-        If _dosen.HasFuzzy Then
-            statRataRata.Caption = "HASIL FUZZY EDOM"
-            statRataRata.Value = _dosen.NilaiFuzzyRataRata.ToString("0.00")
-            statRataRata.Subtitle = "Kategori Fuzzy: " & _dosen.KategoriFuzzy
-        ElseIf _dosen.SkorRataRata > 0 Then
-            statRataRata.Caption = "RATA-RATA NILAI EDOM"
-            statRataRata.Value = _dosen.SkorRataRata.ToString("0.00")
-            statRataRata.Subtitle = "Rata-rata sebelum proses Fuzzy"
-        Else
-            statRataRata.Caption = "HASIL FUZZY EDOM"
-            statRataRata.Value = "-"
-            statRataRata.Subtitle = "Belum ada respon evaluasi"
-        End If
-    End Sub
-
-    Private Sub ReloadDosenFromDb()
-        Dim fresh = HasilEdomAdminController.GetDetailHasilDosen(_dosen.DosenId, -1)
-        If fresh IsNot Nothing Then
-            _dosen = fresh
-        End If
-        UpdateSummaryCards()
-        LoadDataGrid()
+        statRataRata.Caption = "HASIL FUZZY"
+        statRataRata.Value = "Per kelas"
+        statRataRata.Subtitle = "Nilai tersedia pada tiap pengampuan"
     End Sub
 
     Private Sub SwitchTab(tabIndex As Integer)
@@ -161,13 +140,12 @@ Public Class FormDetailHasilEdomDosen
         gridPengampuan.Rows.Clear()
 
         For Each p In _dosen.DaftarPengampuan
-            Dim pedTeks = FormatPersenKategori(p.SkorPedagogikTampil, p.KategoriPedagogik)
-            Dim profTeks = FormatPersenKategori(p.SkorProfesionalTampil, p.KategoriProfesional)
-            Dim kepTeks = FormatPersenKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
-            Dim sosTeks = FormatPersenKategori(p.SkorSosialTampil, p.KategoriSosial)
-            Dim nilaiEdomTeks = FormatPersenKategori(p.NilaiEdomTampil, p.Predikat)
+            Dim pedTeks = FormatNilaiKategori(p.SkorPedagogikTampil, p.KategoriPedagogik)
+            Dim profTeks = FormatNilaiKategori(p.SkorProfesionalTampil, p.KategoriProfesional)
+            Dim kepTeks = FormatNilaiKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
+            Dim sosTeks = FormatNilaiKategori(p.SkorSosialTampil, p.KategoriSosial)
+            Dim nilaiEdomTeks = FormatNilaiKategori(p.NilaiEdomTampil, p.Predikat)
             Dim grafikTeks As String = If(p.JumlahResponden > 0, "Grafik", "-")
-            Dim btnText As String = If(p.IsDikonfirmasi AndAlso (p.HasFuzzy OrElse p.JumlahResponden = 0), "Terkirim ✓", If(p.IsDikonfirmasi, "Proses Fuzzy ›", "Verifikasi ›"))
 
             Dim rowIdx = gridPengampuan.Rows.Add(
                 p.MataKuliah & "|Kelas " & p.Kelas,
@@ -178,36 +156,22 @@ Public Class FormDetailHasilEdomDosen
                 kepTeks,
                 sosTeks,
                 nilaiEdomTeks,
-                grafikTeks,
-                btnText
+                grafikTeks
             )
             gridPengampuan.Rows(rowIdx).Tag = p
         Next
 
         gridPengampuan.ClearSelection()
 
-        ' Perbarui status tombol Verifikasi & Kirim Semua
-        Dim perluProses As Boolean = _dosen.DaftarPengampuan.Any(Function(x) (Not x.IsDikonfirmasi) OrElse (x.JumlahResponden > 0 AndAlso Not x.HasFuzzy))
-        If _dosen.DaftarPengampuan.Count = 0 Then
-            btnKirimSemua.Enabled = False
-            btnKirimSemua.Text = "Tidak Ada Pengampuan"
-        ElseIf Not perluProses Then
-            btnKirimSemua.Enabled = True
-            btnKirimSemua.Text = "Hitung Ulang & Kirim"
-        Else
-            btnKirimSemua.Enabled = True
-            btnKirimSemua.Text = "Verifikasi & Kirim Semua"
-        End If
     End Sub
 
-    Private Shared Function FormatPersenKategori(val As Double?, kategori As String) As String
+    Private Shared Function FormatNilaiKategori(val As Double?, kategori As String) As String
         If Not val.HasValue OrElse val.Value <= 0 Then Return "-|-"
         Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", "-", kategori)
-        Return val.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
+        Return val.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
     End Function
 
-    Private Async Sub gridPengampuan_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseClick
-        If _isProcessing Then Return
+    Private Sub gridPengampuan_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseClick
         If e.RowIndex < 0 OrElse e.ColumnIndex < 0 OrElse e.Button <> MouseButtons.Left Then Return
 
         Dim colName As String = gridPengampuan.Columns(e.ColumnIndex).Name
@@ -225,94 +189,17 @@ Public Class FormDetailHasilEdomDosen
             Return
         End If
 
-        If colName <> "colAksi" Then Return
-
-        Dim tanya As String
-        If p.IsDikonfirmasi AndAlso p.HasFuzzy Then
-            tanya = "Hasil Fuzzy EDOM untuk " & p.MataKuliah & " (" & p.Kelas & ") sudah terkirim." & vbCrLf &
-                    "Apakah Anda ingin menghitung ulang Fuzzy Logic Python dan memperbarui hasilnya?"
-        Else
-            tanya = "Hitung Fuzzy Logic Python dan kirim hasil evaluasi mata kuliah " & p.MataKuliah & " (" & p.Kelas & ") ke akun dosen " & _dosen.NamaDosen & "?"
-        End If
-
-        If Not FormHelper.Confirm(tanya, "Proses Fuzzy & Kirim Hasil") Then Return
-
-        _isProcessing = True
-        btnKirimSemua.Enabled = False
-        btnTutup.Enabled = False
-        Cursor = Cursors.WaitCursor
-
-        Try
-            Dim hasil = Await HasilEdomAdminController.KonfirmasiKirimKeDosenAsync(p.PengampuanId)
-            If IsDisposed Then Return
-            If hasil.Success Then
-                ReloadDosenFromDb()
-                FormHelper.ShowInfo(hasil.Message, "Pengiriman Berhasil")
-            Else
-                FormHelper.ShowWarning(hasil.Message, "Gagal Mengirim")
-            End If
-        Catch ex As Exception
-            If Not IsDisposed Then
-                FormHelper.ShowError("Terjadi kesalahan saat memproses Fuzzy & mengirim hasil: " & ex.Message, "Kesalahan")
-            End If
-        Finally
-            _isProcessing = False
-            If Not IsDisposed Then
-                Cursor = Cursors.Default
-                btnTutup.Enabled = True
-                LoadDataGrid()
-            End If
-        End Try
     End Sub
 
     Private Sub gridPengampuan_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseMove
         If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 Then
             Dim colName As String = gridPengampuan.Columns(e.ColumnIndex).Name
-            If colName = "colAksi" OrElse colName = "colGrafik" Then
+            If colName = "colGrafik" Then
                 gridPengampuan.Cursor = Cursors.Hand
                 Return
             End If
         End If
         gridPengampuan.Cursor = Cursors.Default
-    End Sub
-
-    Private Async Sub btnKirimSemua_Click(sender As Object, e As EventArgs) Handles btnKirimSemua.Click
-        If _isProcessing Then Return
-        If _dosen.DaftarPengampuan.Count = 0 Then
-            FormHelper.ShowWarning("Tidak ada pengampuan untuk dikonfirmasi.", "Peringatan")
-            Return
-        End If
-
-        Dim tanya As String = "Proses perhitungan Fuzzy Logic Python dan kirim seluruh hasil EDOM (" & _dosen.DaftarPengampuan.Count & " kelas) untuk dosen " & _dosen.NamaDosen & " ke akun dosen?"
-        If Not FormHelper.Confirm(tanya, "Proses Fuzzy & Kirim Semua") Then Return
-
-        _isProcessing = True
-        btnKirimSemua.Enabled = False
-        btnKirimSemua.Text = "Memproses Fuzzy..."
-        btnTutup.Enabled = False
-        Cursor = Cursors.WaitCursor
-
-        Try
-            Dim hasil = Await HasilEdomAdminController.KonfirmasiKirimSemuaDosenAsync(_dosen.DosenId, -1)
-            If IsDisposed Then Return
-            If hasil.Success Then
-                ReloadDosenFromDb()
-                FormHelper.ShowInfo(hasil.Message, "Pengiriman Berhasil")
-            Else
-                FormHelper.ShowWarning(hasil.Message, "Gagal Mengirim")
-            End If
-        Catch ex As Exception
-            If Not IsDisposed Then
-                FormHelper.ShowError("Terjadi kesalahan saat memproses Fuzzy & mengirim seluruh hasil: " & ex.Message, "Kesalahan")
-            End If
-        Finally
-            _isProcessing = False
-            If Not IsDisposed Then
-                Cursor = Cursors.Default
-                btnTutup.Enabled = True
-                LoadDataGrid()
-            End If
-        End Try
     End Sub
 
     Private Sub btnTutup_Click(sender As Object, e As EventArgs) Handles btnTutup.Click

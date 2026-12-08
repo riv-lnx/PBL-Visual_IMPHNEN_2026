@@ -19,6 +19,7 @@ Public Class HasilEdomAdminPage
 
     Public Sub New()
         InitializeComponent()
+        btnHitungFuzzy.Visible = False
         SetupGridColumns()
     End Sub
 
@@ -28,8 +29,8 @@ Public Class HasilEdomAdminPage
         gridHasil.Columns.Add("colJurusan", "JURUSAN & PRODI")
         gridHasil.Columns.Add("colPengampuan", "KELAS & RESPONDEN")
         gridHasil.Columns.Add("colStatusIsi", "STATUS EDOM")
-        gridHasil.Columns.Add("colStatusKirim", "KONFIRMASI")
-        gridHasil.Columns.Add("colSkor", "RATA-RATA & FUZZY")
+        gridHasil.Columns.Add("colStatusKirim", "PUBLIKASI")
+        gridHasil.Columns.Add("colSkor", "HASIL FUZZY PER PENGAMPUAN")
         gridHasil.Columns.Add("colDetail", "DETAIL")
 
         gridHasil.Columns("colDosenNip").FillWeight = 23
@@ -101,9 +102,9 @@ Public Class HasilEdomAdminPage
             q = q.Where(Function(x) x.TotalResponden = 0)
         End If
 
-        If _filterKonfirmasi = "Sudah Dikirim" Then
+        If _filterKonfirmasi = "Dipublikasi" Then
             q = q.Where(Function(x) x.IsDikonfirmasi)
-        ElseIf _filterKonfirmasi = "Belum Dikirim" Then
+        ElseIf _filterKonfirmasi = "Belum Dipublikasi" Then
             q = q.Where(Function(x) Not x.IsDikonfirmasi)
         End If
 
@@ -161,14 +162,7 @@ Public Class HasilEdomAdminPage
             Dim dosenCell As String = d.NamaDosen & "|NIP: " & If(String.IsNullOrWhiteSpace(d.Nip), "-", d.Nip)
             Dim jurCell As String = FormatJurusanTwoLine(d.JurusanProdiText)
             Dim kelasCell As String = d.JumlahPengampuan & " Kelas|" & d.TotalResponden & " Responden"
-            Dim skorCell As String
-            If d.HasFuzzy Then
-                skorCell = d.NilaiFuzzyRataRata.ToString("0.00") & "|" & d.KategoriFuzzy
-            ElseIf d.TotalResponden > 0 AndAlso d.SkorRataRata > 0 Then
-                skorCell = d.SkorRataRata.ToString("0.00") & "|Belum diproses Fuzzy"
-            Else
-                skorCell = "-|Belum ada nilai"
-            End If
+            Dim skorCell As String = "Per pengampuan|Lihat nilai pada detail kelas"
 
             Dim rowIndex As Integer = gridHasil.Rows.Add(
                 dosenCell,
@@ -273,7 +267,7 @@ Public Class HasilEdomAdminPage
         cmbStatus.SelectedItem = _filterStatusEdom
 
         Dim lblKonf As New Label() With {
-            .Text = "Status Konfirmasi ke Dosen",
+            .Text = "Status Publikasi",
             .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold),
             .ForeColor = AppTheme.TextSecondary,
             .Location = New Point(16, 148),
@@ -285,7 +279,7 @@ Public Class HasilEdomAdminPage
             .Location = New Point(16, 166),
             .Width = 254
         }
-        cmbKonf.Items.AddRange(New Object() {"Semua", "Sudah Dikirim", "Belum Dikirim"})
+        cmbKonf.Items.AddRange(New Object() {"Semua", "Dipublikasi", "Belum Dipublikasi"})
         cmbKonf.SelectedItem = _filterKonfirmasi
 
         Dim btnReset As New RoundedButton() With {
@@ -379,39 +373,6 @@ Public Class HasilEdomAdminPage
 
     Private Sub btnCari_Click(sender As Object, e As EventArgs) Handles btnCari.Click
         LoadData(resetPage:=True)
-    End Sub
-
-    Private Async Sub btnHitungFuzzy_Click(sender As Object, e As EventArgs) Handles btnHitungFuzzy.Click
-        Dim tanya As String = "Proses perhitungan Fuzzy Logic (Python) untuk seluruh kelas yang sudah memiliki respon pada periode aktif?" & vbCrLf & vbCrLf &
-                              "Hasil skor fuzzy 4 kompetensi, nilai akhir EDOM, dan kategori akan disimpan ke database serta dikirim ke akun dosen."
-        If Not FormHelper.Confirm(tanya, "Hitung Fuzzy Logic EDOM") Then Return
-
-        btnHitungFuzzy.Enabled = False
-        btnRefresh.Enabled = False
-        btnHitungFuzzy.Text = "Memproses..."
-        Cursor = Cursors.WaitCursor
-
-        Try
-            Dim hasil = Await HasilEdomAdminController.HitungFuzzySemuaPeriodeAktifAsync()
-            If IsDisposed Then Return
-            If hasil.Success Then
-                FormHelper.ShowInfo(hasil.Message, "Perhitungan Fuzzy Berhasil")
-                LoadData(resetPage:=False)
-            Else
-                FormHelper.ShowWarning(hasil.Message, "Perhitungan Fuzzy Gagal")
-            End If
-        Catch ex As Exception
-            If Not IsDisposed Then
-                FormHelper.ShowError("Terjadi kesalahan saat menghitung Fuzzy Logic: " & ex.Message, "Kesalahan")
-            End If
-        Finally
-            If Not IsDisposed Then
-                Cursor = Cursors.Default
-                btnHitungFuzzy.Text = "Hitung Fuzzy"
-                btnHitungFuzzy.Enabled = True
-                btnRefresh.Enabled = True
-            End If
-        End Try
     End Sub
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click

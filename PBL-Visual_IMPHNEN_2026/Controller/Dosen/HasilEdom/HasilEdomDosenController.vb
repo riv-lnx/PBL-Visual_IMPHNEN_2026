@@ -9,24 +9,20 @@ Imports System.Text
 Public Class HasilEdomDosenController
 
     ''' <summary>
-    ''' Mengonversi nilai skala 1-5 ke skala 1-100 (misalnya 4.54 -> 90.8).
+    ''' Nilai hasil sudah tersimpan pada skala 20-100.
     ''' </summary>
     Public Shared Function KonversiSkor100(val As Double?) As Double
-        If Not val.HasValue OrElse val.Value <= 0 Then Return 0.0
-        If val.Value <= 5.0 Then
-            Return Math.Round(val.Value * 20.0, 2)
-        Else
-            Return Math.Round(val.Value, 2)
-        End If
+        If Not val.HasValue Then Return 0.0
+        Return Math.Round(val.Value, 2)
     End Function
 
     ''' <summary>
-    ''' Memformat skor ke format desimal skala 100 tanpa trailing zero berlebih (contoh: 90.8, 90.17, 90).
+    ''' Memformat nilai skala 20-100 dengan dua angka desimal.
     ''' </summary>
     Public Shared Function FormatSkor100(val As Double?, Optional fallback As String = "-") As String
-        If Not val.HasValue OrElse val.Value <= 0 Then Return fallback
+        If Not val.HasValue Then Return fallback
         Dim skor100 = KonversiSkor100(val)
-        Return skor100.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+        Return skor100.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
     End Function
 
     Public Shared Function GetDaftarPengampuan(dosenId As Long) As List(Of DosenPengampuanItemModel)
@@ -113,12 +109,12 @@ Public Class HasilEdomDosenController
                     .FuzzySosial = If(dt.Columns.Contains("fuzzy_sosial") AndAlso row("fuzzy_sosial") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_sosial")), Double?), Nothing),
                     .IsDikonfirmasi = If(dt.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
                 }
-                item.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "A", item.SkorPedagogikTampil)
-                item.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "B", item.SkorProfesionalTampil)
-                item.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "C", item.SkorKepribadianTampil)
-                item.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "D", item.SkorSosialTampil)
+                item.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "A")
+                item.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "B")
+                item.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "C")
+                item.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "D")
                 item.NilaiEdom = If(item.HasFuzzy, item.NilaiFuzzy, item.SkorRataRata)
-                item.Predikat = If(item.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy), item.KategoriFuzzy, DashboardDosenController.TentukanPredikat(item.SkorRataRata))
+                item.Predikat = If(item.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy), item.KategoriFuzzy, "-")
                 item.Kategori = item.Predikat
                 list.Add(item)
             Next

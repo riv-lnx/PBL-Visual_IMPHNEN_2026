@@ -1,7 +1,5 @@
 ''' <summary>
-''' Dialog modal modern untuk menampilkan 5 grafik Fuzzy Logic Mamdani sekaligus:
-''' 4 grafik terpisah per kompetensi (Pedagogik, Profesional, Kepribadian, Sosial)
-''' dan 1 grafik Nilai Akhir EDOM (gabungan 4 kompetensi / 625 aturan Mamdani).
+''' Dialog modal untuk empat grafik input dan satu grafik output Fuzzy per pengampuan.
 ''' Digunakan pada Detail Hasil EDOM Admin maupun halaman Hasil EDOM Dosen.
 ''' </summary>
 Public Class FormGrafikFuzzy
@@ -121,7 +119,7 @@ Public Class FormGrafikFuzzy
             .Font = New Font("Segoe UI", 8.25F, FontStyle.Regular),
             .ForeColor = AppTheme.TextSecondary,
             .Location = New Point(22, 22),
-            .Text = "Kurva keanggotaan segitiga [20-100], arsir biru menunjukkan area inferensi Mamdani, dan garis putus-putus adalah nilai centroid Fuzzy."
+            .Text = "Kurva fungsi keanggotaan skala 20-100; hasil output dan aktivasi berasal dari Python."
         }
 
         btnTutup = New RoundedButton With {
@@ -235,50 +233,23 @@ Public Class FormGrafikFuzzy
         Text = "Grafik Fuzzy EDOM - " & mkTitle & " (" & kelasTitle & ")"
         lblTitle.Text = "Grafik Fuzzy Logic: " & mkTitle & " — Kelas " & kelasTitle
         lblSubtitle.Text = respTitle & dosenTitle &
-                           If(_data.IsDikonfirmasi, "  •  Status: Terverifikasi & Terkirim", "  •  Status: Belum Diverifikasi Admin")
+                           If(_data.IsDikonfirmasi, "  •  Status: Dipublikasi", "  •  Status: Belum Dipublikasi")
 
-        ' Jika dibuka oleh Dosen dan hasil belum diverifikasi Admin, jangan bocorkan nilai mentah
         If _isDosenMode AndAlso Not _data.IsDikonfirmasi Then
-            chartPedagogik.SetCompetencyData("A. Kompetensi Pedagogik", 9, Nothing, Nothing, "-")
-            chartProfesional.SetCompetencyData("B. Kompetensi Profesional", 8, Nothing, Nothing, "-")
-            chartKepribadian.SetCompetencyData("C. Kompetensi Kepribadian", 6, Nothing, Nothing, "-")
-            chartSosial.SetCompetencyData("D. Kompetensi Sosial", 4, Nothing, Nothing, "-")
-            chartNilaiAkhir.SetFinalEdomData(Nothing, Nothing, Nothing, Nothing, Nothing, "-")
-            lblFooterInfo.Text = "Hasil evaluasi kelas ini masih menunggu verifikasi & pengiriman dari Admin."
+            chartPedagogik.SetInputGraph("Pedagogik", "", "pedagogik")
+            chartProfesional.SetInputGraph("Profesional", "", "profesional")
+            chartKepribadian.SetInputGraph("Kepribadian", "", "kepribadian")
+            chartSosial.SetInputGraph("Sosial", "", "sosial")
+            chartNilaiAkhir.SetOutputGraph("", Nothing)
+            lblFooterInfo.Text = "Hasil evaluasi belum dipublikasi untuk dosen."
             Return
         End If
 
-        chartPedagogik.SetCompetencyData(
-            "A. Kompetensi Pedagogik", 9,
-            _data.KompetensiPedagogik,
-            _data.FuzzyPedagogik,
-            _data.KategoriPedagogik)
-
-        chartProfesional.SetCompetencyData(
-            "B. Kompetensi Profesional", 8,
-            _data.KompetensiProfesional,
-            _data.FuzzyProfesional,
-            _data.KategoriProfesional)
-
-        chartKepribadian.SetCompetencyData(
-            "C. Kompetensi Kepribadian", 6,
-            _data.KompetensiKepribadian,
-            _data.FuzzyKepribadian,
-            _data.KategoriKepribadian)
-
-        chartSosial.SetCompetencyData(
-            "D. Kompetensi Sosial", 4,
-            _data.KompetensiSosial,
-            _data.FuzzySosial,
-            _data.KategoriSosial)
-
-        chartNilaiAkhir.SetFinalEdomData(
-            _data.KompetensiPedagogik,
-            _data.KompetensiProfesional,
-            _data.KompetensiKepribadian,
-            _data.KompetensiSosial,
-            _data.NilaiFuzzy,
-            If(Not String.IsNullOrWhiteSpace(_data.KategoriFuzzy), _data.KategoriFuzzy, _data.Predikat))
+        chartPedagogik.SetInputGraph("Pedagogik", _data.DetailFuzzyJson, "pedagogik")
+        chartProfesional.SetInputGraph("Profesional", _data.DetailFuzzyJson, "profesional")
+        chartKepribadian.SetInputGraph("Kepribadian", _data.DetailFuzzyJson, "kepribadian")
+        chartSosial.SetInputGraph("Sosial", _data.DetailFuzzyJson, "sosial")
+        chartNilaiAkhir.SetOutputGraph(_data.DetailFuzzyJson, _data.SkorRataRata)
     End Sub
 
 End Class

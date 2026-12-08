@@ -1,11 +1,10 @@
 Imports System.IO
 Imports System.Text
-Imports System.Threading.Tasks
 
 ''' <summary>
 ''' Controller untuk Hasil EDOM pada sisi Admin (Menu: Hasil EDOM).
 ''' Mengatur pemuatan hasil evaluasi tingkat Dosen dan rincian per Pengampuan/Mata Kuliah,
-''' perhitungan predikat nilai, dan ekspor data CSV.
+''' serta ekspor data CSV tanpa mengagregasi nilai fuzzy lintas pengampuan.
 ''' </summary>
 Public Class HasilEdomAdminController
 
@@ -90,11 +89,11 @@ Public Class HasilEdomAdminController
                         .FuzzySosial = If(dtRekap.Columns.Contains("fuzzy_sosial") AndAlso row("fuzzy_sosial") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_sosial")), Double?), Nothing),
                         .IsDikonfirmasi = If(dtRekap.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
                     }
-                    pDetail.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "A", pDetail.SkorPedagogikTampil)
-                    pDetail.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "B", pDetail.SkorProfesionalTampil)
-                    pDetail.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "C", pDetail.SkorKepribadianTampil)
-                    pDetail.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "D", pDetail.SkorSosialTampil)
-                    pDetail.Predikat = If(pDetail.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(pDetail.KategoriFuzzy), pDetail.KategoriFuzzy, TentukanPredikat(pDetail.SkorRataRata))
+                    pDetail.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "A")
+                    pDetail.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "B")
+                    pDetail.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "C")
+                    pDetail.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(pDetail.DetailFuzzyJson, "D")
+                    pDetail.Predikat = If(pDetail.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(pDetail.KategoriFuzzy), pDetail.KategoriFuzzy, "-")
                     pDetail.Kategori = pDetail.Predikat
 
                     dosenRingkas.DaftarPengampuan.Add(pDetail)
@@ -121,23 +120,9 @@ Public Class HasilEdomAdminController
                 d.SkorRataRata = 0.0
             End If
 
-            ' Agregasi Nilai Fuzzy Python berbobot responden mahasiswa
-            Dim pengampuanFuzzy = d.DaftarPengampuan.Where(Function(p) p.HasFuzzy AndAlso p.JumlahResponden > 0).ToList()
-            Dim totalRespFuzzy As Integer = pengampuanFuzzy.Sum(Function(p) p.JumlahResponden)
-            If totalRespFuzzy > 0 Then
-                Dim totalAkumulasiFuzzy As Double = pengampuanFuzzy.Sum(Function(p) p.NilaiFuzzy.Value * p.JumlahResponden)
-                d.NilaiFuzzyRataRata = Math.Round(totalAkumulasiFuzzy / totalRespFuzzy, 2)
-                If pengampuanFuzzy.Count = 1 AndAlso Not String.IsNullOrWhiteSpace(pengampuanFuzzy(0).KategoriFuzzy) Then
-                    d.KategoriFuzzy = pengampuanFuzzy(0).KategoriFuzzy
-                Else
-                    d.KategoriFuzzy = FuzzyEngine.KategoriDariSkor100(d.NilaiFuzzyRataRata)
-                End If
-                d.Predikat = d.KategoriFuzzy
-            Else
-                d.NilaiFuzzyRataRata = 0.0
-                d.KategoriFuzzy = ""
-                d.Predikat = TentukanPredikat(d.SkorRataRata)
-            End If
+            d.NilaiFuzzyRataRata = 0.0
+            d.KategoriFuzzy = ""
+            d.Predikat = "-"
 
             ' Filter pencarian
             If Not String.IsNullOrWhiteSpace(keyword) Then
@@ -179,7 +164,8 @@ Public Class HasilEdomAdminController
                 item.Kelas = row("kelas").ToString()
                 item.JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden")))
                 item.SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor")))
-                item.Predikat = TentukanPredikat(item.SkorRataRata)
+                item.KategoriFuzzy = If(dt.Columns.Contains("kategori_fuzzy") AndAlso row("kategori_fuzzy") IsNot DBNull.Value, row("kategori_fuzzy").ToString(), "")
+                item.Predikat = If(String.IsNullOrWhiteSpace(item.KategoriFuzzy), "-", item.KategoriFuzzy)
 
                 list.Add(item)
             Next
@@ -190,98 +176,21 @@ Public Class HasilEdomAdminController
         Return list
     End Function
 
-    Public Shared Function TentukanPredikat(skor As Double) As String
-        If skor >= 4.5 Then
-            Return "Sangat Baik"
-        ElseIf skor >= 3.75 Then
-            Return "Baik"
-        ElseIf skor >= 3.0 Then
-            Return "Cukup"
-        ElseIf skor > 0 Then
-            Return "Kurang"
-        Else
-            Return "Belum Ada Nilai"
-        End If
-    End Function
-
     ''' <summary>
-    ''' Menghitung Fuzzy Logic Python dan mengirimkan hasil evaluasi satu mata kuliah ke akun dosen.
-    ''' </summary>
-    Public Shared Function KonfirmasiKirimKeDosen(pengampuanId As Long) As OperationResult
-        Dim errMsg As String = ""
-        Dim ok = HasilEdomModel.KonfirmasiDanKirimHasil(pengampuanId, errMsg)
-        If ok Then
-            Return OperationResult.Ok("Hasil EDOM (Fuzzy Logic) berhasil dihitung, dikonfirmasi, dan dikirim ke dosen.")
-        Else
-            Return OperationResult.Fail(If(String.IsNullOrWhiteSpace(errMsg), "Gagal mengonfirmasi hasil EDOM mata kuliah.", errMsg))
-        End If
-    End Function
-
-    Public Shared Function KonfirmasiKirimKeDosenAsync(pengampuanId As Long) As Task(Of OperationResult)
-        Return Task.Run(Function() KonfirmasiKirimKeDosen(pengampuanId))
-    End Function
-
-    ''' <summary>
-    ''' Menghitung Fuzzy Logic Python (batch) dan mengirimkan seluruh hasil evaluasi dosen pada periode aktif ke akun dosen.
-    ''' </summary>
-    Public Shared Function KonfirmasiKirimSemuaDosen(dosenId As Long, Optional periodeId As Long = -1) As OperationResult
-        Dim targetPeriodeId As Long = If(periodeId < 0, PeriodeAkademikModel.GetActivePeriodeId(), periodeId)
-        Dim errMsg As String = ""
-        Dim ok = HasilEdomModel.KonfirmasiDanKirimDosen(dosenId, targetPeriodeId, errMsg)
-        If ok Then
-            Return OperationResult.Ok("Seluruh hasil EDOM (Fuzzy Logic) berhasil dihitung, dikonfirmasi, dan dikirim ke akun dosen.")
-        Else
-            Return OperationResult.Fail(If(String.IsNullOrWhiteSpace(errMsg), "Gagal mengonfirmasi seluruh hasil EDOM dosen.", errMsg))
-        End If
-    End Function
-
-    Public Shared Function KonfirmasiKirimSemuaDosenAsync(dosenId As Long, Optional periodeId As Long = -1) As Task(Of OperationResult)
-        Return Task.Run(Function() KonfirmasiKirimSemuaDosen(dosenId, periodeId))
-    End Function
-
-    ''' <summary>
-    ''' Menjalankan perhitungan Fuzzy Logic Python untuk seluruh pengampuan terevaluasi pada periode aktif.
-    ''' </summary>
-    Public Shared Function HitungFuzzySemuaPeriodeAktif() As OperationResult
-        Dim activePeriodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
-        If activePeriodeId <= 0 Then
-            Return OperationResult.Fail("Belum ada periode akademik yang aktif. Aktifkan periode terlebih dahulu di menu Data Akademik.")
-        End If
-
-        Dim jumlahSukses As Integer = 0
-        Dim errMsg As String = ""
-        Dim ok = HasilEdomModel.HitungDanSimpanFuzzyPeriode(activePeriodeId, jumlahSukses, errMsg)
-        If ok Then
-            Return OperationResult.Ok("Perhitungan Fuzzy Logic berhasil diproses & disimpan untuk " & jumlahSukses & " kelas pengampuan.")
-        Else
-            Return OperationResult.Fail(If(String.IsNullOrWhiteSpace(errMsg), "Gagal memproses Fuzzy Logic periode aktif.", errMsg))
-        End If
-    End Function
-
-    Public Shared Function HitungFuzzySemuaPeriodeAktifAsync() As Task(Of OperationResult)
-        Return Task.Run(Function() HitungFuzzySemuaPeriodeAktif())
-    End Function
-
-    ''' <summary>
-    ''' Mengonversi nilai skala 1-5 ke skala 1-100 (misalnya 4.54 -> 90.8).
-    ''' Jika nilai sudah berada dalam skala > 5.0, nilai dipertahankan.
+    ''' Nilai hasil sudah tersimpan pada skala 20-100.
     ''' </summary>
     Public Shared Function KonversiSkor100(val As Double?) As Double
-        If Not val.HasValue OrElse val.Value <= 0 Then Return 0.0
-        If val.Value <= 5.0 Then
-            Return Math.Round(val.Value * 20.0, 2)
-        Else
-            Return Math.Round(val.Value, 2)
-        End If
+        If Not val.HasValue Then Return 0.0
+        Return Math.Round(val.Value, 2)
     End Function
 
     ''' <summary>
-    ''' Memformat skor ke format desimal skala 100 tanpa trailing zero berlebih (contoh: 90.8, 90.17, 90).
+    ''' Memformat skor dengan dua angka desimal pada skala 20-100.
     ''' </summary>
     Public Shared Function FormatSkor100(val As Double?) As String
-        If Not val.HasValue OrElse val.Value <= 0 Then Return "0"
+        If Not val.HasValue Then Return "0.00"
         Dim skor100 = KonversiSkor100(val)
-        Return skor100.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+        Return skor100.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
     End Function
 
     ''' <summary>Ekspor daftar hasil evaluasi dosen ke file CSV sesuai format output.png.</summary>

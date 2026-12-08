@@ -479,8 +479,8 @@ Public Class HasilEdomDosenModel
     Public Property KategoriFuzzy As String = ""
     Public Property DetailFuzzyJson As String = ""
     Public Property SkorRataRata As Double = 0.0
-    Public Property Predikat As String = "Baik"
-    Public Property Kategori As String = "Baik"
+    Public Property Predikat As String = "-"
+    Public Property Kategori As String = "-"
     Public Property IsDikonfirmasi As Boolean = False
     Public Property TanggalKonfirmasi As Date?
 
@@ -539,9 +539,9 @@ Public Class HasilEdomDosenModel
     Public ReadOnly Property StatusKonfirmasiText As String
         Get
             If IsDikonfirmasi Then
-                Return "Sudah Dikirim"
+                Return "Dipublikasi"
             Else
-                Return "Belum Dikirim"
+                Return "Belum Dipublikasi"
             End If
         End Get
     End Property
@@ -564,7 +564,7 @@ End Class
 
 ''' <summary>
 ''' Model ringkasan hasil EDOM pada level Dosen.
-''' Menggabungkan seluruh pengampuan yang diajar oleh dosen bersangkutan beserta agregasi nilainya.
+''' Merangkum jumlah pengampuan; nilai fuzzy tetap tersedia per pengampuan dan tidak diagregasi lintas kelas.
 ''' </summary>
 Public Class RingkasanDosenHasilEdomModel
 
@@ -584,12 +584,12 @@ Public Class RingkasanDosenHasilEdomModel
     Public Property SkorRataRata As Double = 0.0
     Public Property NilaiFuzzyRataRata As Double = 0.0
     Public Property KategoriFuzzy As String = ""
-    Public Property Predikat As String = "Belum Ada Nilai"
+    Public Property Predikat As String = "-"
     Public Property DaftarPengampuan As New List(Of HasilEdomDosenModel)()
 
     Public ReadOnly Property HasFuzzy As Boolean
         Get
-            Return NilaiFuzzyRataRata > 0
+            Return False
         End Get
     End Property
 
@@ -606,9 +606,9 @@ Public Class RingkasanDosenHasilEdomModel
     Public ReadOnly Property StatusKonfirmasiText As String
         Get
             If IsDikonfirmasi Then
-                Return "Terkirim ke Dosen"
+                Return "Dipublikasi"
             Else
-                Return "Belum Dikirim"
+                Return "Belum Dipublikasi"
             End If
         End Get
     End Property

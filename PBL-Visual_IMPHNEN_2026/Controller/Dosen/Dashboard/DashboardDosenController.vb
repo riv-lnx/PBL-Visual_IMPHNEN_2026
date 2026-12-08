@@ -25,17 +25,8 @@ Public Class DashboardDosenController
                     stats.SkorRataRata = 0.0
                 End If
 
-                Dim listFuzzy = list.Where(Function(x) x.NilaiFuzzy.HasValue AndAlso x.NilaiFuzzy.Value > 0 AndAlso x.JumlahResponden > 0).ToList()
-                Dim totalRespFuzzy As Integer = listFuzzy.Sum(Function(x) x.JumlahResponden)
-                If totalRespFuzzy > 0 Then
-                    stats.NilaiFuzzyRataRata = Math.Round(listFuzzy.Sum(Function(x) x.NilaiFuzzy.Value * x.JumlahResponden) / totalRespFuzzy, 2)
-                    stats.Predikat = If(listFuzzy.Count = 1 AndAlso Not String.IsNullOrWhiteSpace(listFuzzy(0).KategoriFuzzy),
-                                        listFuzzy(0).KategoriFuzzy,
-                                        FuzzyEngine.KategoriDariSkor100(stats.NilaiFuzzyRataRata))
-                Else
-                    stats.NilaiFuzzyRataRata = 0.0
-                    stats.Predikat = TentukanPredikat(stats.SkorRataRata)
-                End If
+                stats.NilaiFuzzyRataRata = 0.0
+                stats.Predikat = "-"
                 Return stats
             End If
         Catch ex As Exception
@@ -88,8 +79,7 @@ Public Class DashboardDosenController
                     .KategoriFuzzy = If(dt.Columns.Contains("predikat_resmi") AndAlso row("predikat_resmi") IsNot DBNull.Value, row("predikat_resmi").ToString(), "")
                 }
                 item.Predikat = If(item.NilaiFuzzy.HasValue AndAlso item.NilaiFuzzy.Value > 0 AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy),
-                                   item.KategoriFuzzy,
-                                   TentukanPredikat(item.SkorRataRata))
+                                   item.KategoriFuzzy, "-")
                 list.Add(item)
             Next
         Catch ex As Exception
@@ -97,14 +87,6 @@ Public Class DashboardDosenController
         End Try
 
         Return list
-    End Function
-
-    Public Shared Function TentukanPredikat(skor As Double) As String
-        If skor >= 4.5 Then Return "Sangat Baik"
-        If skor >= 3.75 Then Return "Baik"
-        If skor >= 3.0 Then Return "Cukup"
-        If skor > 0 Then Return "Kurang"
-        Return "Belum Ada Nilai"
     End Function
 
 End Class

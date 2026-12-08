@@ -155,9 +155,9 @@ Public Class HasilEdomDosenPage
                                     (x.Kelas IsNot Nothing AndAlso x.Kelas.ToLowerInvariant().Contains(kw)))
         End If
 
-        If _filterStatus = "Terkirim" Then
+        If _filterStatus = "Dipublikasi" Then
             q = q.Where(Function(x) x.IsDikonfirmasi)
-        ElseIf _filterStatus = "Menunggu Konfirmasi" Then
+        ElseIf _filterStatus = "Menunggu Publikasi" Then
             q = q.Where(Function(x) Not x.IsDikonfirmasi)
         End If
 
@@ -191,20 +191,20 @@ Public Class HasilEdomDosenPage
             Dim nilaiEdomTeks As String
 
             If p.IsDikonfirmasi Then
-                pedTeks = FormatPersenKategori(p.SkorPedagogikTampil, p.KategoriPedagogik)
-                profTeks = FormatPersenKategori(p.SkorProfesionalTampil, p.KategoriProfesional)
-                kepTeks = FormatPersenKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
-                sosTeks = FormatPersenKategori(p.SkorSosialTampil, p.KategoriSosial)
-                nilaiEdomTeks = FormatPersenKategori(p.NilaiEdomTampil, p.Predikat)
+                pedTeks = FormatNilaiKategori(p.SkorPedagogikTampil, p.KategoriPedagogik)
+                profTeks = FormatNilaiKategori(p.SkorProfesionalTampil, p.KategoriProfesional)
+                kepTeks = FormatNilaiKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
+                sosTeks = FormatNilaiKategori(p.SkorSosialTampil, p.KategoriSosial)
+                nilaiEdomTeks = FormatNilaiKategori(p.NilaiEdomTampil, p.Predikat)
             Else
                 pedTeks = "-|Menunggu"
                 profTeks = "-|Menunggu"
                 kepTeks = "-|Menunggu"
                 sosTeks = "-|Menunggu"
-                nilaiEdomTeks = "-|Belum dikirim"
+                nilaiEdomTeks = "-|Menunggu publikasi"
             End If
 
-            Dim statusTeks As String = If(p.IsDikonfirmasi, "Terkirim", "Menunggu")
+            Dim statusTeks As String = If(p.IsDikonfirmasi, "Dipublikasi", "Menunggu publikasi")
             Dim respTeks As String = If(p.JumlahPeserta > 0, p.JumlahResponden & " / " & p.JumlahPeserta, p.JumlahResponden.ToString())
             Dim grafikTeks As String = If(p.IsDikonfirmasi AndAlso p.JumlahResponden > 0, "Grafik", "-")
 
@@ -228,10 +228,10 @@ Public Class HasilEdomDosenPage
         paginationBar.UpdateState(_currentPage, PageSize, totalItems, "kelas")
     End Sub
 
-    Private Shared Function FormatPersenKategori(val As Double?, kategori As String) As String
+    Private Shared Function FormatNilaiKategori(val As Double?, kategori As String) As String
         If Not val.HasValue OrElse val.Value <= 0 Then Return "-|-"
         Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", "-", kategori)
-        Return val.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
+        Return val.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
     End Function
 
     Private Sub UpdateFilterButtonLabel()
@@ -292,7 +292,7 @@ Public Class HasilEdomDosenPage
         cmbSort.SelectedItem = _sortMode
 
         Dim lblStatus As New Label() With {
-            .Text = "Status Konfirmasi",
+            .Text = "Status Publikasi",
             .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold),
             .ForeColor = AppTheme.TextSecondary,
             .Location = New Point(16, 94),
@@ -304,7 +304,7 @@ Public Class HasilEdomDosenPage
             .Location = New Point(16, 112),
             .Width = 244
         }
-        cmbStatus.Items.AddRange(New Object() {"Semua", "Terkirim", "Menunggu Konfirmasi"})
+        cmbStatus.Items.AddRange(New Object() {"Semua", "Dipublikasi", "Menunggu Publikasi"})
         cmbStatus.SelectedItem = _filterStatus
 
         Dim btnReset As New RoundedButton() With {
@@ -365,7 +365,7 @@ Public Class HasilEdomDosenPage
     Private Sub BukaGrafik(item As HasilEdomDosenModel)
         If item Is Nothing Then Return
         If Not item.IsDikonfirmasi Then
-            FormHelper.ShowInfo("Grafik Fuzzy untuk kelas " & item.MataKuliah & " (" & item.Kelas & ") akan tersedia setelah Admin memverifikasi & mengirim hasil evaluasi.", "Menunggu Verifikasi Admin")
+            FormHelper.ShowInfo("Grafik hasil EDOM akan tersedia setelah periode dipublikasi.", "Menunggu Publikasi")
             Return
         End If
         If item.JumlahResponden <= 0 Then
@@ -445,7 +445,7 @@ Public Class HasilEdomDosenPage
         End If
 
         If Not _rekapList.Any(Function(x) x.IsDikonfirmasi) Then
-            FormHelper.ShowWarning("Belum ada hasil evaluasi EDOM yang telah diverifikasi & dikirim oleh Admin untuk diekspor.", "Menunggu Verifikasi Admin")
+            FormHelper.ShowWarning("Belum ada hasil EDOM yang telah dipublikasi untuk diekspor.", "Menunggu Publikasi")
             Return
         End If
 

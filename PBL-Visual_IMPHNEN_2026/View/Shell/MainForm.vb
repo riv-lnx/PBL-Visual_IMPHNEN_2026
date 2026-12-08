@@ -8,18 +8,33 @@
 ''' Keluar (logout): DialogResult = Retry  -> LoginForm tampil lagi.
 ''' Tutup jendela (X): DialogResult = Cancel -> aplikasi selesai.
 ''' </summary>
+Imports System.Threading.Tasks
+
 Public Class MainForm
 
     Private _currentPage As BasePage
     Private _ucTopNavbar As TopNavbarControl
     Private _useTopNavigation As Boolean = False
     Private _isFocusMode As Boolean = False
+    Private _deadlineTimer As Timer
+    Private _finalizationRunning As Boolean
 
-    Private Sub MainForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Private Async Sub MainForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Dim appIcon As Icon = AppLogoHelper.GetAppIcon()
         If appIcon IsNot Nothing Then Me.Icon = appIcon
 
+        Try
+            Await Task.Run(Function() HasilEdomModel.FinalisasiPeriodeJatuhTempo())
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Pemeriksaan awal jadwal EDOM gagal: " & ex.Message)
+            MessageBox.Show("Pemeriksaan jadwal penutupan EDOM gagal: " & ex.Message,
+                            "Finalisasi EDOM", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
         AppSession.RefreshAcademicPeriod()
+        _deadlineTimer = New Timer With {.Interval = 60000}
+        AddHandler _deadlineTimer.Tick, AddressOf DeadlineTimer_Tick
+        _deadlineTimer.Start()
+
         Dim menu As List(Of MenuItemInfo) = PageFactory.GetMenu(AppSession.Role)
 
         ' Adaptive Navigation Layout: Mahasiswa & Dosen memakai Top Navbar modern bergaya website,
@@ -54,6 +69,29 @@ Public Class MainForm
         End If
 
         If menu.Count > 0 Then NavigateTo(menu(0).Key)
+    End Sub
+
+    Private Async Sub DeadlineTimer_Tick(sender As Object, e As EventArgs)
+        If _finalizationRunning Then Return
+        _finalizationRunning = True
+        Try
+            Await Task.Run(Function() HasilEdomModel.FinalisasiPeriodeJatuhTempo())
+            AppSession.RefreshAcademicPeriod()
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Pemeriksaan jadwal penutupan EDOM gagal: " & ex.Message)
+            MessageBox.Show("Pemeriksaan jadwal penutupan EDOM gagal: " & ex.Message,
+                            "Finalisasi EDOM", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        Finally
+            _finalizationRunning = False
+        End Try
+    End Sub
+
+    Private Sub MainForm_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+        If _deadlineTimer IsNot Nothing Then
+            _deadlineTimer.Stop()
+            _deadlineTimer.Dispose()
+            _deadlineTimer = Nothing
+        End If
     End Sub
 
     Private Sub MainForm_Resize(sender As Object, e As EventArgs) Handles MyBase.Resize

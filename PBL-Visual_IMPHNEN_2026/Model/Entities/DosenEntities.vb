@@ -13,7 +13,7 @@ Public Class DosenDashboardStatsModel
     Public Property TotalResponden As Integer = 0
     Public Property SkorRataRata As Double = 0.0
     Public Property NilaiFuzzyRataRata As Double = 0.0
-    Public Property Predikat As String = "Baik"
+    Public Property Predikat As String = "-"
 
     Public ReadOnly Property PersenResponden As Double
         Get
@@ -39,7 +39,7 @@ Public Class DosenPengampuanItemModel
     Public Property SkorRataRata As Double = 0.0
     Public Property NilaiFuzzy As Double?
     Public Property KategoriFuzzy As String = ""
-    Public Property Predikat As String = "Belum Ada Nilai"
+    Public Property Predikat As String = "-"
     Public Property IsDikonfirmasi As Boolean = False
     Public Property KompetensiPedagogik As Double?
     Public Property KompetensiProfesional As Double?
@@ -56,9 +56,9 @@ Public Class DosenPengampuanItemModel
     Public ReadOnly Property StatusKonfirmasiText As String
         Get
             If IsDikonfirmasi Then
-                Return "Sudah Dikirim"
+                Return "Dipublikasi"
             Else
-                Return "Menunggu Konfirmasi Admin"
+                Return "Menunggu Publikasi"
             End If
         End Get
     End Property
