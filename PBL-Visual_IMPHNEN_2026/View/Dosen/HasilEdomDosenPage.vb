@@ -61,7 +61,7 @@ Public Class HasilEdomDosenPage
         Next
 
         GridHelper.StyleModernAccountGrid(gridHasil)
-        GridHelper.AttachTwoLineCell(gridHasil, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom")
+        GridHelper.AttachTwoLineCell(gridHasil, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom", "colNilaiRataRata")
         GridHelper.AttachDotStatusPills(gridHasil, "colStatus")
         GridHelper.AttachGrafikButton(gridHasil, "colGrafik")
         GridHelper.AttachLihatButton(gridHasil, "colDetail")
@@ -487,6 +487,10 @@ Public Class HasilEdomDosenPage
                 End If
             End Using
         End Using
+    End Sub
+
+    Private Sub cardMain_Paint(sender As Object, e As PaintEventArgs) Handles cardMain.Paint
+
     End Sub
 
 #End Region

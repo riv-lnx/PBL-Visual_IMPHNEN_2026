@@ -51,7 +51,7 @@ Partial Class HasilEdomDosenPage
         pnlTopHeader.Location = New Point(36, 25)
         pnlTopHeader.Margin = New Padding(4)
         pnlTopHeader.Name = "pnlTopHeader"
-        pnlTopHeader.Size = New Size(1799, 84)
+        pnlTopHeader.Size = New Size(1356, 84)
         pnlTopHeader.TabIndex = 0
         ' 
         ' btnRefresh
@@ -61,7 +61,7 @@ Partial Class HasilEdomDosenPage
         btnRefresh.BorderThickness = 1
         btnRefresh.CornerRadius = 8
         btnRefresh.FlatStyle = FlatStyle.Flat
-        btnRefresh.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
+        btnRefresh.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         btnRefresh.ForeColor = Color.FromArgb(CByte(30), CByte(41), CByte(59))
         btnRefresh.Icon = IconKind.Refresh
         btnRefresh.Location = New Point(1293, 14)
@@ -79,7 +79,7 @@ Partial Class HasilEdomDosenPage
         btnEkspor.BorderColor = Color.FromArgb(CByte(203), CByte(213), CByte(225))
         btnEkspor.CornerRadius = 8
         btnEkspor.FlatStyle = FlatStyle.Flat
-        btnEkspor.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
+        btnEkspor.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         btnEkspor.ForeColor = Color.White
         btnEkspor.Icon = IconKind.Export
         btnEkspor.Location = New Point(1116, 14)
@@ -94,7 +94,7 @@ Partial Class HasilEdomDosenPage
         ' lblPageDesc
         ' 
         lblPageDesc.AutoSize = True
-        lblPageDesc.Font = New Font("Segoe UI", 9F)
+        lblPageDesc.Font = New Font("Segoe UI", 9.0F)
         lblPageDesc.ForeColor = Color.FromArgb(CByte(100), CByte(116), CByte(139))
         lblPageDesc.Location = New Point(3, 45)
         lblPageDesc.Margin = New Padding(4, 0, 4, 0)
@@ -107,7 +107,7 @@ Partial Class HasilEdomDosenPage
         ' lblPageHeading
         ' 
         lblPageHeading.AutoSize = True
-        lblPageHeading.Font = New Font("Segoe UI", 16F, FontStyle.Bold)
+        lblPageHeading.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
         lblPageHeading.ForeColor = Color.FromArgb(CByte(26), CByte(26), CByte(26))
         lblPageHeading.Location = New Point(0, 0)
         lblPageHeading.Margin = New Padding(4, 0, 4, 0)
@@ -132,8 +132,8 @@ Partial Class HasilEdomDosenPage
         tblStats.Name = "tblStats"
         tblStats.Padding = New Padding(0, 6, 0, 20)
         tblStats.RowCount = 1
-        tblStats.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-        tblStats.Size = New Size(1799, 171)
+        tblStats.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tblStats.Size = New Size(1356, 171)
         tblStats.TabIndex = 1
         ' 
         ' statResponden
@@ -146,7 +146,7 @@ Partial Class HasilEdomDosenPage
         statResponden.Location = New Point(0, 6)
         statResponden.Margin = New Padding(0, 0, 18, 0)
         statResponden.Name = "statResponden"
-        statResponden.Size = New Size(581, 145)
+        statResponden.Size = New Size(433, 145)
         statResponden.Subtitle = "Partisipasi mahasiswa semester aktif"
         statResponden.TabIndex = 0
         statResponden.TabStop = False
@@ -160,10 +160,10 @@ Partial Class HasilEdomDosenPage
         statSkorRataRata.Caption = "HASIL FUZZY EDOM"
         statSkorRataRata.Dock = DockStyle.Fill
         statSkorRataRata.Icon = IconKind.Star
-        statSkorRataRata.Location = New Point(599, 6)
+        statSkorRataRata.Location = New Point(451, 6)
         statSkorRataRata.Margin = New Padding(0, 0, 18, 0)
         statSkorRataRata.Name = "statSkorRataRata"
-        statSkorRataRata.Size = New Size(581, 145)
+        statSkorRataRata.Size = New Size(433, 145)
         statSkorRataRata.Subtitle = "Nilai Fuzzy Mamdani"
         statSkorRataRata.TabIndex = 1
         statSkorRataRata.TabStop = False
@@ -177,10 +177,10 @@ Partial Class HasilEdomDosenPage
         statPredikat.Caption = "KATEGORI FUZZY"
         statPredikat.Dock = DockStyle.Fill
         statPredikat.Icon = IconKind.Check
-        statPredikat.Location = New Point(1198, 6)
+        statPredikat.Location = New Point(902, 6)
         statPredikat.Margin = New Padding(0)
         statPredikat.Name = "statPredikat"
-        statPredikat.Size = New Size(601, 145)
+        statPredikat.Size = New Size(454, 145)
         statPredikat.Subtitle = "Status verifikasi dari Admin"
         statPredikat.TabIndex = 2
         statPredikat.TabStop = False
@@ -200,7 +200,7 @@ Partial Class HasilEdomDosenPage
         cardMain.Margin = New Padding(4)
         cardMain.Name = "cardMain"
         cardMain.Padding = New Padding(28, 25, 28, 20)
-        cardMain.Size = New Size(1799, 449)
+        cardMain.Size = New Size(1356, 524)
         cardMain.TabIndex = 2
         ' 
         ' gridHasil
@@ -211,18 +211,18 @@ Partial Class HasilEdomDosenPage
         gridHasil.Margin = New Padding(4)
         gridHasil.Name = "gridHasil"
         gridHasil.RowHeadersWidth = 51
-        gridHasil.Size = New Size(1743, 267)
+        gridHasil.Size = New Size(1300, 342)
         gridHasil.TabIndex = 1
         ' 
         ' paginationBar
         ' 
         paginationBar.BackColor = Color.White
         paginationBar.Dock = DockStyle.Bottom
-        paginationBar.Location = New Point(28, 365)
+        paginationBar.Location = New Point(28, 440)
         paginationBar.Margin = New Padding(4)
         paginationBar.Name = "paginationBar"
         paginationBar.Padding = New Padding(5, 8, 5, 3)
-        paginationBar.Size = New Size(1743, 64)
+        paginationBar.Size = New Size(1300, 64)
         paginationBar.TabIndex = 2
         ' 
         ' pnlSearchRow
@@ -235,7 +235,7 @@ Partial Class HasilEdomDosenPage
         pnlSearchRow.Location = New Point(28, 25)
         pnlSearchRow.Margin = New Padding(4)
         pnlSearchRow.Name = "pnlSearchRow"
-        pnlSearchRow.Size = New Size(1743, 73)
+        pnlSearchRow.Size = New Size(1300, 73)
         pnlSearchRow.TabIndex = 0
         ' 
         ' btnFilter
@@ -246,10 +246,10 @@ Partial Class HasilEdomDosenPage
         btnFilter.BorderThickness = 1
         btnFilter.CornerRadius = 8
         btnFilter.FlatStyle = FlatStyle.Flat
-        btnFilter.Font = New Font("Segoe UI", 9F)
+        btnFilter.Font = New Font("Segoe UI", 9.0F)
         btnFilter.ForeColor = Color.FromArgb(CByte(30), CByte(41), CByte(59))
         btnFilter.Icon = IconKind.Filter
-        btnFilter.Location = New Point(1519, 3)
+        btnFilter.Location = New Point(1076, 3)
         btnFilter.Margin = New Padding(4)
         btnFilter.Name = "btnFilter"
         btnFilter.ShowShadow = False
@@ -265,10 +265,10 @@ Partial Class HasilEdomDosenPage
         btnCari.BorderColor = Color.FromArgb(CByte(203), CByte(213), CByte(225))
         btnCari.CornerRadius = 8
         btnCari.FlatStyle = FlatStyle.Flat
-        btnCari.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
+        btnCari.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         btnCari.ForeColor = Color.White
         btnCari.Icon = IconKind.Search
-        btnCari.Location = New Point(1383, 3)
+        btnCari.Location = New Point(940, 3)
         btnCari.Margin = New Padding(4)
         btnCari.Name = "btnCari"
         btnCari.ShowShadow = False
@@ -292,13 +292,13 @@ Partial Class HasilEdomDosenPage
         txtCari.Name = "txtCari"
         txtCari.PasswordRevealed = False
         txtCari.PlaceholderText = "Cari nama mata kuliah atau kelas..."
-        txtCari.Size = New Size(1368, 53)
+        txtCari.Size = New Size(925, 53)
         txtCari.TabIndex = 0
         txtCari.TabStop = False
         ' 
         ' HasilEdomDosenPage
         ' 
-        AutoScaleDimensions = New SizeF(9F, 21F)
+        AutoScaleDimensions = New SizeF(9.0F, 21.0F)
         AutoScaleMode = AutoScaleMode.Font
         Controls.Add(cardMain)
         Controls.Add(tblStats)
@@ -306,7 +306,7 @@ Partial Class HasilEdomDosenPage
         Margin = New Padding(4)
         Name = "HasilEdomDosenPage"
         Padding = New Padding(36, 25, 36, 28)
-        Size = New Size(1871, 757)
+        Size = New Size(1428, 832)
         pnlTopHeader.ResumeLayout(False)
         pnlTopHeader.PerformLayout()
         tblStats.ResumeLayout(False)

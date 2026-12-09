@@ -882,6 +882,50 @@ Public Class DataAkademikPage
 #End Region
 
 #Region "Event Handlers"
+    Private Sub gridPeriode_CellPainting(sender As Object, e As DataGridViewCellPaintingEventArgs) Handles gridPeriode.CellPainting
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+        If gridPeriode.Columns(e.ColumnIndex).Name <> "colFinalisasi" Then Return
+
+        e.PaintBackground(e.ClipBounds, True)
+
+        Dim teks As String = Convert.ToString(e.FormattedValue)
+        Dim fill, border, fore As Color
+
+        Select Case teks
+            Case "Kirim Hasil"          ' aktif: biru solid
+                fill = AppTheme.Primary
+                border = AppTheme.Primary
+                fore = Color.White
+            Case "Dipublikasi"          ' selesai: hijau lembut
+                teks = "✓ Dipublikasi"
+                fill = Color.FromArgb(220, 252, 231)
+                border = Color.FromArgb(134, 239, 172)
+                fore = Color.FromArgb(21, 128, 61)
+            Case Else                   ' belum dibuka: abu-abu
+                fill = Color.FromArgb(241, 245, 249)
+                border = Color.FromArgb(226, 232, 240)
+                fore = Color.FromArgb(148, 163, 184)
+        End Select
+
+        Dim r As New Rectangle(e.CellBounds.X + 10,
+                           e.CellBounds.Y + (e.CellBounds.Height - 30) \ 2,
+                           e.CellBounds.Width - 21, 29)
+
+        RoundedHelper.HighQuality(e.Graphics)
+        Using path = RoundedHelper.RoundedRectPath(r, 8)
+            Using br As New SolidBrush(fill)
+                e.Graphics.FillPath(br, path)
+            End Using
+            Using pen As New Pen(border, 1.25F)
+                e.Graphics.DrawPath(pen, path)
+            End Using
+        End Using
+
+        TextRenderer.DrawText(e.Graphics, teks, New Font("Segoe UI", 8.5F, FontStyle.Bold), r, fore,
+                          TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
+
+        e.Handled = True
+    End Sub
 
     Private Sub btnTabPeriode_Click(sender As Object, e As EventArgs) Handles btnTabPeriode.Click
         PilihTab(AcademicTab.Periode)
@@ -1028,6 +1072,10 @@ Public Class DataAkademikPage
         If String.IsNullOrEmpty(teks) Then Return "-"
         Return Char.ToUpper(teks(0)) & teks.Substring(1).ToLower()
     End Function
+
+    Private Sub pnlTopHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlTopHeader.Paint
+
+    End Sub
 
 #End Region
 

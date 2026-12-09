@@ -46,7 +46,7 @@ Public Class FormDetailHasilEdomDosen
         Next
 
         GridHelper.StyleModernAccountGrid(gridPengampuan)
-        GridHelper.AttachTwoLineCell(gridPengampuan, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom")
+        GridHelper.AttachTwoLineCell(gridPengampuan, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom", "colNilaiRataRata")
         GridHelper.AttachDotStatusPills(gridPengampuan, "colStatusIsi", "colStatusKirim")
         GridHelper.AttachGrafikButton(gridPengampuan, "colGrafik")
     End Sub
@@ -219,4 +219,7 @@ Public Class FormDetailHasilEdomDosen
         Close()
     End Sub
 
+    Private Sub cardContent_Paint(sender As Object, e As PaintEventArgs) Handles cardContent.Paint
+
+    End Sub
 End Class
