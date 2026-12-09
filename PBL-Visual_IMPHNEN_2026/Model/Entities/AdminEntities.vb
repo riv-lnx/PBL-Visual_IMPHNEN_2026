@@ -478,6 +478,7 @@ Public Class HasilEdomDosenModel
     Public Property NilaiFuzzy As Double?
     Public Property KategoriFuzzy As String = ""
     Public Property DetailFuzzyJson As String = ""
+    Public Property NilaiRataRata As Double?
     Public Property SkorRataRata As Double = 0.0
     Public Property Predikat As String = "-"
     Public Property Kategori As String = "-"

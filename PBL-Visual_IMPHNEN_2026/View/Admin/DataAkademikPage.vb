@@ -54,7 +54,7 @@ Public Class DataAkademikPage
         gridPeriode.Columns.Add("colStatusEdom", "STATUS EDOM")
         gridPeriode.Columns.Add(New DataGridViewButtonColumn With {
             .Name = "colFinalisasi",
-            .HeaderText = "FINALISASI EDOM",
+            .HeaderText = "AKSI EDOM",
             .FlatStyle = FlatStyle.Flat,
             .UseColumnTextForButtonValue = False
         })
@@ -343,22 +343,28 @@ Public Class DataAkademikPage
             Dim periodeText As String = p.TahunAjaran & "|Semester " & KapitalAwal(p.Semester)
             Dim kalender As String = p.TanggalMulai.ToString("dd MMM yyyy") & " - " & p.TanggalSelesai.ToString("dd MMM yyyy")
             Dim jadwalText As String = p.RentangWaktuText & "|Kalender: " & kalender
+            Dim statusEdom As String = p.StatusEdom.ToLowerInvariant()
+            Dim bisaUbahEdom As Boolean = Date.Today < p.TanggalSelesai.Date AndAlso
+                                          (Not p.TanggalTutupEdom.HasValue OrElse Date.Today < p.TanggalTutupEdom.Value.Date)
+            Dim aksiEdom As String = If(statusEdom = "belum_dibuka", "Belum Dibuka", "Batas Waktu")
+            If bisaUbahEdom Then
+                If statusEdom = "dibuka" Then
+                    aksiEdom = "Kirim Hasil"
+                ElseIf statusEdom = "ditutup" OrElse statusEdom = "dipublikasi" Then
+                    aksiEdom = "Buka Kembali"
+                End If
+            End If
             Dim rowIndex = gridPeriode.Rows.Add(
                 periodeText,
                 If(String.IsNullOrEmpty(p.NamaInstrumenEdom), "Instrumen Standar", p.NamaInstrumenEdom),
                 jadwalText,
                 p.StatusPeriodeText,
                 p.StatusEdomText,
-                If(p.StatusEdom.ToLowerInvariant() = "dipublikasi", "Dipublikasi", If(p.StatusEdom.ToLowerInvariant() = "dibuka" OrElse p.StatusEdom.ToLowerInvariant() = "ditutup", "Kirim Hasil", "Belum Dibuka")),
+                aksiEdom,
                 ""
             )
             gridPeriode.Rows(rowIndex).Tag = p
-            gridPeriode.Rows(rowIndex).Cells("colFinalisasi").ReadOnly =
-                p.StatusEdom.ToLowerInvariant() <> "dibuka" AndAlso
-                p.StatusEdom.ToLowerInvariant() <> "ditutup"
-            If p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
-                gridPeriode.Rows(rowIndex).Cells("colFinalisasi").Style.ForeColor = AppTheme.Success
-            End If
+            gridPeriode.Rows(rowIndex).Cells("colFinalisasi").ReadOnly = Not bisaUbahEdom OrElse aksiEdom = "Belum Dibuka"
         Next
         gridPeriode.ClearSelection()
         UpdatePeriodeSelectionInfo()
@@ -693,8 +699,31 @@ Public Class DataAkademikPage
     End Sub
 
     Private Sub KirimHasilEdom(p As PeriodeAkademikDetailModel)
-        If p Is Nothing OrElse p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then Return
-        If p.StatusEdom.ToLowerInvariant() <> "dibuka" AndAlso p.StatusEdom.ToLowerInvariant() <> "ditutup" Then
+        If p Is Nothing Then Return
+        If Date.Today >= p.TanggalSelesai.Date OrElse
+           (p.TanggalTutupEdom.HasValue AndAlso Date.Today >= p.TanggalTutupEdom.Value.Date) Then
+            FormHelper.ShowWarning("Status EDOM tidak dapat diubah pada atau setelah batas tanggal periode.")
+            Return
+        End If
+
+        If p.StatusEdom.ToLowerInvariant() = "ditutup" OrElse p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
+            If Not FormHelper.Confirm(
+                "Buka kembali pengisian EDOM untuk periode " & p.TahunAjaran & " Semester " &
+                KapitalAwal(p.Semester) & "?" & vbCrLf & vbCrLf &
+                "EDOM hanya dapat dibuka kembali sebelum tanggal tutup EDOM dan tanggal selesai akademik.",
+                "Buka Kembali EDOM") Then Return
+
+            Dim reopenResult = DataAkademikController.BukaKembaliEdom(p.Id)
+            If reopenResult.Success Then
+                FormHelper.ShowInfo(reopenResult.Message, "EDOM Dibuka Kembali")
+            Else
+                FormHelper.ShowError(reopenResult.Message, "Gagal Membuka EDOM")
+            End If
+            MuatDataPeriode()
+            Return
+        End If
+
+        If p.StatusEdom.ToLowerInvariant() <> "dibuka" Then
             FormHelper.ShowWarning("Periode EDOM harus sudah dibuka sebelum hasil dapat dipublikasikan.")
             Return
         End If
@@ -752,6 +781,10 @@ Public Class DataAkademikPage
 
     Private Sub UbahStatusPeriode(p As PeriodeAkademikDetailModel, aktifkan As Boolean)
         If p Is Nothing Then Return
+        If Date.Today >= p.TanggalSelesai.Date Then
+            FormHelper.ShowWarning("Status periode tidak dapat diubah pada atau setelah tanggal selesai akademik.")
+            Return
+        End If
         If aktifkan Then
             If Not FormHelper.Confirm("Aktifkan periode " & p.NamaPeriode & "?" & vbCrLf & "Periode lain akan otomatis dinonaktifkan.", "Aktifkan Periode") Then Return
             Dim hasil = DataAkademikController.SetPeriodeAktif(p.Id)

@@ -26,20 +26,22 @@ Public Class FormDetailHasilEdomDosen
         gridPengampuan.Columns.Add("colProfesional", "PROFESIONAL")
         gridPengampuan.Columns.Add("colKepribadian", "KEPRIBADIAN")
         gridPengampuan.Columns.Add("colSosial", "SOSIAL")
+        gridPengampuan.Columns.Add("colNilaiRataRata", "NILAI RATA-RATA")
         gridPengampuan.Columns.Add("colNilaiEdom", "NILAI EDOM")
         gridPengampuan.Columns.Add("colGrafik", "GRAFIK FUZZY")
 
-        gridPengampuan.Columns("colMatkulKelas").FillWeight = 19
+        gridPengampuan.Columns("colMatkulKelas").FillWeight = 17
         gridPengampuan.Columns("colStatusIsi").FillWeight = 11
         gridPengampuan.Columns("colStatusKirim").FillWeight = 11
-        gridPengampuan.Columns("colPedagogik").FillWeight = 8
-        gridPengampuan.Columns("colProfesional").FillWeight = 8
-        gridPengampuan.Columns("colKepribadian").FillWeight = 8
-        gridPengampuan.Columns("colSosial").FillWeight = 8
-        gridPengampuan.Columns("colNilaiEdom").FillWeight = 9
+        gridPengampuan.Columns("colPedagogik").FillWeight = 7
+        gridPengampuan.Columns("colProfesional").FillWeight = 7
+        gridPengampuan.Columns("colKepribadian").FillWeight = 7
+        gridPengampuan.Columns("colSosial").FillWeight = 7
+        gridPengampuan.Columns("colNilaiRataRata").FillWeight = 9
+        gridPengampuan.Columns("colNilaiEdom").FillWeight = 8
         gridPengampuan.Columns("colGrafik").FillWeight = 9
 
-        For Each colName As String In {"colStatusIsi", "colStatusKirim", "colGrafik"}
+        For Each colName As String In {"colStatusIsi", "colStatusKirim", "colNilaiRataRata", "colGrafik"}
             gridPengampuan.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
@@ -144,6 +146,7 @@ Public Class FormDetailHasilEdomDosen
             Dim profTeks = FormatNilaiKategori(p.SkorProfesionalTampil, p.KategoriProfesional)
             Dim kepTeks = FormatNilaiKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
             Dim sosTeks = FormatNilaiKategori(p.SkorSosialTampil, p.KategoriSosial)
+            Dim nilaiRataRataTeks = FormatNilai(p.NilaiRataRata)
             Dim nilaiEdomTeks = FormatNilaiKategori(p.NilaiEdomTampil, p.Predikat)
             Dim grafikTeks As String = If(p.JumlahResponden > 0, "Grafik", "-")
 
@@ -155,6 +158,7 @@ Public Class FormDetailHasilEdomDosen
                 profTeks,
                 kepTeks,
                 sosTeks,
+                nilaiRataRataTeks,
                 nilaiEdomTeks,
                 grafikTeks
             )
@@ -169,6 +173,11 @@ Public Class FormDetailHasilEdomDosen
         If Not val.HasValue OrElse val.Value <= 0 Then Return "-|-"
         Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", "-", kategori)
         Return val.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
+    End Function
+
+    Private Shared Function FormatNilai(val As Double?) As String
+        If Not val.HasValue OrElse val.Value <= 0 Then Return "-"
+        Return val.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
     End Function
 
     Private Sub gridPengampuan_CellMouseClick(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridPengampuan.CellMouseClick

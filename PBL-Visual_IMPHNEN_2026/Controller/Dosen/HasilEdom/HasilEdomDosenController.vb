@@ -95,6 +95,7 @@ Public Class HasilEdomDosenController
                     .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
                     .JumlahMahasiswa = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
                     .JumlahPeserta = If(dt.Columns.Contains("jumlah_peserta") AndAlso row("jumlah_peserta") IsNot DBNull.Value, Convert.ToInt32(row("jumlah_peserta")), 0),
+                    .NilaiRataRata = If(dt.Columns.Contains("nilai_rata_rata") AndAlso row("nilai_rata_rata") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_rata_rata")), Double?), Nothing),
                     .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
                     .KompetensiPedagogik = If(dt.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0),
                     .KompetensiProfesional = If(dt.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),

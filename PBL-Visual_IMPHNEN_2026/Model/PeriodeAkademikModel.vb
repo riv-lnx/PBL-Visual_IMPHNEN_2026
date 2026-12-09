@@ -58,7 +58,8 @@ Public Class PeriodeAkademikModel
         Dim dt = DBConnection.ExecuteQuery(
             "SELECT id FROM periode_akademik " &
             "WHERE status_edom IN ('dibuka','ditutup') AND tanggal_tutup_edom IS NOT NULL " &
-            "AND tanggal_tutup_edom <= CURDATE() ORDER BY tanggal_tutup_edom, id;")
+            "AND tanggal_tutup_edom <= CURDATE() AND tanggal_selesai > CURDATE() " &
+            "ORDER BY tanggal_tutup_edom, id;")
         Dim ids As New List(Of Long)()
         For Each row As DataRow In dt.Rows
             ids.Add(Convert.ToInt64(row("id")))
@@ -77,6 +78,15 @@ Public Class PeriodeAkademikModel
     Public Shared Function SetEdomDitutup(id As Long) As Boolean
         Return DBConnection.ExecuteNonQuery(
             "UPDATE periode_akademik SET status_edom='ditutup' WHERE id=@id AND status_edom='dibuka';",
+            New MySqlParameter("@id", id)) > 0
+    End Function
+
+    Public Shared Function SetEdomDibuka(id As Long) As Boolean
+        Return DBConnection.ExecuteNonQuery(
+            "UPDATE periode_akademik SET status_edom='dibuka' " &
+            "WHERE id=@id AND status_edom IN ('ditutup','dipublikasi') " &
+            "AND (tanggal_tutup_edom IS NULL OR tanggal_tutup_edom > CURDATE()) " &
+            "AND tanggal_selesai > CURDATE();",
             New MySqlParameter("@id", id)) > 0
     End Function
 

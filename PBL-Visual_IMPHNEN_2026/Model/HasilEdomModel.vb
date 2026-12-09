@@ -118,6 +118,7 @@ Public Class HasilEdomModel
                 "       COALESCE(ROUND(hk.skor_profesional, 2), 0.0) AS skor_profesional, " &
                 "       COALESCE(ROUND(hk.skor_kepribadian, 2), 0.0) AS skor_kepribadian, " &
                 "       COALESCE(ROUND(hk.skor_sosial, 2), 0.0) AS skor_sosial, " &
+                "       h.nilai_rata_rata, " &
                 "       h.nilai_fuzzy, " &
                 "       h.kategori AS kategori_fuzzy, " &
                 "       h.detail_fuzzy, " &
@@ -172,6 +173,7 @@ Public Class HasilEdomModel
                 "       COALESCE(ROUND(hk.skor_profesional, 2), 0.0) AS skor_profesional, " &
                 "       COALESCE(ROUND(hk.skor_kepribadian, 2), 0.0) AS skor_kepribadian, " &
                 "       COALESCE(ROUND(hk.skor_sosial, 2), 0.0) AS skor_sosial, " &
+                "       h.nilai_rata_rata, " &
                 "       hk.skor_pedagogik AS fuzzy_pedagogik, " &
                 "       hk.skor_profesional AS fuzzy_profesional, " &
                 "       hk.skor_kepribadian AS fuzzy_kepribadian, " &

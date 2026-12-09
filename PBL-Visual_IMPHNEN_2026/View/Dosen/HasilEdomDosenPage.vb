@@ -37,24 +37,26 @@ Public Class HasilEdomDosenPage
         gridHasil.Columns.Add("colProfesional", "PROFESIONAL")
         gridHasil.Columns.Add("colKepribadian", "KEPRIBADIAN")
         gridHasil.Columns.Add("colSosial", "SOSIAL")
+        gridHasil.Columns.Add("colNilaiRataRata", "NILAI RATA-RATA")
         gridHasil.Columns.Add("colNilaiEdom", "NILAI EDOM")
         gridHasil.Columns.Add("colJumlahMhs", "RESPONDEN")
         gridHasil.Columns.Add("colStatus", "STATUS")
         gridHasil.Columns.Add("colGrafik", "GRAFIK FUZZY")
         gridHasil.Columns.Add("colDetail", "DETAIL")
 
-        gridHasil.Columns("colMatkulKelas").FillWeight = 20
-        gridHasil.Columns("colPedagogik").FillWeight = 9
-        gridHasil.Columns("colProfesional").FillWeight = 9
-        gridHasil.Columns("colKepribadian").FillWeight = 9
-        gridHasil.Columns("colSosial").FillWeight = 8
-        gridHasil.Columns("colNilaiEdom").FillWeight = 10
+        gridHasil.Columns("colMatkulKelas").FillWeight = 18
+        gridHasil.Columns("colPedagogik").FillWeight = 8
+        gridHasil.Columns("colProfesional").FillWeight = 8
+        gridHasil.Columns("colKepribadian").FillWeight = 8
+        gridHasil.Columns("colSosial").FillWeight = 7
+        gridHasil.Columns("colNilaiRataRata").FillWeight = 9
+        gridHasil.Columns("colNilaiEdom").FillWeight = 9
         gridHasil.Columns("colJumlahMhs").FillWeight = 8
-        gridHasil.Columns("colStatus").FillWeight = 10
-        gridHasil.Columns("colGrafik").FillWeight = 9
+        gridHasil.Columns("colStatus").FillWeight = 9
+        gridHasil.Columns("colGrafik").FillWeight = 8
         gridHasil.Columns("colDetail").FillWeight = 8
 
-        For Each colName As String In {"colJumlahMhs", "colStatus", "colGrafik", "colDetail"}
+        For Each colName As String In {"colNilaiRataRata", "colJumlahMhs", "colStatus", "colGrafik", "colDetail"}
             gridHasil.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
@@ -188,6 +190,7 @@ Public Class HasilEdomDosenPage
             Dim profTeks As String
             Dim kepTeks As String
             Dim sosTeks As String
+            Dim nilaiRataRataTeks As String
             Dim nilaiEdomTeks As String
 
             If p.IsDikonfirmasi Then
@@ -195,12 +198,14 @@ Public Class HasilEdomDosenPage
                 profTeks = FormatNilaiKategori(p.SkorProfesionalTampil, p.KategoriProfesional)
                 kepTeks = FormatNilaiKategori(p.SkorKepribadianTampil, p.KategoriKepribadian)
                 sosTeks = FormatNilaiKategori(p.SkorSosialTampil, p.KategoriSosial)
+                nilaiRataRataTeks = FormatNilai(p.NilaiRataRata)
                 nilaiEdomTeks = FormatNilaiKategori(p.NilaiEdomTampil, p.Predikat)
             Else
                 pedTeks = "-|Menunggu"
                 profTeks = "-|Menunggu"
                 kepTeks = "-|Menunggu"
                 sosTeks = "-|Menunggu"
+                nilaiRataRataTeks = "-"
                 nilaiEdomTeks = "-|Menunggu publikasi"
             End If
 
@@ -214,6 +219,7 @@ Public Class HasilEdomDosenPage
                 profTeks,
                 kepTeks,
                 sosTeks,
+                nilaiRataRataTeks,
                 nilaiEdomTeks,
                 respTeks,
                 statusTeks,
@@ -232,6 +238,11 @@ Public Class HasilEdomDosenPage
         If Not val.HasValue OrElse val.Value <= 0 Then Return "-|-"
         Dim kat As String = If(String.IsNullOrWhiteSpace(kategori) OrElse kategori = "-", "-", kategori)
         Return val.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) & "|" & kat
+    End Function
+
+    Private Shared Function FormatNilai(val As Double?) As String
+        If Not val.HasValue OrElse val.Value <= 0 Then Return "-"
+        Return val.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
     End Function
 
     Private Sub UpdateFilterButtonLabel()

@@ -75,6 +75,7 @@ Public Class HasilEdomAdminController
                         .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
                         .JumlahMahasiswa = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
                         .JumlahPeserta = If(dtRekap.Columns.Contains("jumlah_peserta") AndAlso row("jumlah_peserta") IsNot DBNull.Value, Convert.ToInt32(row("jumlah_peserta")), 0),
+                        .NilaiRataRata = If(dtRekap.Columns.Contains("nilai_rata_rata") AndAlso row("nilai_rata_rata") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_rata_rata")), Double?), Nothing),
                         .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
                         .KompetensiPedagogik = If(dtRekap.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0),
                         .KompetensiProfesional = If(dtRekap.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),
@@ -163,6 +164,7 @@ Public Class HasilEdomAdminController
                 item.MataKuliah = row("mata_kuliah").ToString()
                 item.Kelas = row("kelas").ToString()
                 item.JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden")))
+                item.NilaiRataRata = If(dt.Columns.Contains("nilai_rata_rata") AndAlso row("nilai_rata_rata") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_rata_rata")), Double?), Nothing)
                 item.SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor")))
                 item.KategoriFuzzy = If(dt.Columns.Contains("kategori_fuzzy") AndAlso row("kategori_fuzzy") IsNot DBNull.Value, row("kategori_fuzzy").ToString(), "")
                 item.Predikat = If(String.IsNullOrWhiteSpace(item.KategoriFuzzy), "-", item.KategoriFuzzy)

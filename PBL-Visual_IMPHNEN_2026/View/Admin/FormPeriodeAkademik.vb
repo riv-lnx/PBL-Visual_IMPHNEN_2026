@@ -42,10 +42,16 @@ Public Class FormPeriodeAkademik
             SiapkanModeTambah()
         Else
             SiapkanModeEdit(_dataLama)
+            If Date.Today >= _dataLama.TanggalSelesai.Date Then
+                cmbStatusPeriode.Enabled = False
+                cmbStatusEdom.Enabled = False
+            ElseIf _dataLama.TanggalTutupEdom.HasValue AndAlso Date.Today >= _dataLama.TanggalTutupEdom.Value.Date Then
+                cmbStatusEdom.Enabled = False
+            ElseIf _dataLama.StatusEdom.ToLowerInvariant() <> "dipublikasi" Then
+                cmbStatusEdom.Items.Remove("Dipublikasi")
+            End If
             If _dataLama.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
                 cmbStatusEdom.Enabled = False
-            Else
-                cmbStatusEdom.Items.Remove("Dipublikasi")
             End If
         End If
 

@@ -23,7 +23,7 @@ Partial Class IsiEdomPage
         ' 
         AutoScaleDimensions = New SizeF(120.0F, 120.0F)
         AutoScaleMode = AutoScaleMode.Dpi
-        BackColor = Color.FromArgb(245, 247, 250)
+        BackColor = Color.FromArgb(CByte(245), CByte(247), CByte(250))
         Margin = New Padding(4)
         Name = "IsiEdomPage"
         Size = New Size(1034, 832)

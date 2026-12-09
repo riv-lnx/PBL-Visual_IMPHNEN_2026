@@ -42,8 +42,38 @@ Public Class DataAkademikController
         Return Nothing
     End Function
 
+    Private Shared Function AdaPeriodeAktifYangSudahBerakhir(Optional exceptId As Long = 0) As Boolean
+        Return GetDaftarPeriode().Any(Function(x) x.Id <> exceptId AndAlso
+                                                    String.Equals(x.Status, "aktif", StringComparison.OrdinalIgnoreCase) AndAlso
+                                                    Date.Today >= x.TanggalSelesai.Date)
+    End Function
+
     Public Shared Function SimpanPeriodeAkademik(p As PeriodeAkademikDetailModel, isNew As Boolean) As OperationResult
         If p Is Nothing Then Return OperationResult.Fail("Data periode tidak valid.")
+
+        If String.Equals(p.Status, "aktif", StringComparison.OrdinalIgnoreCase) AndAlso
+           AdaPeriodeAktifYangSudahBerakhir(If(isNew, 0L, p.Id)) Then
+            Return OperationResult.Fail("Periode aktif yang telah mencapai tanggal selesai tidak dapat dinonaktifkan otomatis.")
+        End If
+
+        If Not isNew Then
+            Dim current = GetPeriodeById(p.Id)
+            If current Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
+
+            If Not String.Equals(p.Status, current.Status, StringComparison.OrdinalIgnoreCase) AndAlso
+               Date.Today >= current.TanggalSelesai.Date Then
+                Return OperationResult.Fail("Status periode tidak dapat diubah pada atau setelah tanggal selesai akademik.")
+            End If
+
+            If Not String.Equals(p.StatusEdom, current.StatusEdom, StringComparison.OrdinalIgnoreCase) Then
+                If Date.Today >= current.TanggalSelesai.Date Then
+                    Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal selesai akademik.")
+                End If
+                If current.TanggalTutupEdom.HasValue AndAlso Date.Today >= current.TanggalTutupEdom.Value.Date Then
+                    Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal tutup EDOM.")
+                End If
+            End If
+        End If
 
         ' 1. Validasi
         If String.IsNullOrWhiteSpace(p.TahunAjaran) Then Return OperationResult.Fail("Tahun ajaran wajib diisi (mis. 2026/2027).")
@@ -84,6 +114,14 @@ Public Class DataAkademikController
     Public Shared Function SetPeriodeAktif(periodeId As Long) As OperationResult
         If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
         Try
+            Dim periode = GetPeriodeById(periodeId)
+            If periode Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
+            If Date.Today >= periode.TanggalSelesai.Date Then
+                Return OperationResult.Fail("Status periode tidak dapat diubah pada atau setelah tanggal selesai akademik.")
+            End If
+            If AdaPeriodeAktifYangSudahBerakhir(periodeId) Then
+                Return OperationResult.Fail("Periode aktif yang telah mencapai tanggal selesai tidak dapat dinonaktifkan otomatis.")
+            End If
             PeriodeAkademikModel.SetActivePeriode(periodeId)
             AppSession.RefreshAcademicPeriod()
             Return OperationResult.Ok("Periode akademik berhasil diaktifkan.")
@@ -95,6 +133,11 @@ Public Class DataAkademikController
     Public Shared Function SetPeriodeNonaktif(periodeId As Long) As OperationResult
         If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
         Try
+            Dim periode = GetPeriodeById(periodeId)
+            If periode Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
+            If Date.Today >= periode.TanggalSelesai.Date Then
+                Return OperationResult.Fail("Status periode tidak dapat diubah pada atau setelah tanggal selesai akademik.")
+            End If
             PeriodeAkademikModel.SetNonactivePeriode(periodeId)
             AppSession.RefreshAcademicPeriod()
             Return OperationResult.Ok("Periode akademik berhasil dinonaktifkan.")
@@ -120,7 +163,17 @@ Public Class DataAkademikController
 
     Public Shared Function UpdateWaktuEdom(periodeId As Long, status As String, tglBuka As Date?, tglTutup As Date?) As OperationResult
         If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
-        If PeriodeAkademikModel.GetStatusEdom(periodeId) = "dipublikasi" Then
+        Dim current = GetPeriodeById(periodeId)
+        If current Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
+        If Not String.Equals(status, current.StatusEdom, StringComparison.OrdinalIgnoreCase) Then
+            If Date.Today >= current.TanggalSelesai.Date Then
+                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal selesai akademik.")
+            End If
+            If current.TanggalTutupEdom.HasValue AndAlso Date.Today >= current.TanggalTutupEdom.Value.Date Then
+                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal tutup EDOM.")
+            End If
+        End If
+        If current.StatusEdom = "dipublikasi" Then
             Return OperationResult.Fail("Periode yang telah dipublikasi tidak dapat diubah kembali.")
         End If
         If status.ToLowerInvariant() = "dipublikasi" Then
@@ -142,6 +195,12 @@ Public Class DataAkademikController
     Public Shared Function FinalisasiHasilEdom(periodeId As Long) As OperationResult
         If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
         Try
+            Dim periode = GetPeriodeById(periodeId)
+            If periode Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
+            If Date.Today >= periode.TanggalSelesai.Date OrElse
+               (periode.TanggalTutupEdom.HasValue AndAlso Date.Today >= periode.TanggalTutupEdom.Value.Date) Then
+                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah batas tanggal periode.")
+            End If
             Dim errorMsg As String = ""
             If Not HasilEdomModel.FinalisasiPeriodeEdom(periodeId, errorMsg) Then
                 Return OperationResult.Fail(errorMsg)
@@ -150,6 +209,30 @@ Public Class DataAkademikController
             Return OperationResult.Ok("Hasil EDOM berhasil dihitung dan dipublikasi untuk seluruh pengampuan pada periode tersebut.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Finalisasi hasil EDOM"))
+        End Try
+    End Function
+
+    Public Shared Function BukaKembaliEdom(periodeId As Long) As OperationResult
+        If periodeId <= 0 Then Return OperationResult.Fail("ID periode tidak valid.")
+        Try
+            Dim periode = GetPeriodeById(periodeId)
+            If periode Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
+            If Date.Today >= periode.TanggalSelesai.Date Then
+                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal selesai akademik.")
+            End If
+            If periode.TanggalTutupEdom.HasValue AndAlso Date.Today >= periode.TanggalTutupEdom.Value.Date Then
+                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal tutup EDOM.")
+            End If
+            If periode.StatusEdom <> "ditutup" AndAlso periode.StatusEdom <> "dipublikasi" Then
+                Return OperationResult.Fail("Hanya EDOM yang ditutup atau dipublikasi yang dapat dibuka kembali.")
+            End If
+            If Not PeriodeAkademikModel.SetEdomDibuka(periodeId) Then
+                Return OperationResult.Fail("Status EDOM gagal dibuka kembali. Periksa kembali batas tanggal periode.")
+            End If
+            AppSession.RefreshAcademicPeriod()
+            Return OperationResult.Ok("EDOM berhasil dibuka kembali.")
+        Catch ex As Exception
+            Return OperationResult.Fail(PesanErrorDb(ex, "Buka kembali EDOM"))
         End Try
     End Function
 
