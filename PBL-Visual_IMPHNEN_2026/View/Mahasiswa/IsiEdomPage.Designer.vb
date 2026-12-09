@@ -18,15 +18,15 @@ Partial Class IsiEdomPage
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         SuspendLayout()
-        '
+        ' 
         ' IsiEdomPage
-        '
-        AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+        ' 
+        AutoScaleDimensions = New SizeF(120.0F, 120.0F)
         AutoScaleMode = AutoScaleMode.Dpi
         BackColor = Color.FromArgb(245, 247, 250)
+        Margin = New Padding(4)
         Name = "IsiEdomPage"
-        Padding = New Padding(0)
-        Size = New Size(1280, 720)
+        Size = New Size(1034, 832)
         ResumeLayout(False)
     End Sub
 

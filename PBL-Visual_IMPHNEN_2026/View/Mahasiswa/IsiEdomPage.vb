@@ -745,7 +745,9 @@ Public Class IsiEdomPage
         Dim colW As Integer = Math.Min(880, availW)
         Dim colX As Integer = Math.Max(24, (pnlFocusScroll.ClientSize.Width - colW) \ 2)
 
-        pnlFormColumn.Location = New Point(colX, 0)
+        ' Y = offset scroll saat ini + margin atas 20 px
+        pnlFormColumn.Location = New Point(colX, pnlFocusScroll.AutoScrollPosition.Y + 20)
+
         If pnlFormColumn.Width <> colW Then
             pnlFormColumn.Width = colW
             ReflowFormColumn()
@@ -837,6 +839,7 @@ Public Class IsiEdomPage
         If _instrumen.Count = 0 Then Return
 
         _loading = True
+        pnlFocusScroll.AutoScrollPosition = New Point(0, 0)
         _currentKompIndex = Math.Max(0, Math.Min(_instrumen.Count - 1, kompIdx))
         Dim k = _instrumen(_currentKompIndex)
         Dim komentarLama As String = KomentarSaatIni()
@@ -869,7 +872,6 @@ Public Class IsiEdomPage
         pnlFormColumn.ResumeLayout()
         CenterFormColumn()
         ReflowFormColumn()
-        pnlFocusScroll.AutoScrollPosition = New Point(0, 0)
         pnlFocusScroll.Focus()
 
         _loading = False
@@ -1447,6 +1449,10 @@ Public Class IsiEdomPage
             End If
         End Sub
     End Class
+
+    Private Sub IsiEdomPage_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
+    End Sub
 
 #End Region
 
