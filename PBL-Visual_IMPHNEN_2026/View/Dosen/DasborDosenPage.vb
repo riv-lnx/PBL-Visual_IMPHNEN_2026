@@ -40,8 +40,21 @@ Public Class DasborDosenPage
 
     Private Sub LayoutGreetingHeader()
         If pnlGreeting Is Nothing OrElse _btnLihatHasil Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
-        _btnLihatHasil.Location = New Point(pnlGreeting.ClientSize.Width - _btnLihatHasil.Width, 8)
+        Dim gap As Integer = RoundedHelper.Px(Me, 12)
+        FormHelper.LayoutPageHeader(pnlGreeting, lblGreeting, lblGreetSub, _btnLihatHasil.Width + gap)
+        _btnLihatHasil.Location = New Point(pnlGreeting.ClientSize.Width - _btnLihatHasil.Width, Math.Max(0, (pnlGreeting.ClientSize.Height - _btnLihatHasil.Height) \ 2))
+        FormHelper.SyncStatCardContainerHeight(tblStats, tblMain, 0)
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridPengampuan, _colMinWidths)
     End Sub
+
+    Private ReadOnly _colMinWidths As New Dictionary(Of String, Integer) From {
+        {"colMatkul", 180},
+        {"colKelas", 68},
+        {"colResponden", 88},
+        {"colSkor", 112},
+        {"colStatus", 128},
+        {"colAksi", 106}
+    }
 
     Private Sub SetupGridColumns()
         gridPengampuan.Columns.Clear()
@@ -54,9 +67,9 @@ Public Class DasborDosenPage
 
         gridPengampuan.Columns("colMatkul").FillWeight = 30
         gridPengampuan.Columns("colKelas").FillWeight = 11
-        gridPengampuan.Columns("colResponden").FillWeight = 16
+        gridPengampuan.Columns("colResponden").FillWeight = 15
         gridPengampuan.Columns("colSkor").FillWeight = 16
-        gridPengampuan.Columns("colStatus").FillWeight = 14
+        gridPengampuan.Columns("colStatus").FillWeight = 15
         gridPengampuan.Columns("colAksi").FillWeight = 13
 
         gridPengampuan.Columns("colKelas").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
@@ -65,10 +78,10 @@ Public Class DasborDosenPage
         gridPengampuan.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
         GridHelper.StyleModernAccountGrid(gridPengampuan)
-        gridPengampuan.RowTemplate.Height = RoundedHelper.Px(gridPengampuan, 52)
         GridHelper.AttachTwoLineCell(gridPengampuan, "colMatkul", "colSkor")
         GridHelper.AttachDotStatusPills(gridPengampuan, "colStatus")
         GridHelper.AttachPillActionButton(gridPengampuan, "colAksi")
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridPengampuan, _colMinWidths)
     End Sub
 
 #End Region

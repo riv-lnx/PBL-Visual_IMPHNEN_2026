@@ -214,14 +214,19 @@ Public Class FormGrafikFuzzy
     End Sub
 
     Private Sub LayoutHeaderFooter()
-        If pnlHeader IsNot Nothing AndAlso btnClose IsNot Nothing Then
-            btnClose.Location = New Point(pnlHeader.ClientSize.Width - btnClose.Width - 18, 18)
-            Dim textMaxW As Integer = Math.Max(120, btnClose.Left - 48)
-            If lblTitle IsNot Nothing Then lblTitle.Width = textMaxW
-            If lblSubtitle IsNot Nothing Then lblSubtitle.Width = textMaxW
+        FormHelper.LayoutModalHeader(pnlHeader, pnlAccent, lblTitle, lblSubtitle, btnClose)
+        If tblCharts IsNot Nothing AndAlso tblCharts.RowStyles.Count >= 3 Then
+            tblCharts.RowStyles(0).Height = CSng(RoundedHelper.Px(Me, 238))
+            tblCharts.RowStyles(1).Height = CSng(RoundedHelper.Px(Me, 238))
+            tblCharts.RowStyles(2).Height = CSng(RoundedHelper.Px(Me, 254))
         End If
         If pnlFooter IsNot Nothing AndAlso btnTutup IsNot Nothing Then
-            btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - 22, 12)
+            Dim fH As Integer = Math.Max(RoundedHelper.Px(Me, 56), btnTutup.Height + RoundedHelper.Px(Me, 20))
+            If pnlFooter.Height <> fH Then pnlFooter.Height = fH
+            btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - RoundedHelper.Px(Me, 20), (pnlFooter.ClientSize.Height - btnTutup.Height) \ 2)
+            If lblFooterInfo IsNot Nothing Then
+                lblFooterInfo.Location = New Point(RoundedHelper.Px(Me, 20), (pnlFooter.ClientSize.Height - lblFooterInfo.Height) \ 2)
+            End If
         End If
     End Sub
 

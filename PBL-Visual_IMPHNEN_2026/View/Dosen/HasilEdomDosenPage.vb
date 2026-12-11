@@ -30,6 +30,20 @@ Public Class HasilEdomDosenPage
         SetupGridColumns()
     End Sub
 
+    Private ReadOnly _colMinWidths As New Dictionary(Of String, Integer) From {
+        {"colMatkulKelas", 136},
+        {"colPedagogik", 64},
+        {"colProfesional", 64},
+        {"colKepribadian", 64},
+        {"colSosial", 58},
+        {"colNilaiRataRata", 68},
+        {"colNilaiEdom", 74},
+        {"colJumlahMhs", 62},
+        {"colStatus", 104},
+        {"colGrafik", 72},
+        {"colDetail", 68}
+    }
+
     Private Sub SetupGridColumns()
         gridHasil.Columns.Clear()
         gridHasil.Columns.Add("colMatkulKelas", "MATA KULIAH & KELAS")
@@ -37,27 +51,28 @@ Public Class HasilEdomDosenPage
         gridHasil.Columns.Add("colProfesional", "PROFESIONAL")
         gridHasil.Columns.Add("colKepribadian", "KEPRIBADIAN")
         gridHasil.Columns.Add("colSosial", "SOSIAL")
-        gridHasil.Columns.Add("colNilaiRataRata", "NILAI RATA-RATA")
+        gridHasil.Columns.Add("colNilaiRataRata", "RATA-RATA")
         gridHasil.Columns.Add("colNilaiEdom", "NILAI EDOM")
-        gridHasil.Columns.Add("colJumlahMhs", "RESPONDEN")
+        gridHasil.Columns.Add("colJumlahMhs", "RESP.")
         gridHasil.Columns.Add("colStatus", "STATUS")
-        gridHasil.Columns.Add("colGrafik", "GRAFIK FUZZY")
+        gridHasil.Columns.Add("colGrafik", "GRAFIK")
         gridHasil.Columns.Add("colDetail", "DETAIL")
 
         gridHasil.Columns("colMatkulKelas").FillWeight = 18
-        gridHasil.Columns("colPedagogik").FillWeight = 8
-        gridHasil.Columns("colProfesional").FillWeight = 8
-        gridHasil.Columns("colKepribadian").FillWeight = 8
+        gridHasil.Columns("colPedagogik").FillWeight = 7.5F
+        gridHasil.Columns("colProfesional").FillWeight = 7.5F
+        gridHasil.Columns("colKepribadian").FillWeight = 7.5F
         gridHasil.Columns("colSosial").FillWeight = 7
-        gridHasil.Columns("colNilaiRataRata").FillWeight = 9
+        gridHasil.Columns("colNilaiRataRata").FillWeight = 8
         gridHasil.Columns("colNilaiEdom").FillWeight = 9
-        gridHasil.Columns("colJumlahMhs").FillWeight = 8
-        gridHasil.Columns("colStatus").FillWeight = 9
+        gridHasil.Columns("colJumlahMhs").FillWeight = 7
+        gridHasil.Columns("colStatus").FillWeight = 12.5F
         gridHasil.Columns("colGrafik").FillWeight = 8
         gridHasil.Columns("colDetail").FillWeight = 8
 
         For Each colName As String In {"colNilaiRataRata", "colJumlahMhs", "colStatus", "colGrafik", "colDetail"}
             gridHasil.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+            gridHasil.Columns(colName).HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
         GridHelper.StyleModernAccountGrid(gridHasil)
@@ -65,6 +80,7 @@ Public Class HasilEdomDosenPage
         GridHelper.AttachDotStatusPills(gridHasil, "colStatus")
         GridHelper.AttachGrafikButton(gridHasil, "colGrafik")
         GridHelper.AttachLihatButton(gridHasil, "colDetail")
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridHasil, _colMinWidths)
     End Sub
 
 #End Region
@@ -105,10 +121,13 @@ Public Class HasilEdomDosenPage
     Private Sub LayoutTopHeaderButtons()
         If pnlTopHeader Is Nothing OrElse btnRefresh Is Nothing OrElse btnEkspor Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlTopHeader.ClientSize.Width
-        Dim gap As Integer = 10
-        Dim y As Integer = 10
+        Dim gap As Integer = RoundedHelper.Px(Me, 10)
+        Dim rightReserve As Integer = btnRefresh.Width + gap + btnEkspor.Width + gap
+        FormHelper.LayoutPageHeader(pnlTopHeader, lblPageHeading, lblPageDesc, rightReserve)
+        Dim y As Integer = Math.Max(0, (pnlTopHeader.ClientSize.Height - btnRefresh.Height) \ 2)
         btnRefresh.Location = New Point(w - btnRefresh.Width, y)
         btnEkspor.Location = New Point(btnRefresh.Left - gap - btnEkspor.Width, y)
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridHasil, _colMinWidths)
     End Sub
 
     Private Sub pnlTopHeader_Resize(sender As Object, e As EventArgs) Handles pnlTopHeader.Resize

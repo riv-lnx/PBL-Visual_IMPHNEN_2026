@@ -56,8 +56,8 @@ Public Class FormDetailHasilEdomMatkulDosen
         End If
 
         Dim screenArea = Screen.FromControl(Me).WorkingArea
-        Dim targetW = Math.Min(1320, Math.Max(1060, CInt(screenArea.Width * 0.88)))
-        Dim targetH = Math.Min(820, Math.Max(660, CInt(screenArea.Height * 0.85)))
+        Dim targetW = Math.Min(screenArea.Width - 24, Math.Min(1320, Math.Max(880, CInt(screenArea.Width * 0.88))))
+        Dim targetH = Math.Min(screenArea.Height - 24, Math.Min(820, Math.Max(560, CInt(screenArea.Height * 0.86))))
         Me.Size = New Size(targetW, targetH)
         Me.CenterToScreen()
 
@@ -74,6 +74,8 @@ Public Class FormDetailHasilEdomMatkulDosen
             lblStatusBadge.BackColor = Color.FromArgb(254, 243, 199)
             lblStatusBadge.ForeColor = Color.FromArgb(180, 83, 9)
         End If
+
+        ApplyResponsiveLayout()
 
         Dim persen As Double = If(_pengampuan.JumlahPeserta > 0, (_pengampuan.JumlahResponden / CDbl(_pengampuan.JumlahPeserta)) * 100.0, 0.0)
         statResponden.Value = _pengampuan.JumlahResponden & " / " & _pengampuan.JumlahPeserta & " Mhs"
@@ -250,6 +252,30 @@ Public Class FormDetailHasilEdomMatkulDosen
         Next
         Return If(String.IsNullOrWhiteSpace(s), "EDOM", s)
     End Function
+
+    Protected Overrides Sub OnResize(e As EventArgs)
+        MyBase.OnResize(e)
+        ApplyResponsiveLayout()
+    End Sub
+
+    Private Sub ApplyResponsiveLayout()
+        If pnlHeader Is Nothing OrElse lblTitle Is Nothing Then Return
+        FormHelper.LayoutModalHeader(pnlHeader, pnlAccent, lblTitle, lblSubtitle, btnClose, lblStatusBadge)
+        FormHelper.SyncStatCardContainerHeight(tblStats)
+        If pnlFooter IsNot Nothing AndAlso btnTutup IsNot Nothing Then
+            Dim fH As Integer = Math.Max(RoundedHelper.Px(Me, 60), btnTutup.Height + RoundedHelper.Px(Me, 22))
+            If pnlFooter.Height <> fH Then pnlFooter.Height = fH
+            Dim padR As Integer = RoundedHelper.Px(Me, 20)
+            Dim gap As Integer = RoundedHelper.Px(Me, 10)
+            btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - padR, (pnlFooter.ClientSize.Height - btnTutup.Height) \ 2)
+            If btnEkspor IsNot Nothing Then
+                btnEkspor.Location = New Point(btnTutup.Left - gap - btnEkspor.Width, (pnlFooter.ClientSize.Height - btnEkspor.Height) \ 2)
+            End If
+            If lblInfoGrid IsNot Nothing Then
+                lblInfoGrid.Location = New Point(padR, (pnlFooter.ClientSize.Height - lblInfoGrid.Height) \ 2)
+            End If
+        End If
+    End Sub
 
     Private Sub btnTutup_Click(sender As Object, e As EventArgs) Handles btnTutup.Click
         Close()

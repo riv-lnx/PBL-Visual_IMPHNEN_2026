@@ -89,16 +89,19 @@ Public Class FormDetailAkun
         ShowInTaskbar = False
         KeyPreview = True
         BackColor = Color.White
-        ClientSize = New Size(formWidth, formHeight)
+        Dim screenArea = Screen.FromControl(Me).WorkingArea
+        Dim safeW As Integer = Math.Min(screenArea.Width - 24, RoundedHelper.Px(Me, formWidth))
+        Dim safeH As Integer = Math.Min(screenArea.Height - 24, RoundedHelper.Px(Me, formHeight))
+        ClientSize = New Size(safeW, safeH)
         Font = New Font("Segoe UI", 9.25F)
         Padding = New Padding(1)
         DoubleBuffered = True
 
-        Dim innerW As Integer = formWidth - 2
+        Dim innerW As Integer = safeW - 2
 
-        ' Header (dengan Width di-set sejak awal agar posisi btnClose akurat!)
+        ' Header
         Dim pnlHeader As New Panel() With {
-            .Size = New Size(innerW, 68),
+            .Size = New Size(innerW, RoundedHelper.Px(Me, 72)),
             .Dock = DockStyle.Top,
             .BackColor = Color.White
         }
@@ -159,12 +162,15 @@ Public Class FormDetailAkun
         pnlHeader.Controls.Add(lblJudul)
         pnlHeader.Controls.Add(accentBar)
         pnlHeader.Controls.Add(lineHeader)
+        FormHelper.LayoutModalHeader(pnlHeader, accentBar, lblJudul, lblSub, btnClose)
+        AddHandler pnlHeader.Resize, Sub() FormHelper.LayoutModalHeader(pnlHeader, accentBar, lblJudul, lblSub, btnClose)
 
-        ' Body container
+        ' Body container (AutoScroll agar aman di layar 1366x768 pada DPI 150%)
         _pnlBody = New Panel() With {
             .Dock = DockStyle.Fill,
+            .AutoScroll = True,
             .BackColor = Color.FromArgb(244, 246, 250),
-            .Padding = New Padding(22, 16, 22, 18)
+            .Padding = New Padding(RoundedHelper.Px(Me, 20), RoundedHelper.Px(Me, 14), RoundedHelper.Px(Me, 20), RoundedHelper.Px(Me, 16))
         }
 
         Controls.Add(_pnlBody)

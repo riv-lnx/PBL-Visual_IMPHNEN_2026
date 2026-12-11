@@ -13,6 +13,13 @@ Public Class DasborMahasiswaPage
         cardList.Controls.Remove(paginationBar)
     End Sub
 
+    Private ReadOnly _colMinWidths As New Dictionary(Of String, Integer) From {
+        {"colDosenMatkul", 220},
+        {"colKodeKelas", 120},
+        {"colStatus", 120},
+        {"colAksi", 112}
+    }
+
     Private Sub SetupGridColumns()
         gridTugas.Columns.Clear()
         gridTugas.Columns.Add("colDosenMatkul", "DOSEN & MATA KULIAH")
@@ -29,10 +36,10 @@ Public Class DasborMahasiswaPage
         gridTugas.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
         GridHelper.StyleModernAccountGrid(gridTugas)
-        gridTugas.RowTemplate.Height = RoundedHelper.Px(gridTugas, 52)
         GridHelper.AttachTwoLineCell(gridTugas, "colDosenMatkul", "colKodeKelas")
         GridHelper.AttachDotStatusPills(gridTugas, "colStatus")
         GridHelper.AttachPillActionButton(gridTugas, "colAksi")
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridTugas, _colMinWidths)
     End Sub
 
     Public Overrides ReadOnly Property PageTitle As String
@@ -94,11 +101,16 @@ Public Class DasborMahasiswaPage
     Private Sub LayoutGreetingHeader()
         If pnlGreeting Is Nothing OrElse btnIsiSekarang Is Nothing OrElse cardPeriodeBadge Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlGreeting.ClientSize.Width
-        Dim gap As Integer = 10
-        btnIsiSekarang.Location = New Point(w - btnIsiSekarang.Width, 8)
+        Dim gap As Integer = RoundedHelper.Px(Me, 10)
+        Dim rightReserve As Integer = btnIsiSekarang.Width + If(cardPeriodeBadge.Visible, gap + cardPeriodeBadge.Width, 0) + gap
+        FormHelper.LayoutPageHeader(pnlGreeting, lblGreeting, lblGreetSub, rightReserve)
+        Dim btnY As Integer = Math.Max(0, (pnlGreeting.ClientSize.Height - btnIsiSekarang.Height) \ 2)
+        btnIsiSekarang.Location = New Point(w - btnIsiSekarang.Width, btnY)
         If cardPeriodeBadge.Visible Then
-            cardPeriodeBadge.Location = New Point(btnIsiSekarang.Left - gap - cardPeriodeBadge.Width, 8)
+            cardPeriodeBadge.Location = New Point(btnIsiSekarang.Left - gap - cardPeriodeBadge.Width, btnY)
         End If
+        FormHelper.SyncStatCardContainerHeight(tblStats, tblMain, 0)
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridTugas, _colMinWidths)
     End Sub
 
     Private Sub pnlGreeting_Resize(sender As Object, e As EventArgs) Handles pnlGreeting.Resize

@@ -21,6 +21,14 @@ Public Class DasborAdminPage
         SetupGridColumns()
     End Sub
 
+    Private ReadOnly _colMinWidths As New Dictionary(Of String, Integer) From {
+        {"colDosenMatkul", 200},
+        {"colKelas", 76},
+        {"colRasio", 104},
+        {"colStatus", 136},
+        {"colAksi", 112}
+    }
+
     Private Sub SetupGridColumns()
         gridMonitoring.Columns.Clear()
         gridMonitoring.Columns.Add("colDosenMatkul", "DOSEN & MATA KULIAH")
@@ -41,10 +49,10 @@ Public Class DasborAdminPage
         gridMonitoring.Columns("colAksi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
         GridHelper.StyleModernAccountGrid(gridMonitoring)
-        gridMonitoring.RowTemplate.Height = RoundedHelper.Px(gridMonitoring, 52)
         GridHelper.AttachTwoLineCell(gridMonitoring, "colDosenMatkul")
         GridHelper.AttachDotStatusPills(gridMonitoring, "colStatus")
         GridHelper.AttachPillActionButton(gridMonitoring, "colAksi")
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridMonitoring, _colMinWidths)
     End Sub
 
 #End Region
@@ -125,9 +133,14 @@ Public Class DasborAdminPage
     Private Sub LayoutGreetingHeader()
         If pnlGreeting Is Nothing OrElse btnAturPeriode Is Nothing OrElse cardPeriodeBadge Is Nothing OrElse pnlGreeting.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlGreeting.ClientSize.Width
-        Dim gap As Integer = 10
-        btnAturPeriode.Location = New Point(w - btnAturPeriode.Width, 6)
-        cardPeriodeBadge.Location = New Point(btnAturPeriode.Left - gap - cardPeriodeBadge.Width, 6)
+        Dim gap As Integer = RoundedHelper.Px(Me, 10)
+        Dim rightReserve As Integer = btnAturPeriode.Width + If(cardPeriodeBadge.Visible, gap + cardPeriodeBadge.Width, 0) + gap
+        FormHelper.LayoutPageHeader(pnlGreeting, lblGreeting, lblGreetSub, rightReserve)
+        Dim btnY As Integer = Math.Max(0, (pnlGreeting.ClientSize.Height - btnAturPeriode.Height) \ 2)
+        btnAturPeriode.Location = New Point(w - btnAturPeriode.Width, btnY)
+        cardPeriodeBadge.Location = New Point(btnAturPeriode.Left - gap - cardPeriodeBadge.Width, btnY)
+        FormHelper.SyncStatCardContainerHeight(tblStats, tblMain, 0)
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridMonitoring, _colMinWidths)
     End Sub
 
     Private Sub pnlGreeting_Resize(sender As Object, e As EventArgs) Handles pnlGreeting.Resize

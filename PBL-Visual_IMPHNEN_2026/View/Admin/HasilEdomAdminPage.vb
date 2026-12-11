@@ -24,6 +24,16 @@ Public Class HasilEdomAdminPage
         SetupGridColumns()
     End Sub
 
+    Private ReadOnly _colMinWidths As New Dictionary(Of String, Integer) From {
+        {"colDosenNip", 180},
+        {"colJurusan", 150},
+        {"colPengampuan", 110},
+        {"colStatusIsi", 118},
+        {"colStatusKirim", 118},
+        {"colSkor", 120},
+        {"colDetail", 76}
+    }
+
     Private Sub SetupGridColumns()
         gridHasil.Columns.Clear()
         gridHasil.Columns.Add("colDosenNip", "DOSEN & NIP")
@@ -31,16 +41,16 @@ Public Class HasilEdomAdminPage
         gridHasil.Columns.Add("colPengampuan", "KELAS & RESPONDEN")
         gridHasil.Columns.Add("colStatusIsi", "STATUS EDOM")
         gridHasil.Columns.Add("colStatusKirim", "PUBLIKASI")
-        gridHasil.Columns.Add("colSkor", "HASIL FUZZY PER PENGAMPUAN")
+        gridHasil.Columns.Add("colSkor", "HASIL FUZZY")
         gridHasil.Columns.Add("colDetail", "DETAIL")
 
         gridHasil.Columns("colDosenNip").FillWeight = 23
-        gridHasil.Columns("colJurusan").FillWeight = 20
+        gridHasil.Columns("colJurusan").FillWeight = 19
         gridHasil.Columns("colPengampuan").FillWeight = 13
         gridHasil.Columns("colStatusIsi").FillWeight = 13
-        gridHasil.Columns("colStatusKirim").FillWeight = 12
-        gridHasil.Columns("colSkor").FillWeight = 14
-        gridHasil.Columns("colDetail").FillWeight = 9
+        gridHasil.Columns("colStatusKirim").FillWeight = 13
+        gridHasil.Columns("colSkor").FillWeight = 11
+        gridHasil.Columns("colDetail").FillWeight = 8
 
         gridHasil.Columns("colStatusIsi").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         gridHasil.Columns("colStatusKirim").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
@@ -50,6 +60,7 @@ Public Class HasilEdomAdminPage
         GridHelper.AttachTwoLineCell(gridHasil, "colDosenNip", "colJurusan", "colPengampuan", "colSkor")
         GridHelper.AttachDotStatusPills(gridHasil, "colStatusIsi", "colStatusKirim")
         GridHelper.AttachLihatButton(gridHasil, "colDetail")
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridHasil, _colMinWidths)
     End Sub
 
 #End Region
@@ -76,10 +87,14 @@ Public Class HasilEdomAdminPage
     Private Sub LayoutTopHeaderButtons()
         If pnlTopHeader Is Nothing OrElse btnRefresh Is Nothing OrElse btnHitungFuzzy Is Nothing OrElse pnlTopHeader.ClientSize.Width <= 0 Then Return
         Dim w As Integer = pnlTopHeader.ClientSize.Width
-        Dim gap As Integer = 10
-        Dim y As Integer = 10
+        Dim gap As Integer = RoundedHelper.Px(Me, 10)
+        Dim rightReserve As Integer = btnRefresh.Width + If(btnHitungFuzzy.Visible, gap + btnHitungFuzzy.Width, 0) + gap
+        FormHelper.LayoutPageHeader(pnlTopHeader, lblPageHeading, lblPageDesc, rightReserve)
+        Dim y As Integer = Math.Max(0, (pnlTopHeader.ClientSize.Height - btnRefresh.Height) \ 2)
         btnRefresh.Location = New Point(w - btnRefresh.Width, y)
         btnHitungFuzzy.Location = New Point(btnRefresh.Left - gap - btnHitungFuzzy.Width, y)
+        FormHelper.SyncStatCardContainerHeight(tblStats)
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridHasil, _colMinWidths)
     End Sub
 
     Private Sub pnlTopHeader_Resize(sender As Object, e As EventArgs) Handles pnlTopHeader.Resize
