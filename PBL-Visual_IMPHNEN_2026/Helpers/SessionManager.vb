@@ -1,4 +1,4 @@
-﻿''' <summary>
+''' <summary>
 ''' Pengelola sesi pengguna aplikasi berbasis UserModel dan AppSession.
 ''' </summary>
 Public Class SessionManager
