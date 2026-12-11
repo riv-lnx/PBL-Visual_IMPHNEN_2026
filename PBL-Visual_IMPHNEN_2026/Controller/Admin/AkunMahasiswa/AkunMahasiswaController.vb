@@ -39,8 +39,11 @@ Public Class AkunMahasiswaController
 
         ' 1. Validasi Input
         If String.IsNullOrWhiteSpace(m.Nim) Then Return OperationResult.Fail("NIM wajib diisi.")
-        If m.Nim.Trim().Length < 5 Then Return OperationResult.Fail("NIM minimal 5 karakter.")
+        Dim nimTrim As String = m.Nim.Trim()
+        If nimTrim.Length < 5 OrElse nimTrim.Length > 25 Then Return OperationResult.Fail("NIM harus antara 5 sampai 25 karakter.")
+        If Not nimTrim.All(AddressOf Char.IsDigit) Then Return OperationResult.Fail("NIM hanya boleh berisi angka.")
         If String.IsNullOrWhiteSpace(m.Nama) Then Return OperationResult.Fail("Nama mahasiswa wajib diisi.")
+        If m.Nama.Trim().Length > 120 Then Return OperationResult.Fail("Nama mahasiswa maksimal 120 karakter.")
         If m.ProgramStudiId <= 0 Then Return OperationResult.Fail("Pilih Program Studi terlebih dahulu.")
 
         If isNew AndAlso String.IsNullOrWhiteSpace(m.Password) Then
@@ -51,18 +54,19 @@ Public Class AkunMahasiswaController
             If String.IsNullOrWhiteSpace(m.Password) Then Return OperationResult.Fail("Password akun wajib diisi untuk mahasiswa baru.")
             If m.Password.Length < 6 Then Return OperationResult.Fail("Password minimal 6 karakter.")
         Else
-            If Not String.IsNullOrEmpty(m.Password) AndAlso m.Password.Length < 6 Then
-                Return OperationResult.Fail("Password baru minimal 6 karakter.")
+            If Not String.IsNullOrEmpty(m.Password) Then
+                If String.IsNullOrWhiteSpace(m.Password) Then Return OperationResult.Fail("Password baru tidak boleh hanya berisi spasi.")
+                If m.Password.Length < 6 Then Return OperationResult.Fail("Password baru minimal 6 karakter.")
             End If
         End If
 
         ' 2. Cek duplikasi NIM, Username, dan Email via Model
         Try
-            If MahasiswaModel.CheckNimExists(m.Nim.Trim(), If(isNew, 0, m.MahasiswaId)) Then
-                Return OperationResult.Fail("NIM '" & m.Nim.Trim() & "' sudah terdaftar untuk mahasiswa lain.")
+            If MahasiswaModel.CheckNimExists(nimTrim, If(isNew, 0, m.MahasiswaId)) Then
+                Return OperationResult.Fail("NIM '" & nimTrim & "' sudah terdaftar untuk mahasiswa lain.")
             End If
-            If isNew AndAlso AkunModel.CheckUsernameExists(m.Nim.Trim(), 0) Then
-                Return OperationResult.Fail("Username '" & m.Nim.Trim() & "' sudah terdaftar pada sistem.")
+            If AkunModel.CheckUsernameExists(nimTrim, If(isNew, 0, m.AkunId)) Then
+                Return OperationResult.Fail("Username '" & nimTrim & "' sudah terdaftar pada sistem.")
             End If
             If Not String.IsNullOrWhiteSpace(m.Email) AndAlso AkunModel.CheckEmailExists(m.Email.Trim(), If(isNew, 0, m.AkunId)) Then
                 Return OperationResult.Fail("Email '" & m.Email.Trim() & "' sudah terdaftar pada sistem.")
@@ -80,15 +84,21 @@ Public Class AkunMahasiswaController
         Try
             If isNew Then
                 Dim hashPass As String = PasswordHelper.HashPassword(m.Password)
-                Dim akunId As Long = AkunModel.Insert(m.Nim.Trim(), m.Email, hashPass, "mahasiswa", m.StatusAkun)
+                Dim akunId As Long = AkunModel.Insert(nimTrim, m.Email, hashPass, "mahasiswa", m.StatusAkun)
+                Try
+                    MahasiswaModel.Insert(akunId, nimTrim, m.Nama.Trim(), m.ProgramStudiId, m.KelasId, m.Angkatan, m.StatusMahasiswa)
+                Catch
+                    ' Rollback akun jika pembuatan profil mahasiswa gagal agar tidak meninggalkan akun yatim
+                    Try : AkunModel.Delete(akunId) : Catch : End Try
+                    Throw
+                End Try
                 PasswordHelper.CacheSessionPassword(akunId, m.Password)
-                MahasiswaModel.Insert(akunId, m.Nim.Trim(), m.Nama.Trim(), m.ProgramStudiId, m.KelasId, m.Angkatan, m.StatusMahasiswa)
-                Return OperationResult.Ok("Akun mahasiswa " & m.Nama.Trim() & " (" & m.Nim.Trim() & ") berhasil ditambahkan.")
+                Return OperationResult.Ok("Akun mahasiswa " & m.Nama.Trim() & " (" & nimTrim & ") berhasil ditambahkan.")
             Else
                 Dim hashPass As String = If(Not String.IsNullOrEmpty(m.Password), PasswordHelper.HashPassword(m.Password), "")
-                AkunModel.Update(m.AkunId, m.Nim.Trim(), m.Email, m.StatusAkun, hashPass)
+                AkunModel.Update(m.AkunId, nimTrim, m.Email, m.StatusAkun, hashPass)
                 If Not String.IsNullOrEmpty(m.Password) Then PasswordHelper.CacheSessionPassword(m.AkunId, m.Password)
-                MahasiswaModel.Update(m.MahasiswaId, m.Nim.Trim(), m.Nama.Trim(), m.ProgramStudiId, m.KelasId, m.Angkatan, m.StatusMahasiswa)
+                MahasiswaModel.Update(m.MahasiswaId, nimTrim, m.Nama.Trim(), m.ProgramStudiId, m.KelasId, m.Angkatan, m.StatusMahasiswa)
                 Return OperationResult.Ok("Data mahasiswa " & m.Nama.Trim() & " berhasil diperbarui.")
             End If
         Catch ex As Exception
@@ -100,7 +110,9 @@ Public Class AkunMahasiswaController
         If mahasiswaId <= 0 OrElse akunId <= 0 Then Return OperationResult.Fail("ID mahasiswa tidak valid.")
 
         Try
-            AkunModel.Delete(akunId)
+            If Not AkunModel.Delete(akunId) Then
+                Return OperationResult.Fail("Akun mahasiswa tidak ditemukan atau sudah dihapus.")
+            End If
             Return OperationResult.Ok("Mahasiswa beserta akun login-nya berhasil dihapus.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Hapus mahasiswa"))
@@ -109,10 +121,14 @@ Public Class AkunMahasiswaController
 
     Public Shared Function ToggleStatusMahasiswa(mahasiswaId As Long, akunId As Long, statusBaru As String) As OperationResult
         If mahasiswaId <= 0 OrElse akunId <= 0 Then Return OperationResult.Fail("ID mahasiswa tidak valid.")
+        Dim statusNorm As String = If(statusBaru, "").Trim().ToLower()
+        If statusNorm = "" Then Return OperationResult.Fail("Status akun tidak valid.")
 
         Try
-            AkunModel.UpdateStatus(akunId, statusBaru)
-            Return OperationResult.Ok("Status akun mahasiswa berhasil diubah menjadi " & statusBaru.ToLower() & ".")
+            If Not AkunModel.UpdateStatus(akunId, statusNorm) Then
+                Return OperationResult.Fail("Akun mahasiswa tidak ditemukan.")
+            End If
+            Return OperationResult.Ok("Status akun mahasiswa berhasil diubah menjadi " & statusNorm & ".")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Ubah status mahasiswa"))
         End Try

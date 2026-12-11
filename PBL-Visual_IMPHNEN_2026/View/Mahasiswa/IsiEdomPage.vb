@@ -20,12 +20,16 @@ Public Class IsiEdomPage
 
     Private _currentKompIndex As Integer = 0
     Private _txtKomentar As TextBox
+    Private _komentarDraft As String = ""
     Private _lblKompBadge As Label
     Private _pendingId As Long = 0
     Private _total As Integer = 0
     Private _locked As Boolean = False
     Private _loading As Boolean = False
-    Private _inFocusForm As Boolean = False
+    Private _isSubmitting As Boolean = False
+    Private Shared ReadOnly _stepFontBold As New Font("Segoe UI", 8.5F, FontStyle.Bold)
+    Private Shared ReadOnly _stepFontRegular As New Font("Segoe UI", 8.5F, FontStyle.Regular)
+    Private Shared ReadOnly _badgeKodeFont As New Font("Segoe UI", 8.0F, FontStyle.Bold)
 
     ' === VIEW 1: DAFTAR DOSEN ===
     Private pnlListView As Panel
@@ -400,8 +404,8 @@ Public Class IsiEdomPage
 #Region "View 1: Daftar Dosen & Mata Kuliah (Web Card Grid)"
 
     Private Sub TampilkanDaftarDosen()
-        _inFocusForm = False
         _current = Nothing
+        _komentarDraft = ""
         SetFocusMode(False)
 
         pnlFocusView.Visible = False
@@ -502,13 +506,13 @@ Public Class IsiEdomPage
             .BorderThickness = 1,
             .CornerRadius = 6,
             .ShowShadow = False,
-            .Size = New Size(Math.Max(66, TextRenderer.MeasureText(kodeText, New Font("Segoe UI", 8.0F, FontStyle.Bold)).Width + 18), 24),
+            .Size = New Size(Math.Max(66, TextRenderer.MeasureText(kodeText, _badgeKodeFont).Width + 18), 24),
             .Location = New Point(20, 16)
         }
         badgeKode.Controls.Add(New Label With {
             .Dock = DockStyle.Fill,
             .Text = kodeText,
-            .Font = New Font("Segoe UI", 8.0F, FontStyle.Bold),
+            .Font = _badgeKodeFont,
             .ForeColor = AppTheme.Primary,
             .TextAlign = ContentAlignment.MiddleCenter,
             .UseMnemonic = False
@@ -662,10 +666,10 @@ Public Class IsiEdomPage
         If t Is Nothing Then Return
 
         _loading = True
-        _inFocusForm = True
         _current = t
         _locked = (t.Status = "selesai")
         _pilihan = IsiEdomController.GetJawaban(t.PengampuanId)
+        _komentarDraft = IsiEdomController.GetKomentar(t.PengampuanId)
 
         ' Masuk Mode Fokus penuh (sembunyikan Top Navbar agar header fokus tampil bersih seperti referensi)
         SetFocusMode(True)
@@ -756,7 +760,11 @@ Public Class IsiEdomPage
 
     Private Sub BangunStepTabs()
         flpTabs.SuspendLayout()
-        flpTabs.Controls.Clear()
+        For i As Integer = flpTabs.Controls.Count - 1 To 0 Step -1
+            Dim oldCtrl = flpTabs.Controls(i)
+            flpTabs.Controls.RemoveAt(i)
+            oldCtrl.Dispose()
+        Next
         _stepButtons.Clear()
 
         For i As Integer = 0 To _instrumen.Count - 1
@@ -764,7 +772,7 @@ Public Class IsiEdomPage
             Dim btn As New Button With {
                 .Height = 34,
                 .FlatStyle = FlatStyle.Flat,
-                .Font = New Font("Segoe UI", 8.5F, FontStyle.Regular),
+                .Font = _stepFontRegular,
                 .Cursor = Cursors.Hand,
                 .Margin = New Padding(0, 0, 8, 0),
                 .Tag = stepIdx,
@@ -774,7 +782,7 @@ Public Class IsiEdomPage
             btn.FlatAppearance.BorderSize = 1
 
             AddHandler btn.Click, Sub()
-                                      If _currentKompIndex = stepIdx Then Return
+                                      If _isSubmitting OrElse _currentKompIndex = stepIdx Then Return
                                       ' Pengisian harus berurut: boleh mundur, tidak boleh melompati kompetensi yang belum lengkap
                                       If Not _locked AndAlso stepIdx > _currentKompIndex Then
                                           For prevIdx As Integer = 0 To stepIdx - 1
@@ -815,19 +823,19 @@ Public Class IsiEdomPage
                 btn.Text = labelText
                 btn.BackColor = Color.FromArgb(238, 245, 255)
                 btn.ForeColor = AppTheme.Primary
-                btn.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+                btn.Font = _stepFontBold
                 btn.FlatAppearance.BorderColor = AppTheme.Primary
             ElseIf selesai Then
                 btn.Text = "✓ " & labelText
                 btn.BackColor = Color.FromArgb(240, 253, 244)
                 btn.ForeColor = Color.FromArgb(21, 128, 61)
-                btn.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+                btn.Font = _stepFontBold
                 btn.FlatAppearance.BorderColor = Color.FromArgb(134, 239, 172)
             Else
                 btn.Text = labelText
                 btn.BackColor = Color.White
                 btn.ForeColor = Color.FromArgb(71, 85, 105)
-                btn.Font = New Font("Segoe UI", 8.5F, FontStyle.Regular)
+                btn.Font = _stepFontRegular
                 btn.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240)
             End If
 
@@ -865,7 +873,7 @@ Public Class IsiEdomPage
 
         ' 4. Jika kompetensi terakhir -> Kartu Saran/Kritik Konstruktif
         If _currentKompIndex = _instrumen.Count - 1 Then
-            Dim teks As String = If(Not String.IsNullOrEmpty(komentarLama), komentarLama, IsiEdomController.GetKomentar(_current.PengampuanId))
+            Dim teks As String = If(_komentarDraft, "")
             pnlFormColumn.Controls.Add(BuatKartuKomentar(teks))
         End If
 
@@ -1126,6 +1134,11 @@ Public Class IsiEdomPage
             .Text = teks,
             .ReadOnly = _locked
         }
+        AddHandler _txtKomentar.TextChanged, Sub()
+                                                 If Not _loading AndAlso _txtKomentar IsNot Nothing Then
+                                                     _komentarDraft = _txtKomentar.Text
+                                                 End If
+                                             End Sub
 
         card.Controls.AddRange(New Control() {lblTitle, lblSub, _txtKomentar})
         AddHandler card.Resize, Sub()
@@ -1202,7 +1215,7 @@ Public Class IsiEdomPage
     End Sub
 
     Private Sub QuestionCard_RatingSelected(butirId As Long, nilai As Integer)
-        If _loading OrElse _locked Then Return
+        If _loading OrElse _locked OrElse _isSubmitting Then Return
         _pilihan(butirId) = nilai
 
         ' Simpan sementara secara senyap agar aman bila terjadi lag/kendala
@@ -1238,7 +1251,7 @@ Public Class IsiEdomPage
     End Sub
 
     Private Async Sub btnKirim_Click(sender As Object, e As EventArgs)
-        If _current Is Nothing OrElse _locked Then Return
+        If _current Is Nothing OrElse _locked OrElse _isSubmitting Then Return
 
         If _pilihan.Count < _total Then
             Dim kosong = CariButirKosong()
@@ -1266,9 +1279,12 @@ Public Class IsiEdomPage
         Dim snapshotPilihan As New Dictionary(Of Long, Integer)(_pilihan)
         Dim komentarText As String = KomentarSaatIni()
 
+        _isSubmitting = True
         btnKirim.Enabled = False
         btnSebelumnya.Enabled = False
         btnKembali.Enabled = False
+        flpTabs.Enabled = False
+        pnlFormColumn.Enabled = False
         btnKirim.Text = "Mengirim..."
         Cursor = Cursors.WaitCursor
 
@@ -1278,17 +1294,30 @@ Public Class IsiEdomPage
         Catch ex As Exception
             pesan = "Terjadi kesalahan saat mengirim evaluasi: " & ex.Message
         Finally
+            _isSubmitting = False
             If Not IsDisposed Then
                 Cursor = Cursors.Default
                 btnKirim.Text = "✓ Kirim Evaluasi"
                 btnKirim.Enabled = True
                 btnKembali.Enabled = True
+                flpTabs.Enabled = True
+                pnlFormColumn.Enabled = True
             End If
         End Try
 
         If IsDisposed Then Return
 
         If pesan <> "" Then
+            ' Periksa apakah status evaluasi di database sebenarnya sudah berubah menjadi selesai (mis. gagal di tahap Fuzzy)
+            Dim tugasTerbaru = IsiEdomController.GetTugasById(targetPengampuanId)
+            If tugasTerbaru IsNot Nothing AndAlso tugasTerbaru.Status = "selesai" Then
+                _locked = True
+                _current.Status = "selesai"
+                For Each card In _cardByButir.Values
+                    card.IsLocked = True
+                Next
+                If _txtKomentar IsNot Nothing Then _txtKomentar.ReadOnly = True
+            End If
             PerbaruiProgresDanTombol()
             FormHelper.ShowWarning(pesan, "Gagal Mengirim")
             Return
@@ -1380,8 +1409,10 @@ Public Class IsiEdomPage
     End Sub
 
     Private Function KomentarSaatIni() As String
-        If _txtKomentar Is Nothing Then Return ""
-        Return _txtKomentar.Text
+        If _txtKomentar IsNot Nothing AndAlso Not _txtKomentar.IsDisposed Then
+            _komentarDraft = _txtKomentar.Text
+        End If
+        Return If(_komentarDraft, "")
     End Function
 
     Private Function CariButirKosong() As ButirEdomDetailModel

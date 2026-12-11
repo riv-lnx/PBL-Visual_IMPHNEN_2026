@@ -84,20 +84,20 @@ Public Class EmailHelper
         End If
 
         Dim up As String = s.ToUpperInvariant()
-        If up.Contains("TIK") OrElse up.Contains("INFORMATIKA") Then
+        If up = "TIK" OrElse up.Contains("TIK") OrElse up.Contains("INFORMATIKA") Then
             Return "tik"
-        ElseIf up.Contains("TS") OrElse up.Contains("SIPIL") Then
-            Return "ts"
-        ElseIf up.Contains("TM") OrElse up.Contains("MESIN") Then
-            Return "tm"
-        ElseIf up.Contains("TE") OrElse up.Contains("ELEKTRO") Then
-            Return "te"
-        ElseIf up.Contains("AK") OrElse up.Contains("AKUNTANSI") Then
-            Return "ak"
-        ElseIf up.Contains("AN") OrElse up.Contains("ADMINISTRASI") Then
-            Return "an"
-        ElseIf up.Contains("TGP") OrElse up.Contains("GRAFIKA") OrElse up.Contains("PENERBITAN") Then
+        ElseIf up = "TGP" OrElse up.Contains("TGP") OrElse up.Contains("GRAFIKA") OrElse up.Contains("PENERBITAN") Then
             Return "tgp"
+        ElseIf up = "TS" OrElse up.Contains("SIPIL") Then
+            Return "ts"
+        ElseIf up = "TM" OrElse up.Contains("MESIN") Then
+            Return "tm"
+        ElseIf up = "TE" OrElse up.Contains("ELEKTRO") Then
+            Return "te"
+        ElseIf up = "AK" OrElse up.Contains("AKUNTANSI") Then
+            Return "ak"
+        ElseIf up = "AN" OrElse up.Contains("ADMINISTRASI") Then
+            Return "an"
         End If
 
         Dim clean As String = Regex.Replace(s, "[^a-zA-Z0-9]", "").ToLowerInvariant()

@@ -39,8 +39,11 @@ Public Class AkunDosenController
 
         ' 1. Validasi Input
         If String.IsNullOrWhiteSpace(d.Nip) Then Return OperationResult.Fail("NIP wajib diisi.")
-        If d.Nip.Trim().Length < 5 Then Return OperationResult.Fail("NIP minimal 5 karakter.")
+        Dim nipTrim As String = d.Nip.Trim()
+        If nipTrim.Length < 5 OrElse nipTrim.Length > 30 Then Return OperationResult.Fail("NIP harus antara 5 sampai 30 karakter.")
+        If Not nipTrim.All(AddressOf Char.IsDigit) Then Return OperationResult.Fail("NIP hanya boleh berisi angka.")
         If String.IsNullOrWhiteSpace(d.Nama) Then Return OperationResult.Fail("Nama lengkap dosen wajib diisi.")
+        If d.Nama.Trim().Length > 120 Then Return OperationResult.Fail("Nama lengkap dosen maksimal 120 karakter.")
 
         If isNew AndAlso String.IsNullOrWhiteSpace(d.Password) Then
             d.Password = PasswordHelper.GeneratePasswordDosen(10)
@@ -50,18 +53,19 @@ Public Class AkunDosenController
             If String.IsNullOrWhiteSpace(d.Password) Then Return OperationResult.Fail("Password akun wajib diisi untuk dosen baru.")
             If d.Password.Length < 6 Then Return OperationResult.Fail("Password minimal 6 karakter.")
         Else
-            If Not String.IsNullOrEmpty(d.Password) AndAlso d.Password.Length < 6 Then
-                Return OperationResult.Fail("Password baru minimal 6 karakter.")
+            If Not String.IsNullOrEmpty(d.Password) Then
+                If String.IsNullOrWhiteSpace(d.Password) Then Return OperationResult.Fail("Password baru tidak boleh hanya berisi spasi.")
+                If d.Password.Length < 6 Then Return OperationResult.Fail("Password baru minimal 6 karakter.")
             End If
         End If
 
         ' 2. Cek keunikan data via Model
         Try
-            If DosenModel.CheckNipExists(d.Nip.Trim(), If(isNew, 0, d.DosenId)) Then
-                Return OperationResult.Fail("NIP '" & d.Nip.Trim() & "' sudah terdaftar untuk dosen lain.")
+            If DosenModel.CheckNipExists(nipTrim, If(isNew, 0, d.DosenId)) Then
+                Return OperationResult.Fail("NIP '" & nipTrim & "' sudah terdaftar untuk dosen lain.")
             End If
-            If isNew AndAlso AkunModel.CheckUsernameExists(d.Nip.Trim(), 0) Then
-                Return OperationResult.Fail("Username '" & d.Nip.Trim() & "' sudah terdaftar pada sistem.")
+            If AkunModel.CheckUsernameExists(nipTrim, If(isNew, 0, d.AkunId)) Then
+                Return OperationResult.Fail("Username '" & nipTrim & "' sudah terdaftar pada sistem.")
             End If
             If Not String.IsNullOrWhiteSpace(d.Email) AndAlso AkunModel.CheckEmailExists(d.Email.Trim(), If(isNew, 0, d.AkunId)) Then
                 Return OperationResult.Fail("Email '" & d.Email.Trim() & "' sudah terdaftar pada sistem.")
@@ -79,15 +83,21 @@ Public Class AkunDosenController
         Try
             If isNew Then
                 Dim hashPass As String = PasswordHelper.HashPassword(d.Password)
-                Dim akunId As Long = AkunModel.Insert(d.Nip.Trim(), d.Email, hashPass, "dosen", d.StatusAkun)
+                Dim akunId As Long = AkunModel.Insert(nipTrim, d.Email, hashPass, "dosen", d.StatusAkun)
+                Try
+                    DosenModel.Insert(akunId, nipTrim, d.Nama.Trim(), d.JurusanId, d.ProgramStudiId)
+                Catch
+                    ' Rollback akun jika pembuatan profil dosen gagal agar tidak meninggalkan akun yatim
+                    Try : AkunModel.Delete(akunId) : Catch : End Try
+                    Throw
+                End Try
                 PasswordHelper.CacheSessionPassword(akunId, d.Password)
-                DosenModel.Insert(akunId, d.Nip.Trim(), d.Nama.Trim(), d.JurusanId, d.ProgramStudiId)
-                Return OperationResult.Ok("Akun dosen " & d.Nama.Trim() & " (" & d.Nip.Trim() & ") berhasil ditambahkan.")
+                Return OperationResult.Ok("Akun dosen " & d.Nama.Trim() & " (" & nipTrim & ") berhasil ditambahkan.")
             Else
                 Dim hashPass As String = If(Not String.IsNullOrEmpty(d.Password), PasswordHelper.HashPassword(d.Password), "")
-                AkunModel.Update(d.AkunId, d.Nip.Trim(), d.Email, d.StatusAkun, hashPass)
+                AkunModel.Update(d.AkunId, nipTrim, d.Email, d.StatusAkun, hashPass)
                 If Not String.IsNullOrEmpty(d.Password) Then PasswordHelper.CacheSessionPassword(d.AkunId, d.Password)
-                DosenModel.Update(d.DosenId, d.Nip.Trim(), d.Nama.Trim(), d.JurusanId, d.ProgramStudiId)
+                DosenModel.Update(d.DosenId, nipTrim, d.Nama.Trim(), d.JurusanId, d.ProgramStudiId)
                 Return OperationResult.Ok("Data dosen " & d.Nama.Trim() & " berhasil diperbarui.")
             End If
         Catch ex As Exception
@@ -99,7 +109,9 @@ Public Class AkunDosenController
         If dosenId <= 0 OrElse akunId <= 0 Then Return OperationResult.Fail("ID dosen tidak valid.")
 
         Try
-            AkunModel.Delete(akunId)
+            If Not AkunModel.Delete(akunId) Then
+                Return OperationResult.Fail("Akun dosen tidak ditemukan atau sudah dihapus.")
+            End If
             Return OperationResult.Ok("Dosen beserta akun login-nya berhasil dihapus.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Hapus dosen"))
@@ -108,10 +120,14 @@ Public Class AkunDosenController
 
     Public Shared Function ToggleStatusDosen(akunId As Long, statusBaru As String) As OperationResult
         If akunId <= 0 Then Return OperationResult.Fail("ID akun tidak valid.")
+        Dim statusNorm As String = If(statusBaru, "").Trim().ToLower()
+        If statusNorm = "" Then Return OperationResult.Fail("Status akun tidak valid.")
 
         Try
-            AkunModel.UpdateStatus(akunId, statusBaru)
-            Return OperationResult.Ok("Status akun dosen berhasil diubah menjadi " & statusBaru.ToLower() & ".")
+            If Not AkunModel.UpdateStatus(akunId, statusNorm) Then
+                Return OperationResult.Fail("Akun dosen tidak ditemukan.")
+            End If
+            Return OperationResult.Ok("Status akun dosen berhasil diubah menjadi " & statusNorm & ".")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Ubah status dosen"))
         End Try

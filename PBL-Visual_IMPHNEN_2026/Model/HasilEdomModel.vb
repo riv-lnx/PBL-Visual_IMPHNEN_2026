@@ -36,10 +36,11 @@ Public Class HasilEdomModel
                 "    SELECT 1 FROM pengampuan px " &
                 "    JOIN kelas kx ON kx.id=px.kelas_id " &
                 "    WHERE px.dosen_id=d.id AND px.periode_akademik_id=@pId " &
-                "      AND (SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e " &
-                "           JOIN mahasiswa mx ON mx.id=e.mahasiswa_id AND mx.status_mahasiswa='aktif' " &
-                "           WHERE e.pengampuan_id=px.id AND e.status='selesai') < " &
-                "      (SELECT COUNT(*) FROM mahasiswa mx2 WHERE mx2.kelas_id=kx.id AND mx2.status_mahasiswa='aktif')" &
+                "      AND ((SELECT COUNT(*) FROM mahasiswa mx2 WHERE mx2.kelas_id=kx.id AND mx2.status_mahasiswa='aktif') = 0 " &
+                "           OR (SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e " &
+                "               JOIN mahasiswa mx ON mx.id=e.mahasiswa_id AND mx.status_mahasiswa='aktif' " &
+                "               WHERE e.pengampuan_id=px.id AND e.status='selesai') < " &
+                "              (SELECT COUNT(*) FROM mahasiswa mx2 WHERE mx2.kelas_id=kx.id AND mx2.status_mahasiswa='aktif'))" &
                 "  )) AS dosen_selesai, " &
                 "  (SELECT COUNT(*) FROM mahasiswa m " &
                 "   WHERE m.status_mahasiswa='aktif' AND m.kelas_id IN (" &
@@ -56,7 +57,8 @@ Public Class HasilEdomModel
                 "  (SELECT COUNT(DISTINCT p.kelas_id) FROM pengampuan p WHERE p.periode_akademik_id=@pId) AS total_kelas, " &
                 "  (SELECT COUNT(*) FROM kelas kl WHERE kl.id IN (" &
                 "    SELECT DISTINCT p.kelas_id FROM pengampuan p WHERE p.periode_akademik_id=@pId" &
-                "  ) AND NOT EXISTS (" &
+                "  ) AND (SELECT COUNT(*) FROM mahasiswa mx0 WHERE mx0.kelas_id=kl.id AND mx0.status_mahasiswa='aktif') > 0 " &
+                "    AND NOT EXISTS (" &
                 "    SELECT 1 FROM pengampuan px WHERE px.kelas_id=kl.id AND px.periode_akademik_id=@pId " &
                 "      AND (SELECT COUNT(DISTINCT ex.mahasiswa_id) FROM evaluasi ex " &
                 "           JOIN mahasiswa mx ON mx.id=ex.mahasiswa_id AND mx.status_mahasiswa='aktif' " &
@@ -66,6 +68,7 @@ Public Class HasilEdomModel
                 "  (SELECT COUNT(*) FROM pengampuan p WHERE p.periode_akademik_id=@pId) AS total_pengampuan, " &
                 "  (SELECT COUNT(*) FROM pengampuan px " &
                 "   WHERE px.periode_akademik_id=@pId " &
+                "     AND (SELECT COUNT(*) FROM mahasiswa mx0 WHERE mx0.kelas_id=px.kelas_id AND mx0.status_mahasiswa='aktif') > 0 " &
                 "     AND (SELECT COUNT(DISTINCT ex.mahasiswa_id) FROM evaluasi ex " &
                 "          JOIN mahasiswa mx ON mx.id=ex.mahasiswa_id AND mx.status_mahasiswa='aktif' " &
                 "          WHERE ex.pengampuan_id=px.id AND ex.status='selesai') >= " &
@@ -239,30 +242,47 @@ Public Class HasilEdomModel
                 Return False
             End If
 
-            ' Ensure the parent row exists because hasil_edom_kompetensi references it.
-            Dim sqlEnsureHasil As String =
-                "INSERT INTO hasil_edom (pengampuan_id, detail_fuzzy) " &
-                "VALUES (@pId, @detail) " &
-                "ON DUPLICATE KEY UPDATE pengampuan_id = VALUES(pengampuan_id), " &
-                "nilai_rata_rata=NULL, nilai_fuzzy=NULL, kategori=NULL, detail_fuzzy=VALUES(detail_fuzzy);"
-            DBConnection.ExecuteNonQuery(sqlEnsureHasil,
-                New MySqlParameter("@pId", pengampuanId),
-                New MySqlParameter("@detail", "{}"))
+            ' Pastikan baris induk hasil_edom ada tanpa menghapus hasil fuzzy valid sebelumnya jika tahap selanjutnya gagal.
+            Using conn = DBConnection.GetConnection()
+                conn.Open()
+                Using trans = conn.BeginTransaction()
+                    Try
+                        Dim sqlEnsureHasil As String =
+                            "INSERT IGNORE INTO hasil_edom (pengampuan_id, detail_fuzzy) VALUES (@pId, @detail);"
+                        Using cmdEnsure As New MySqlCommand(sqlEnsureHasil, conn, trans)
+                            cmdEnsure.Parameters.AddWithValue("@pId", pengampuanId)
+                            cmdEnsure.Parameters.AddWithValue("@detail", "{}")
+                            cmdEnsure.ExecuteNonQuery()
+                        End Using
 
-            Dim sqlUpsert As String =
-                "INSERT INTO hasil_edom_kompetensi " &
-                "    (pengampuan_id, kompetensi_edom_id, skor_rata_rata, skor_fuzzy) " &
-                "VALUES (@pId, @kompetensiId, @skorRataRata, NULL) " &
-                "ON DUPLICATE KEY UPDATE " &
-                "    skor_rata_rata = VALUES(skor_rata_rata), " &
-                "    skor_fuzzy = NULL;"
+                        Dim sqlUpsert As String =
+                            "INSERT INTO hasil_edom_kompetensi " &
+                            "    (pengampuan_id, kompetensi_edom_id, skor_rata_rata, skor_fuzzy) " &
+                            "VALUES (@pId, @kompetensiId, @skorRataRata, NULL) " &
+                            "ON DUPLICATE KEY UPDATE " &
+                            "    skor_rata_rata = VALUES(skor_rata_rata), " &
+                            "    skor_fuzzy = NULL;"
 
-            For Each row As DataRow In dt.Rows
-                DBConnection.ExecuteNonQuery(sqlUpsert,
-                    New MySqlParameter("@pId", pengampuanId),
-                    New MySqlParameter("@kompetensiId", Convert.ToInt64(row("kompetensi_edom_id"))),
-                    New MySqlParameter("@skorRataRata", Convert.ToDecimal(row("skor_rata_rata"))))
-            Next
+                        Using cmdUpsert As New MySqlCommand(sqlUpsert, conn, trans)
+                            Dim pPengampuan = cmdUpsert.Parameters.Add("@pId", MySqlDbType.Int64)
+                            Dim pKomp = cmdUpsert.Parameters.Add("@kompetensiId", MySqlDbType.Int64)
+                            Dim pSkor = cmdUpsert.Parameters.Add("@skorRataRata", MySqlDbType.Decimal)
+                            For Each row As DataRow In dt.Rows
+                                If row("skor_rata_rata") Is DBNull.Value Then Continue For
+                                pPengampuan.Value = pengampuanId
+                                pKomp.Value = Convert.ToInt64(row("kompetensi_edom_id"))
+                                pSkor.Value = Convert.ToDecimal(row("skor_rata_rata"))
+                                cmdUpsert.ExecuteNonQuery()
+                            Next
+                        End Using
+
+                        trans.Commit()
+                    Catch
+                        trans.Rollback()
+                        Throw
+                    End Try
+                End Using
+            End Using
 
             Return True
         Catch ex As Exception
@@ -358,33 +378,50 @@ Public Class HasilEdomModel
                 fuzzyMap = New Dictionary(Of Long, FuzzyResultModel)()
             End If
 
-            For Each item In batchInputs
-                Dim fuzzyResult As FuzzyResultModel = Nothing
-                If Not fuzzyMap.TryGetValue(item.PengampuanId, fuzzyResult) OrElse
-                   fuzzyResult Is Nothing OrElse Not fuzzyResult.Success Then
-                    errorMsg = If(fuzzyResult IsNot Nothing, fuzzyResult.ErrorMessage, "Python tidak mengembalikan hasil untuk pengampuan " & item.PengampuanId & ".")
-                    Return False
-                End If
+            Using conn = DBConnection.GetConnection()
+                conn.Open()
+                Using trans = conn.BeginTransaction()
+                    Try
+                        Dim sqlSave As String =
+                            "INSERT INTO hasil_edom (pengampuan_id, jumlah_responden, nilai_rata_rata, nilai_fuzzy, kategori, detail_fuzzy, dihitung_pada) " &
+                            "VALUES (@pId, @resp, @rata, @fuzzy, @kategori, @detail, NOW()) " &
+                            "ON DUPLICATE KEY UPDATE jumlah_responden=VALUES(jumlah_responden), " &
+                            "nilai_rata_rata=VALUES(nilai_rata_rata), nilai_fuzzy=VALUES(nilai_fuzzy), " &
+                            "kategori=VALUES(kategori), detail_fuzzy=VALUES(detail_fuzzy), dihitung_pada=VALUES(dihitung_pada);"
 
-                Dim row = dtRaw.Select("pengampuan_id = " & item.PengampuanId.ToString()).First()
-                Dim responden = Convert.ToInt32(row("resp"))
-                Dim nilaiRataRata = Math.Round((item.RataPedagogik + item.RataProfesional +
-                                                item.RataKepribadian + item.RataSosial) / 4.0, 2)
-                Dim sqlSave As String =
-                    "INSERT INTO hasil_edom (pengampuan_id, jumlah_responden, nilai_rata_rata, nilai_fuzzy, kategori, detail_fuzzy, dihitung_pada) " &
-                    "VALUES (@pId, @resp, @rata, @fuzzy, @kategori, @detail, NOW()) " &
-                    "ON DUPLICATE KEY UPDATE jumlah_responden=VALUES(jumlah_responden), " &
-                    "nilai_rata_rata=VALUES(nilai_rata_rata), nilai_fuzzy=VALUES(nilai_fuzzy), " &
-                    "kategori=VALUES(kategori), detail_fuzzy=VALUES(detail_fuzzy), dihitung_pada=VALUES(dihitung_pada);"
-                DBConnection.ExecuteNonQuery(sqlSave,
-                    New MySqlParameter("@pId", item.PengampuanId),
-                    New MySqlParameter("@resp", responden),
-                    New MySqlParameter("@rata", nilaiRataRata),
-                    New MySqlParameter("@fuzzy", fuzzyResult.NilaiEdom),
-                    New MySqlParameter("@kategori", fuzzyResult.Kategori),
-                    New MySqlParameter("@detail", FuzzyEngine.BuildDetailFuzzyJson(fuzzyResult)))
-                jumlahSukses += 1
-            Next
+                        Using cmdSave As New MySqlCommand(sqlSave, conn, trans)
+                            For Each item In batchInputs
+                                Dim fuzzyResult As FuzzyResultModel = Nothing
+                                If Not fuzzyMap.TryGetValue(item.PengampuanId, fuzzyResult) OrElse
+                                   fuzzyResult Is Nothing OrElse Not fuzzyResult.Success Then
+                                    trans.Rollback()
+                                    errorMsg = If(fuzzyResult IsNot Nothing, fuzzyResult.ErrorMessage, "Python tidak mengembalikan hasil untuk pengampuan " & item.PengampuanId & ".")
+                                    Return False
+                                End If
+
+                                Dim row = dtRaw.Select("pengampuan_id = " & item.PengampuanId.ToString()).First()
+                                Dim responden = Convert.ToInt32(row("resp"))
+                                Dim nilaiRataRata = Math.Round((item.RataPedagogik + item.RataProfesional +
+                                                                item.RataKepribadian + item.RataSosial) / 4.0, 2)
+                                cmdSave.Parameters.Clear()
+                                cmdSave.Parameters.AddWithValue("@pId", item.PengampuanId)
+                                cmdSave.Parameters.AddWithValue("@resp", responden)
+                                cmdSave.Parameters.AddWithValue("@rata", nilaiRataRata)
+                                cmdSave.Parameters.AddWithValue("@fuzzy", fuzzyResult.NilaiEdom)
+                                cmdSave.Parameters.AddWithValue("@kategori", fuzzyResult.Kategori)
+                                cmdSave.Parameters.AddWithValue("@detail", FuzzyEngine.BuildDetailFuzzyJson(fuzzyResult))
+                                cmdSave.ExecuteNonQuery()
+                                jumlahSukses += 1
+                            Next
+                        End Using
+
+                        trans.Commit()
+                    Catch
+                        trans.Rollback()
+                        Throw
+                    End Try
+                End Using
+            End Using
 
             Return True
         Catch ex As Exception

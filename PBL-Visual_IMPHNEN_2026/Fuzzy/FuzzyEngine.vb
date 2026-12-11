@@ -85,32 +85,44 @@ Public Class FuzzyEngine
         Return Path.Combine(Application.StartupPath, "Fuzzy", "FuzzyLengkap.py")
     End Function
 
-    ''' <summary>Mendeteksi executable Python yang tersedia pada sistem (python / python3 / py).</summary>
+    ''' <summary>Mendeteksi executable Python yang tersedia beserta paket numpy &amp; skfuzzy.</summary>
     Public Shared Function ResolvePythonExecutable() As String
         SyncLock _lockObj
             If Not String.IsNullOrEmpty(_cachedPythonExe) Then Return _cachedPythonExe
 
+            Dim fallbackExe As String = Nothing
             For Each candidate In New String() {"python", "python3", "py"}
                 Try
                     Dim psi As New ProcessStartInfo() With {
                         .FileName = candidate,
-                        .Arguments = "--version",
                         .UseShellExecute = False,
                         .RedirectStandardOutput = True,
                         .RedirectStandardError = True,
                         .CreateNoWindow = True
                     }
+                    psi.ArgumentList.Add("-c")
+                    psi.ArgumentList.Add("import numpy, skfuzzy")
                     Using proc = Process.Start(psi)
-                        If proc IsNot Nothing AndAlso proc.WaitForExit(4000) AndAlso proc.ExitCode = 0 Then
-                            _cachedPythonExe = candidate
-                            Return _cachedPythonExe
+                        If proc IsNot Nothing Then
+                            Dim outTask = proc.StandardOutput.ReadToEndAsync()
+                            Dim errTask = proc.StandardError.ReadToEndAsync()
+                            If proc.WaitForExit(6000) Then
+                                If proc.ExitCode = 0 Then
+                                    _cachedPythonExe = candidate
+                                    Return _cachedPythonExe
+                                ElseIf fallbackExe Is Nothing Then
+                                    fallbackExe = candidate
+                                End If
+                            Else
+                                Try : proc.Kill(True) : Catch : End Try
+                            End If
                         End If
                     End Using
                 Catch
                 End Try
             Next
 
-            Return "python"
+            Return If(fallbackExe, "python")
         End SyncLock
     End Function
 
@@ -153,7 +165,7 @@ Public Class FuzzyEngine
                 Dim stderrTask = proc.StandardError.ReadToEndAsync()
 
                 If Not proc.WaitForExit(30000) Then
-                    Try : proc.Kill() : Catch : End Try
+                    Try : proc.Kill(True) : Catch : End Try
                     Return FuzzyResultModel.Fail("Perhitungan Fuzzy Python melebihi batas waktu (timeout).", pengampuanId)
                 End If
 
@@ -242,7 +254,7 @@ Public Class FuzzyEngine
 
                 Dim timeoutMs As Integer = Math.Max(30000, items.Count * 1500 + 15000)
                 If Not proc.WaitForExit(timeoutMs) Then
-                    Try : proc.Kill() : Catch : End Try
+                    Try : proc.Kill(True) : Catch : End Try
                     errorMessage = "Perhitungan Fuzzy Batch melebihi batas waktu (timeout)."
                     Return hasil
                 End If
@@ -301,12 +313,13 @@ Public Class FuzzyEngine
             Try
                 Using doc = JsonDocument.Parse(detailJson)
                     Dim key As String = ""
-                    Select Case kode
+                    Select Case If(kode, "").Trim().ToUpperInvariant()
                         Case "A" : key = "pedagogik"
                         Case "B" : key = "profesional"
                         Case "C" : key = "kepribadian"
                         Case "D" : key = "sosial"
                     End Select
+                    If key = "" Then Return "-"
                     Dim degrees = doc.RootElement.GetProperty("derajat_input").GetProperty(key)
                     Dim bestName As String = ""
                     Dim bestValue As Double = Double.NegativeInfinity

@@ -53,7 +53,9 @@ Public Class PengampuanModel
             "SELECT p.id AS pengampuan_id, p.periode_akademik_id, d.id AS dosen_id, d.nama AS nama_dosen, d.nip, " &
             "       mk.kode AS kode_mk, mk.nama AS mata_kuliah, mk.sks, kl.nama AS kelas, " &
             "       COALESCE((SELECT COUNT(*) FROM mahasiswa m WHERE m.kelas_id = kl.id AND m.status_mahasiswa = 'aktif'), 0) AS jumlah_peserta, " &
-            "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
+            "       COALESCE((SELECT COUNT(DISTINCT e.mahasiswa_id) FROM evaluasi e " &
+            "                 JOIN mahasiswa m ON m.id = e.mahasiswa_id AND m.status_mahasiswa = 'aktif' " &
+            "                 WHERE e.pengampuan_id = p.id AND e.status = 'selesai'), 0) AS jumlah_responden, " &
             "       COALESCE(h.nilai_rata_rata, 0.0) AS skor, " &
             "       CASE WHEN pa.status_edom='dipublikasi' THEN 1 ELSE 0 END AS is_dikonfirmasi, " &
             "       h.nilai_rata_rata AS nilai_edom_resmi, " &
@@ -65,12 +67,7 @@ Public Class PengampuanModel
             "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
             "JOIN kelas kl ON p.kelas_id = kl.id " &
             "LEFT JOIN hasil_edom h ON h.pengampuan_id = p.id " &
-            "LEFT JOIN evaluasi e ON e.pengampuan_id = p.id AND e.status = 'selesai' " &
-            "LEFT JOIN evaluasi_jawaban ej ON ej.evaluasi_id = e.id " &
-            "LEFT JOIN butir_edom b ON ej.butir_edom_id = b.id " &
-            "LEFT JOIN kompetensi_edom k ON b.kompetensi_edom_id = k.id " &
             "WHERE p.dosen_id = @dosenId AND (@pId = 0 OR p.periode_akademik_id = @pId) " &
-            "GROUP BY p.id, p.periode_akademik_id, d.id, d.nama, d.nip, mk.kode, mk.nama, mk.sks, kl.nama, pa.status_edom, h.pengampuan_id, h.nilai_rata_rata, h.nilai_fuzzy, h.kategori, h.detail_fuzzy " &
             "ORDER BY mk.nama ASC, kl.nama ASC;"
         Return DBConnection.ExecuteQuery(sql,
             New MySqlParameter("@dosenId", dosenId),

@@ -84,11 +84,11 @@ Public Class FormKelas
             PerbaruiPilihanProdi()
             FormHelper.SetSelectedId(cmbProdi, _dataLama.ProgramStudiId)
 
-            ' Pisahkan prefix dan tingkat jika berformat KODE-TINGKAT (misal: TI-3A -> 3A)
-            Dim namaAwal = _dataLama.NamaKelas
-            If namaAwal.Contains("-"c) Then
-                Dim parts = namaAwal.Split("-"c)
-                txtNamaKelas.Text = parts(parts.Length - 1).Trim()
+            ' Pisahkan prefix dan tingkat jika berformat KODE-TINGKAT (misal: TI-3A -> 3A, TI-3A-PAGI -> 3A-PAGI)
+            Dim namaAwal = If(_dataLama.NamaKelas, "").Trim()
+            Dim dashIdx As Integer = namaAwal.IndexOf("-"c)
+            If dashIdx >= 0 AndAlso dashIdx < namaAwal.Length - 1 Then
+                txtNamaKelas.Text = namaAwal.Substring(dashIdx + 1).Trim()
             Else
                 txtNamaKelas.Text = namaAwal
             End If

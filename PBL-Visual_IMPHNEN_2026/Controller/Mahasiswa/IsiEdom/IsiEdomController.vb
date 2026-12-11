@@ -164,6 +164,9 @@ Public Class IsiEdomController
         End If
 
         Dim total = TotalButir()
+        If total <= 0 Then
+            Return "Instrumen EDOM tidak ditemukan atau gagal dimuat dari database."
+        End If
         If jawaban Is Nothing OrElse jawaban.Count < total Then
             Return "Semua butir (" & total & " butir) wajib dijawab sebelum evaluasi dikirim."
         End If
@@ -191,6 +194,9 @@ Public Class IsiEdomController
             End If
 
             Return ""
+        Catch mex As MySqlException When mex.Number = 1644
+            System.Diagnostics.Debug.WriteLine("Kirim Trigger DB Error: " & mex.Message)
+            Return mex.Message
         Catch ex As Exception
             System.Diagnostics.Debug.WriteLine("Kirim DB Error: " & ex.Message)
             Return "Gagal mengirim evaluasi ke database: " & ex.Message

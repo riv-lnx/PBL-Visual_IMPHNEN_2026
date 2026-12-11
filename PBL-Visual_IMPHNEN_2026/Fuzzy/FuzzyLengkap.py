@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 
 import numpy as np
@@ -77,7 +78,10 @@ edom_system = new_system(create_rules(
 
 
 def parse_number(value):
-    return float(str(value).strip().replace(",", "."))
+    num = float(str(value).strip().replace(",", "."))
+    if not math.isfinite(num):
+        raise ValueError(f"Nilai input fuzzy tidak valid: {value}")
+    return num
 
 
 def clamp_input(value):
@@ -167,9 +171,9 @@ if __name__ == "__main__":
         if len(sys.argv) == 2 and sys.argv[1] == "--batch":
             payload_text = sys.stdin.buffer.read().decode("utf-8-sig")
             payload = json.loads(payload_text or "[]")
-            print(json.dumps([process_item(item) for item in payload], ensure_ascii=False))
+            print(json.dumps([process_item(item) for item in payload], ensure_ascii=False, allow_nan=False))
         elif len(sys.argv) == 5:
-            print(json.dumps(fuzzy_result(sys.argv[1:]), ensure_ascii=False))
+            print(json.dumps(fuzzy_result(sys.argv[1:]), ensure_ascii=False, allow_nan=False))
         else:
             sys.stderr.write(
                 "Penggunaan: python FuzzyLengkap.py <ped> <pro> <kep> <sos> "
