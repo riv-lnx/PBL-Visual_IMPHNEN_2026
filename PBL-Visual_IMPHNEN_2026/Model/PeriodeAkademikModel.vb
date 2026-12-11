@@ -53,12 +53,25 @@ Public Class PeriodeAkademikModel
         Return 0L
     End Function
 
-    ''' <summary>Mengambil periode EDOM yang sudah mencapai tanggal tutup dan belum dipublikasi.</summary>
+    ''' <summary>Memeriksa apakah pengisian EDOM sedang dibuka (status 'dibuka' dan berada dalam rentang jadwal inklusif).</summary>
+    Public Shared Function IsPengisianDibuka(Optional periodeId As Long = 0) As Boolean
+        Dim sql As String =
+            "SELECT COUNT(*) FROM periode_akademik " &
+            "WHERE ((@id > 0 AND id = @id) OR (@id <= 0 AND status = 'aktif')) " &
+            "  AND status_edom = 'dibuka' " &
+            "  AND (tanggal_buka_edom IS NULL OR tanggal_buka_edom <= CURDATE()) " &
+            "  AND (tanggal_tutup_edom IS NULL OR tanggal_tutup_edom >= CURDATE());"
+        Dim res = DBConnection.ExecuteScalar(sql, New MySqlParameter("@id", periodeId))
+        If res Is Nothing OrElse Convert.IsDBNull(res) Then Return False
+        Return Convert.ToInt32(res) > 0
+    End Function
+
+    ''' <summary>Mengambil periode EDOM yang sudah melewati tanggal tutup (inklusif) dan belum dipublikasi.</summary>
     Public Shared Function GetDueEdomPeriodIds() As List(Of Long)
         Dim dt = DBConnection.ExecuteQuery(
             "SELECT id FROM periode_akademik " &
             "WHERE status_edom IN ('dibuka','ditutup') AND tanggal_tutup_edom IS NOT NULL " &
-            "AND tanggal_tutup_edom <= CURDATE() AND tanggal_selesai > CURDATE() " &
+            "AND tanggal_tutup_edom < CURDATE() " &
             "ORDER BY tanggal_tutup_edom, id;")
         Dim ids As New List(Of Long)()
         For Each row As DataRow In dt.Rows
@@ -85,7 +98,7 @@ Public Class PeriodeAkademikModel
         Return DBConnection.ExecuteNonQuery(
             "UPDATE periode_akademik SET status_edom='dibuka' " &
             "WHERE id=@id AND status_edom IN ('ditutup','dipublikasi') " &
-            "AND (tanggal_tutup_edom IS NULL OR tanggal_tutup_edom > CURDATE()) " &
+            "AND (tanggal_tutup_edom IS NULL OR tanggal_tutup_edom >= CURDATE()) " &
             "AND tanggal_selesai > CURDATE();",
             New MySqlParameter("@id", id)) > 0
     End Function

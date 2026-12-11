@@ -344,14 +344,28 @@ Public Class DataAkademikPage
             Dim kalender As String = p.TanggalMulai.ToString("dd MMM yyyy") & " - " & p.TanggalSelesai.ToString("dd MMM yyyy")
             Dim jadwalText As String = p.RentangWaktuText & "|Kalender: " & kalender
             Dim statusEdom As String = p.StatusEdom.ToLowerInvariant()
-            Dim bisaUbahEdom As Boolean = Date.Today < p.TanggalSelesai.Date AndAlso
-                                          (Not p.TanggalTutupEdom.HasValue OrElse Date.Today < p.TanggalTutupEdom.Value.Date)
-            Dim aksiEdom As String = If(statusEdom = "belum_dibuka", "Belum Dibuka", "Batas Waktu")
-            If bisaUbahEdom Then
-                If statusEdom = "dibuka" Then
-                    aksiEdom = "Kirim Hasil"
-                ElseIf statusEdom = "ditutup" OrElse statusEdom = "dipublikasi" Then
+            Dim bisaBukaKembali As Boolean = Date.Today < p.TanggalSelesai.Date AndAlso
+                                             (Not p.TanggalTutupEdom.HasValue OrElse Date.Today <= p.TanggalTutupEdom.Value.Date)
+            Dim aksiEdom As String = "Belum Dibuka"
+            Dim bisaKlik As Boolean = False
+            If statusEdom = "dibuka" Then
+                aksiEdom = "Kirim Hasil"
+                bisaKlik = True
+            ElseIf statusEdom = "ditutup" Then
+                If bisaBukaKembali Then
                     aksiEdom = "Buka Kembali"
+                    bisaKlik = True
+                Else
+                    aksiEdom = "Kirim Hasil"
+                    bisaKlik = True
+                End If
+            ElseIf statusEdom = "dipublikasi" Then
+                If bisaBukaKembali Then
+                    aksiEdom = "Buka Kembali"
+                    bisaKlik = True
+                Else
+                    aksiEdom = "Dipublikasi"
+                    bisaKlik = False
                 End If
             End If
             Dim instrLabel As String = If(String.IsNullOrWhiteSpace(p.NamaInstrumenEdom) OrElse p.NamaInstrumenEdom = "-", "Instrumen Standar", p.NamaInstrumenEdom)
@@ -365,7 +379,7 @@ Public Class DataAkademikPage
                 ""
             )
             gridPeriode.Rows(rowIndex).Tag = p
-            gridPeriode.Rows(rowIndex).Cells("colFinalisasi").ReadOnly = Not bisaUbahEdom OrElse aksiEdom = "Belum Dibuka"
+            gridPeriode.Rows(rowIndex).Cells("colFinalisasi").ReadOnly = Not bisaKlik
         Next
         gridPeriode.ClearSelection()
         UpdatePeriodeSelectionInfo()
@@ -711,17 +725,15 @@ Public Class DataAkademikPage
 
     Private Sub KirimHasilEdom(p As PeriodeAkademikDetailModel)
         If p Is Nothing OrElse _isFinalizing Then Return
-        If Date.Today >= p.TanggalSelesai.Date OrElse
-           (p.TanggalTutupEdom.HasValue AndAlso Date.Today >= p.TanggalTutupEdom.Value.Date) Then
-            FormHelper.ShowWarning("Status EDOM tidak dapat diubah pada atau setelah batas tanggal periode.")
-            Return
-        End If
+        Dim statusEdom As String = If(p.StatusEdom, "").ToLowerInvariant()
+        Dim bisaBukaKembali As Boolean = Date.Today < p.TanggalSelesai.Date AndAlso
+                                         (Not p.TanggalTutupEdom.HasValue OrElse Date.Today <= p.TanggalTutupEdom.Value.Date)
 
-        If p.StatusEdom.ToLowerInvariant() = "ditutup" OrElse p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
+        If (statusEdom = "ditutup" OrElse statusEdom = "dipublikasi") AndAlso bisaBukaKembali Then
             If Not FormHelper.Confirm(
                 "Buka kembali pengisian EDOM untuk periode " & p.TahunAjaran & " Semester " &
                 KapitalAwal(p.Semester) & "?" & vbCrLf & vbCrLf &
-                "EDOM hanya dapat dibuka kembali sebelum tanggal tutup EDOM dan tanggal selesai akademik.",
+                "Alur ubah jadwal: Dipublikasi → Buka Kembali → Ubah Jadwal (hanya sebelum tanggal tutup EDOM berakhir dan sebelum tanggal selesai akademik).",
                 "Buka Kembali EDOM") Then Return
 
             _isFinalizing = True
@@ -742,14 +754,19 @@ Public Class DataAkademikPage
             Return
         End If
 
-        If p.StatusEdom.ToLowerInvariant() <> "dibuka" Then
+        If statusEdom = "dipublikasi" Then
+            FormHelper.ShowInfo("Hasil EDOM periode ini telah dipublikasi dan batas waktu perubahan telah berakhir.", "Sudah Dipublikasi")
+            Return
+        End If
+
+        If statusEdom <> "dibuka" AndAlso statusEdom <> "ditutup" Then
             FormHelper.ShowWarning("Periode EDOM harus sudah dibuka sebelum hasil dapat dipublikasikan.")
             Return
         End If
         If Not FormHelper.Confirm(
             "Kirim seluruh hasil EDOM untuk periode " & p.TahunAjaran & " Semester " &
             KapitalAwal(p.Semester) & "?" & vbCrLf & vbCrLf &
-            "Status EDOM akan ditutup dan hasil tersedia bagi dosen.",
+            "Status EDOM akan ditutup, skor rata-rata & Fuzzy dihitung, lalu hasil dipublikasi bagi dosen.",
             "Finalisasi EDOM") Then Return
 
         _isFinalizing = True

@@ -73,7 +73,7 @@ Public Class FormPengaturanEdom
                 dtpBuka.Enabled = True
                 dtpTutup.Enabled = True
             Case "dipublikasi"
-                lblInfoJadwal.Text = "Pengisian EDOM selesai dan rekapitulasi penilaian dipublikasikan ke dosen."
+                lblInfoJadwal.Text = "Periode telah dipublikasi. Untuk mengubah jadwal, klik 'Buka Kembali' terlebih dahulu di Data Akademik → Periode."
                 dtpBuka.Enabled = False
                 dtpTutup.Enabled = False
             Case Else

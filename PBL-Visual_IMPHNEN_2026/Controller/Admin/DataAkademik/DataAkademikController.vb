@@ -69,8 +69,8 @@ Public Class DataAkademikController
                 If Date.Today >= current.TanggalSelesai.Date Then
                     Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal selesai akademik.")
                 End If
-                If current.TanggalTutupEdom.HasValue AndAlso Date.Today >= current.TanggalTutupEdom.Value.Date Then
-                    Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal tutup EDOM.")
+                If current.TanggalTutupEdom.HasValue AndAlso Date.Today > current.TanggalTutupEdom.Value.Date Then
+                    Return OperationResult.Fail("Status EDOM tidak dapat diubah setelah tanggal tutup EDOM berakhir.")
                 End If
             End If
         End If
@@ -178,12 +178,12 @@ Public Class DataAkademikController
             If Date.Today >= current.TanggalSelesai.Date Then
                 Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal selesai akademik.")
             End If
-            If current.TanggalTutupEdom.HasValue AndAlso Date.Today >= current.TanggalTutupEdom.Value.Date Then
-                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal tutup EDOM.")
+            If current.TanggalTutupEdom.HasValue AndAlso Date.Today > current.TanggalTutupEdom.Value.Date Then
+                Return OperationResult.Fail("Status EDOM tidak dapat diubah setelah tanggal tutup EDOM berakhir.")
             End If
         End If
         If current.StatusEdom = "dipublikasi" Then
-            Return OperationResult.Fail("Periode yang telah dipublikasi tidak dapat diubah kembali.")
+            Return OperationResult.Fail("Periode telah dipublikasi. Untuk mengubah jadwal atau status, klik 'Buka Kembali' terlebih dahulu pada menu Data Akademik → Periode (sebelum batas tanggal periode).")
         End If
         If status.ToLowerInvariant() = "dipublikasi" Then
             Return OperationResult.Fail("Gunakan tombol 'Kirim Hasil' untuk mempublikasikan hasil EDOM.")
@@ -206,10 +206,6 @@ Public Class DataAkademikController
         Try
             Dim periode = GetPeriodeById(periodeId)
             If periode Is Nothing Then Return OperationResult.Fail("Periode akademik tidak ditemukan.")
-            If Date.Today >= periode.TanggalSelesai.Date OrElse
-               (periode.TanggalTutupEdom.HasValue AndAlso Date.Today >= periode.TanggalTutupEdom.Value.Date) Then
-                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah batas tanggal periode.")
-            End If
             Dim errorMsg As String = ""
             If Not HasilEdomModel.FinalisasiPeriodeEdom(periodeId, errorMsg) Then
                 Return OperationResult.Fail(errorMsg)
@@ -229,8 +225,8 @@ Public Class DataAkademikController
             If Date.Today >= periode.TanggalSelesai.Date Then
                 Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal selesai akademik.")
             End If
-            If periode.TanggalTutupEdom.HasValue AndAlso Date.Today >= periode.TanggalTutupEdom.Value.Date Then
-                Return OperationResult.Fail("Status EDOM tidak dapat diubah pada atau setelah tanggal tutup EDOM.")
+            If periode.TanggalTutupEdom.HasValue AndAlso Date.Today > periode.TanggalTutupEdom.Value.Date Then
+                Return OperationResult.Fail("Status EDOM tidak dapat dibuka kembali setelah tanggal tutup EDOM berakhir.")
             End If
             If periode.StatusEdom <> "ditutup" AndAlso periode.StatusEdom <> "dipublikasi" Then
                 Return OperationResult.Fail("Hanya EDOM yang ditutup atau dipublikasi yang dapat dibuka kembali.")
@@ -239,7 +235,7 @@ Public Class DataAkademikController
                 Return OperationResult.Fail("Status EDOM gagal dibuka kembali. Periksa kembali batas tanggal periode.")
             End If
             AppSession.RefreshAcademicPeriod()
-            Return OperationResult.Ok("EDOM berhasil dibuka kembali.")
+            Return OperationResult.Ok("EDOM berhasil dibuka kembali. Anda kini dapat memperbarui jadwal atau status EDOM.")
         Catch ex As Exception
             Return OperationResult.Fail(PesanErrorDb(ex, "Buka kembali EDOM"))
         End Try

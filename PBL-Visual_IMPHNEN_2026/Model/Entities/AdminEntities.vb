@@ -234,9 +234,10 @@ Public Class PeriodeAkademikDetailModel
 
     Public ReadOnly Property IsPengisianDibuka As Boolean
         Get
-            If StatusEdom.ToLower() <> "dibuka" Then Return False
-            If Not TanggalBukaEdom.HasValue OrElse Not TanggalTutupEdom.HasValue Then Return False
-            Return Date.Today >= TanggalBukaEdom.Value.Date AndAlso Date.Today <= TanggalTutupEdom.Value.Date
+            If If(StatusEdom, "").Trim().ToLowerInvariant() <> "dibuka" Then Return False
+            If TanggalBukaEdom.HasValue AndAlso Date.Today < TanggalBukaEdom.Value.Date Then Return False
+            If TanggalTutupEdom.HasValue AndAlso Date.Today > TanggalTutupEdom.Value.Date Then Return False
+            Return True
         End Get
     End Property
 

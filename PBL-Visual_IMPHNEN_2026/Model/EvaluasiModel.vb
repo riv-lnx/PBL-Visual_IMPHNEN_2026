@@ -19,7 +19,11 @@ Public Class EvaluasiModel
             "       COALESCE(e.status, 'belum') AS status_pengisian " &
             "FROM mahasiswa m " &
             "JOIN pengampuan p        ON p.kelas_id = m.kelas_id " &
-            "JOIN periode_akademik pa ON pa.id = p.periode_akademik_id AND pa.status = 'aktif' AND pa.status_edom = 'dibuka' " &
+            "JOIN periode_akademik pa ON pa.id = p.periode_akademik_id " &
+            "                         AND pa.status = 'aktif' " &
+            "                         AND pa.status_edom = 'dibuka' " &
+            "                         AND (pa.tanggal_buka_edom IS NULL OR pa.tanggal_buka_edom <= CURDATE()) " &
+            "                         AND (pa.tanggal_tutup_edom IS NULL OR pa.tanggal_tutup_edom >= CURDATE()) " &
             "JOIN dosen d             ON d.id = p.dosen_id " &
             "JOIN mata_kuliah mk      ON mk.id = p.mata_kuliah_id " &
             "JOIN kelas kl            ON kl.id = p.kelas_id " &

@@ -142,6 +142,9 @@ Public Class IsiEdomController
         Dim mhsId As Long = If(AppSession.ProfilId > 0, AppSession.ProfilId, 0)
         If mhsId <= 0 Then Return
 
+        Dim periodeAktif = DataAkademikController.GetPeriodeAktif()
+        If periodeAktif Is Nothing OrElse Not periodeAktif.IsPengisianDibuka Then Return
+
         Try
             Dim evaluasiId As Long = EvaluasiModel.InsertOrUpdateDraft(pengampuanId, mhsId, komentar)
             If jawaban IsNot Nothing AndAlso jawaban.Count > 0 Then
@@ -154,13 +157,36 @@ Public Class IsiEdomController
     End Sub
 
     ''' <summary>
+    ''' Memvalidasi apakah periode aktif sedang membuka pengisian EDOM sesuai status dan rentang jadwal inklusif.
+    ''' </summary>
+    Private Shared Function ValidasiJadwalPengisian(periodeAktif As PeriodeAkademikDetailModel) As String
+        If periodeAktif Is Nothing Then
+            Return "Tidak ada periode akademik yang aktif saat ini."
+        End If
+        Dim statusNorm As String = If(periodeAktif.StatusEdom, "").Trim().ToLowerInvariant()
+        If statusNorm <> "dibuka" Then
+            Return "Pengisian EDOM sedang ditutup atau belum dibuka."
+        End If
+        If periodeAktif.TanggalBukaEdom.HasValue AndAlso Date.Today < periodeAktif.TanggalBukaEdom.Value.Date Then
+            Return "Pengisian EDOM belum dimulai. Jadwal pengisian dibuka pada " &
+                   periodeAktif.TanggalBukaEdom.Value.ToString("dd MMM yyyy") & "."
+        End If
+        If periodeAktif.TanggalTutupEdom.HasValue AndAlso Date.Today > periodeAktif.TanggalTutupEdom.Value.Date Then
+            Return "Batas waktu pengisian EDOM telah berakhir pada " &
+                   periodeAktif.TanggalTutupEdom.Value.ToString("dd MMM yyyy") & "."
+        End If
+        Return ""
+    End Function
+
+    ''' <summary>
     ''' Mengirim evaluasi final mahasiswa ke database MySQL (status menjadi 'selesai')
     ''' lalu menghitung dan menyimpan rata-rata nilai setiap kompetensi.
     ''' </summary>
     Public Shared Function Kirim(pengampuanId As Long, jawaban As Dictionary(Of Long, Integer), komentar As String) As String
         Dim periodeAktif = DataAkademikController.GetPeriodeAktif()
-        If periodeAktif Is Nothing OrElse periodeAktif.StatusEdom.ToLower() <> "dibuka" Then
-            Return "Pengisian EDOM sedang ditutup atau tidak ada periode akademik yang aktif."
+        Dim jadwalErr As String = ValidasiJadwalPengisian(periodeAktif)
+        If jadwalErr <> "" Then
+            Return jadwalErr
         End If
 
         Dim total = TotalButir()

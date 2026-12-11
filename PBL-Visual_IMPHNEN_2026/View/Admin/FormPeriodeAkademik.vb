@@ -45,7 +45,7 @@ Public Class FormPeriodeAkademik
             If Date.Today >= _dataLama.TanggalSelesai.Date Then
                 cmbStatusPeriode.Enabled = False
                 cmbStatusEdom.Enabled = False
-            ElseIf _dataLama.TanggalTutupEdom.HasValue AndAlso Date.Today >= _dataLama.TanggalTutupEdom.Value.Date Then
+            ElseIf _dataLama.TanggalTutupEdom.HasValue AndAlso Date.Today > _dataLama.TanggalTutupEdom.Value.Date Then
                 cmbStatusEdom.Enabled = False
             ElseIf _dataLama.StatusEdom.ToLowerInvariant() <> "dipublikasi" Then
                 cmbStatusEdom.Items.Remove("Dipublikasi")
@@ -55,6 +55,7 @@ Public Class FormPeriodeAkademik
             End If
             If _dataLama.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
                 cmbStatusEdom.Enabled = False
+                lblSubjudul.Text = "Periode dipublikasi — klik 'Buka Kembali' di Data Akademik → Periode sebelum mengubah jadwal."
             End If
         End If
 
