@@ -162,8 +162,10 @@ Public Class LoginForm
         Catch ex As Exception
             ShowStatus("Terjadi kesalahan saat masuk: " & ex.Message)
         Finally
-            btnLogin.Enabled = True
-            Cursor = Cursors.Default
+            If Not IsDisposed Then
+                btnLogin.Enabled = True
+                Cursor = Cursors.Default
+            End If
         End Try
     End Sub
 

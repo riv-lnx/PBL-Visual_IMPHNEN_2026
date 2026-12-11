@@ -16,7 +16,7 @@ Public Class DashboardDosenController
                 stats.TotalMahasiswaPeserta = list.Sum(Function(x) x.JumlahPeserta)
                 stats.TotalResponden = list.Sum(Function(x) x.JumlahResponden)
 
-                Dim listAdaNilai = list.Where(Function(x) x.SkorRataRata > 0 AndAlso x.JumlahResponden > 0).ToList()
+                Dim listAdaNilai = list.Where(Function(x) x.IsDikonfirmasi AndAlso x.SkorRataRata > 0 AndAlso x.JumlahResponden > 0).ToList()
                 Dim totalRespBernilai As Integer = listAdaNilai.Sum(Function(x) x.JumlahResponden)
                 If totalRespBernilai > 0 Then
                     Dim totalAkumulasi As Double = listAdaNilai.Sum(Function(x) x.SkorRataRata * x.JumlahResponden)
@@ -49,19 +49,14 @@ Public Class DashboardDosenController
 
         Try
             Dim resolvedDosenId As Long = dosenId
-            If resolvedDosenId <= 0 Then
-                ' Ambil dosen pertama dari master dosen sebagai fallback jika sesi belum terisi
-                Dim dtAll = DosenModel.GetAll("")
-                If dtAll.Rows.Count > 0 Then
-                    resolvedDosenId = Convert.ToInt64(dtAll.Rows(0)("dosen_id"))
-                End If
-            End If
+            If resolvedDosenId <= 0 Then Return list
 
             Dim activePeriodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
             If activePeriodeId <= 0 Then Return list
 
             Dim dt = PengampuanModel.GetByDosenId(resolvedDosenId, activePeriodeId)
             For Each row As DataRow In dt.Rows
+                Dim isDikonfirmasi As Boolean = If(dt.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
                 Dim item As New DosenPengampuanItemModel With {
                     .PengampuanId = Convert.ToInt64(row("pengampuan_id")),
                     .DosenId = resolvedDosenId,
@@ -73,12 +68,12 @@ Public Class DashboardDosenController
                     .Kelas = row("kelas").ToString(),
                     .JumlahPeserta = If(row("jumlah_peserta") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_peserta"))),
                     .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
-                    .IsDikonfirmasi = If(dt.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False),
-                    .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
-                    .NilaiFuzzy = If(dt.Columns.Contains("nilai_fuzzy") AndAlso row("nilai_fuzzy") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_fuzzy")), Double?), Nothing),
-                    .KategoriFuzzy = If(dt.Columns.Contains("predikat_resmi") AndAlso row("predikat_resmi") IsNot DBNull.Value, row("predikat_resmi").ToString(), "")
+                    .IsDikonfirmasi = isDikonfirmasi,
+                    .SkorRataRata = If(isDikonfirmasi AndAlso row("skor") IsNot DBNull.Value, Convert.ToDouble(row("skor")), 0.0),
+                    .NilaiFuzzy = If(isDikonfirmasi AndAlso dt.Columns.Contains("nilai_fuzzy") AndAlso row("nilai_fuzzy") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_fuzzy")), Double?), Nothing),
+                    .KategoriFuzzy = If(isDikonfirmasi AndAlso dt.Columns.Contains("predikat_resmi") AndAlso row("predikat_resmi") IsNot DBNull.Value, row("predikat_resmi").ToString(), "")
                 }
-                item.Predikat = If(item.NilaiFuzzy.HasValue AndAlso item.NilaiFuzzy.Value > 0 AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy),
+                item.Predikat = If(isDikonfirmasi AndAlso item.NilaiFuzzy.HasValue AndAlso item.NilaiFuzzy.Value > 0 AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy),
                                    item.KategoriFuzzy, "-")
                 list.Add(item)
             Next

@@ -98,18 +98,10 @@ Public Class DasborDosenPage
     Private Function GetCurrentDosenId() As Long
         If AppSession.CurrentUser IsNot Nothing AndAlso AppSession.CurrentUser.DosenId.HasValue AndAlso AppSession.CurrentUser.DosenId.Value > 0 Then
             Return AppSession.CurrentUser.DosenId.Value
-        ElseIf AppSession.ProfilId > 0 Then
+        ElseIf AppSession.ProfilId > 0 AndAlso AppSession.Role = UserRole.Dosen Then
             Return AppSession.ProfilId
-        Else
-            Try
-                Dim dt = DosenModel.GetAll("")
-                If dt.Rows.Count > 0 Then
-                    Return Convert.ToInt64(dt.Rows(0)("dosen_id"))
-                End If
-            Catch
-            End Try
-            Return 1
         End If
+        Return 0L
     End Function
 
     Private Sub LoadData()

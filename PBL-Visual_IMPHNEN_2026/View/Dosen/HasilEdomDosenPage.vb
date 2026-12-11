@@ -122,18 +122,10 @@ Public Class HasilEdomDosenPage
     Private Function GetCurrentDosenId() As Long
         If AppSession.CurrentUser IsNot Nothing AndAlso AppSession.CurrentUser.DosenId.HasValue AndAlso AppSession.CurrentUser.DosenId.Value > 0 Then
             Return AppSession.CurrentUser.DosenId.Value
-        ElseIf AppSession.ProfilId > 0 Then
+        ElseIf AppSession.ProfilId > 0 AndAlso AppSession.Role = UserRole.Dosen Then
             Return AppSession.ProfilId
-        Else
-            Try
-                Dim dt = DosenModel.GetAll("")
-                If dt.Rows.Count > 0 Then
-                    Return Convert.ToInt64(dt.Rows(0)("dosen_id"))
-                End If
-            Catch
-            End Try
-            Return 1
         End If
+        Return 0L
     End Function
 
 #End Region
@@ -154,6 +146,7 @@ Public Class HasilEdomDosenPage
 
         If kw <> "" Then
             q = q.Where(Function(x) (x.MataKuliah IsNot Nothing AndAlso x.MataKuliah.ToLowerInvariant().Contains(kw)) OrElse
+                                    (x.KodeMataKuliah IsNot Nothing AndAlso x.KodeMataKuliah.ToLowerInvariant().Contains(kw)) OrElse
                                     (x.Kelas IsNot Nothing AndAlso x.Kelas.ToLowerInvariant().Contains(kw)))
         End If
 
@@ -165,9 +158,9 @@ Public Class HasilEdomDosenPage
 
         Select Case _sortMode
             Case "Nilai Tertinggi"
-                _filteredList = q.OrderByDescending(Function(x) x.SkorRataRata).ThenBy(Function(x) x.MataKuliah).ToList()
+                _filteredList = q.OrderByDescending(Function(x) If(x.IsDikonfirmasi AndAlso x.NilaiEdomTampil.HasValue, x.NilaiEdomTampil.Value, -1.0)).ThenBy(Function(x) x.MataKuliah).ToList()
             Case "Nilai Terendah"
-                _filteredList = q.OrderBy(Function(x) If(x.SkorRataRata = 0, 999.0, x.SkorRataRata)).ThenBy(Function(x) x.MataKuliah).ToList()
+                _filteredList = q.OrderBy(Function(x) If(x.IsDikonfirmasi AndAlso x.NilaiEdomTampil.HasValue AndAlso x.NilaiEdomTampil.Value > 0, x.NilaiEdomTampil.Value, 999.0)).ThenBy(Function(x) x.MataKuliah).ToList()
             Case Else
                 _filteredList = q.OrderBy(Function(x) x.MataKuliah).ThenBy(Function(x) x.Kelas).ToList()
         End Select
@@ -209,7 +202,7 @@ Public Class HasilEdomDosenPage
                 nilaiEdomTeks = "-|Menunggu publikasi"
             End If
 
-            Dim statusTeks As String = If(p.IsDikonfirmasi, "Dipublikasi", "Menunggu publikasi")
+            Dim statusTeks As String = If(p.IsDikonfirmasi, "Dipublikasi", "Menunggu Publikasi")
             Dim respTeks As String = If(p.JumlahPeserta > 0, p.JumlahResponden & " / " & p.JumlahPeserta, p.JumlahResponden.ToString())
             Dim grafikTeks As String = If(p.IsDikonfirmasi AndAlso p.JumlahResponden > 0, "Grafik", "-")
 
@@ -359,6 +352,9 @@ Public Class HasilEdomDosenPage
         pnl.Controls.AddRange(New Control() {lblTitle, lblSort, cmbSort, lblStatus, cmbStatus, btnReset, btnTerapkan})
         Dim host As New ToolStripControlHost(pnl) With {.Margin = Padding.Empty, .Padding = Padding.Empty}
         popup.Items.Add(host)
+        AddHandler popup.Closed, Sub()
+                                     popup.Dispose()
+                                 End Sub
         popup.Show(btnFilter, New Point(btnFilter.Width - pnl.Width, btnFilter.Height + 6))
     End Sub
 
@@ -409,7 +405,9 @@ Public Class HasilEdomDosenPage
     End Sub
 
     Private Sub gridHasil_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridHasil.CellDoubleClick
-        If e.RowIndex < 0 Then Return
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+        Dim colName As String = gridHasil.Columns(e.ColumnIndex).Name
+        If colName = "colDetail" OrElse colName = "colGrafik" Then Return
         Dim item = TryCast(gridHasil.Rows(e.RowIndex).Tag, HasilEdomDosenModel)
         If item IsNot Nothing Then
             BukaDetail(item)
@@ -419,9 +417,15 @@ Public Class HasilEdomDosenPage
     Private Sub gridHasil_CellMouseMove(sender As Object, e As DataGridViewCellMouseEventArgs) Handles gridHasil.CellMouseMove
         If e.RowIndex >= 0 AndAlso e.ColumnIndex >= 0 Then
             Dim colName As String = gridHasil.Columns(e.ColumnIndex).Name
-            If colName = "colDetail" OrElse colName = "colGrafik" Then
+            If colName = "colDetail" Then
                 gridHasil.Cursor = Cursors.Hand
                 Return
+            ElseIf colName = "colGrafik" Then
+                Dim item = TryCast(gridHasil.Rows(e.RowIndex).Tag, HasilEdomDosenModel)
+                If item IsNot Nothing AndAlso item.IsDikonfirmasi AndAlso item.JumlahResponden > 0 Then
+                    gridHasil.Cursor = Cursors.Hand
+                    Return
+                End If
             End If
         End If
         gridHasil.Cursor = Cursors.Default
@@ -468,16 +472,16 @@ Public Class HasilEdomDosenPage
 
                 Dim namaFileDefault As String
                 If dlgPilih.IsEksporSemua Then
-                    Dim safeDosen = If(_rekapList.Count > 0, _rekapList(0).NamaDosen.Replace(" ", "_").Replace(".", ""), "Dosen")
+                    Dim safeDosen = SanitizeFileName(If(_rekapList.Count > 0, _rekapList(0).NamaDosen, "Dosen"))
                     namaFileDefault = "Rekap_EDOM_Semua_Mata_Kuliah_" & safeDosen & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
                 Else
-                    Dim safeMk = dlgPilih.SelectedMataKuliahNama.Replace(" ", "_").Replace(".", "").Replace("/", "-")
-                    Dim safeKelas = dlgPilih.SelectedKelas.Replace(" ", "_").Replace(".", "").Replace("/", "-")
+                    Dim safeMk = SanitizeFileName(dlgPilih.SelectedMataKuliahNama)
+                    Dim safeKelas = SanitizeFileName(dlgPilih.SelectedKelas)
                     namaFileDefault = "Rekap_EDOM_" & safeMk & "_" & safeKelas & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
                 End If
 
                 sfd.FileName = namaFileDefault
-                If sfd.ShowDialog() = DialogResult.OK Then
+                If sfd.ShowDialog(FindForm()) = DialogResult.OK Then
                     Dim hasil = HasilEdomDosenController.EksporCsvDosen(dosenId, sfd.FileName, dlgPilih.SelectedPengampuanId)
                     If hasil.Success Then
                         FormHelper.ShowInfo(hasil.Message, "Berhasil Ekspor CSV")
@@ -489,9 +493,13 @@ Public Class HasilEdomDosenPage
         End Using
     End Sub
 
-    Private Sub cardMain_Paint(sender As Object, e As PaintEventArgs) Handles cardMain.Paint
-
-    End Sub
+    Private Shared Function SanitizeFileName(raw As String) As String
+        Dim s As String = If(raw, "").Trim().Replace(" ", "_").Replace(".", "")
+        For Each ch In Path.GetInvalidFileNameChars()
+            s = s.Replace(ch, "-"c)
+        Next
+        Return If(String.IsNullOrWhiteSpace(s), "EDOM", s)
+    End Function
 
 #End Region
 

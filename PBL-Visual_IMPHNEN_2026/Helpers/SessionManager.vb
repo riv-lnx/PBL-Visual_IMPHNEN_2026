@@ -8,7 +8,11 @@ Public Class SessionManager
             Return AppSession.CurrentUser
         End Get
         Set(value As UserModel)
-            AppSession.SignIn(value)
+            If value Is Nothing Then
+                AppSession.SignOut()
+            Else
+                AppSession.SignIn(value)
+            End If
         End Set
     End Property
 

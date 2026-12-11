@@ -37,9 +37,9 @@ Public Class AuthController
 
                 ' Password cocok, bangun UserModel dari database
                 Dim user As UserModel = BuildUserFromDatabase(row)
-
-                ' Ambil periode akademik aktif jika tersedia
-                LoadActiveAcademicPeriod()
+                If user Is Nothing OrElse user.ProfilId <= 0 Then
+                    Return OperationResult(Of UserModel).Fail("Profil pengguna tidak ditemukan di database. Silakan hubungi administrator.")
+                End If
 
                 SessionManager.CurrentUser = user
                 Return OperationResult(Of UserModel).Ok(user, "Login berhasil.")
@@ -120,25 +120,12 @@ Public Class AuthController
                     End If
                 Catch
                 End Try
+            Case Else
+                Return Nothing
         End Select
 
         Return user
     End Function
-
-    ''' <summary>
-    ''' Mengisi AppSession.AcademicPeriod dari periode aktif di database melalui PeriodeAkademikModel.
-    ''' </summary>
-    Private Shared Sub LoadActiveAcademicPeriod()
-        Try
-            Dim dt = PeriodeAkademikModel.GetActive()
-            If dt.Rows.Count > 0 Then
-                Dim ta = dt.Rows(0)("tahun_ajaran").ToString()
-                Dim sem = dt.Rows(0)("semester").ToString()
-                AppSession.AcademicPeriod = "Tahun ajaran " & ta & ", semester " & sem.ToLower()
-            End If
-        Catch
-        End Try
-    End Sub
 
     ''' <summary>Proses logout dan pembersihan sesi pengguna.</summary>
     Public Shared Sub Logout()

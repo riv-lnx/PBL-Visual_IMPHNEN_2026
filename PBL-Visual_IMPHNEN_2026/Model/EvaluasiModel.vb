@@ -8,6 +8,8 @@ Public Class EvaluasiModel
 
     ''' <summary>Mengambil daftar penugasan evaluasi mahasiswa pada periode EDOM yang dibuka.</summary>
     Public Shared Function GetTugasMahasiswa(mahasiswaId As Long) As DataTable
+        If mahasiswaId <= 0 Then Return New DataTable()
+
         Dim sql As String =
             "SELECT m.id AS mahasiswa_id, m.nim, " &
             "       p.id AS pengampuan_id, pa.id AS periode_akademik_id, pa.tahun_ajaran, pa.semester, " &
@@ -22,21 +24,24 @@ Public Class EvaluasiModel
             "JOIN mata_kuliah mk      ON mk.id = p.mata_kuliah_id " &
             "JOIN kelas kl            ON kl.id = p.kelas_id " &
             "LEFT JOIN evaluasi e     ON e.pengampuan_id = p.id AND e.mahasiswa_id = m.id " &
-            "WHERE (m.id = @mId OR @mId = 0) AND m.status_mahasiswa = 'aktif' " &
+            "WHERE m.id = @mId AND m.status_mahasiswa = 'aktif' " &
             "ORDER BY mk.nama ASC, d.nama ASC;"
 
         Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@mId", mahasiswaId))
     End Function
 
-    ''' <summary>Mengambil seluruh masukan/komentar mahasiswa untuk pengampuan tertentu.</summary>
+    ''' <summary>Mengambil seluruh masukan/komentar mahasiswa untuk pengampuan yang sudah dipublikasi (tanpa identitas mahasiswa).</summary>
     Public Shared Function GetKomentarByPengampuan(pengampuanId As Long) As DataTable
+        If pengampuanId <= 0 Then Return New DataTable()
+
         Dim sql As String =
             "SELECT e.id, e.komentar, e.dikirim_pada, kl.nama AS kelas, mk.nama AS mata_kuliah, mk.kode AS kode_mata_kuliah " &
             "FROM evaluasi e " &
             "JOIN pengampuan p ON e.pengampuan_id = p.id " &
+            "JOIN periode_akademik pa ON pa.id = p.periode_akademik_id " &
             "JOIN kelas kl ON p.kelas_id = kl.id " &
             "JOIN mata_kuliah mk ON p.mata_kuliah_id = mk.id " &
-            "WHERE e.pengampuan_id = @pId AND e.status = 'selesai' AND e.komentar IS NOT NULL AND TRIM(e.komentar) <> '' " &
+            "WHERE e.pengampuan_id = @pId AND pa.status_edom = 'dipublikasi' AND e.status = 'selesai' AND e.komentar IS NOT NULL AND TRIM(e.komentar) <> '' " &
             "ORDER BY e.dikirim_pada DESC;"
         Return DBConnection.ExecuteQuery(sql, New MySqlParameter("@pId", pengampuanId))
     End Function

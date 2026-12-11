@@ -222,10 +222,10 @@ Public Class FormDetailHasilEdomMatkulDosen
 
         Using sfd As New SaveFileDialog()
             sfd.Filter = "CSV File (*.csv)|*.csv"
-            Dim safeMk = _pengampuan.MataKuliah.Replace(" ", "_").Replace(".", "").Replace("/", "-")
-            Dim safeKelas = _pengampuan.Kelas.Replace(" ", "_").Replace(".", "").Replace("/", "-")
+            Dim safeMk = SanitizeFileName(_pengampuan.MataKuliah)
+            Dim safeKelas = SanitizeFileName(_pengampuan.Kelas)
             sfd.FileName = "Rekap_EDOM_" & safeMk & "_" & safeKelas & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
-            If sfd.ShowDialog() = DialogResult.OK Then
+            If sfd.ShowDialog(Me) = DialogResult.OK Then
                 Dim hasil = HasilEdomDosenController.EksporCsvDosen(_pengampuan.DosenId, sfd.FileName, _pengampuan.PengampuanId)
                 If hasil.Success Then
                     FormHelper.ShowInfo(hasil.Message, "Berhasil Ekspor")
@@ -235,6 +235,14 @@ Public Class FormDetailHasilEdomMatkulDosen
             End If
         End Using
     End Sub
+
+    Private Shared Function SanitizeFileName(raw As String) As String
+        Dim s As String = If(raw, "").Trim().Replace(" ", "_").Replace(".", "")
+        For Each ch In System.IO.Path.GetInvalidFileNameChars()
+            s = s.Replace(ch, "-"c)
+        Next
+        Return If(String.IsNullOrWhiteSpace(s), "EDOM", s)
+    End Function
 
     Private Sub btnTutup_Click(sender As Object, e As EventArgs) Handles btnTutup.Click
         Close()

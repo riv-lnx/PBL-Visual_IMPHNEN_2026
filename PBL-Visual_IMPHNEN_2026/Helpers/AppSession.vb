@@ -11,12 +11,12 @@ End Enum
 Public Module AppSession
 
     Public Property CurrentUser As UserModel = Nothing
-    Public Property UserName As String = "Admin TIK"
-    Public Property Role As UserRole = UserRole.Admin
+    Public Property UserName As String = ""
+    Public Property Role As UserRole = UserRole.Mahasiswa
     Public Property UserId As Long = 0
     Public Property ProfilId As Long = 0
     Public Property UserIdentifier As String = ""
-    Public Property AcademicPeriod As String = "Tahun ajaran 2026/2027, semester ganjil"
+    Public Property AcademicPeriod As String = ""
 
     ''' <summary>Nama peran untuk ditampilkan di layar.</summary>
     Public ReadOnly Property RoleText As String
@@ -79,10 +79,13 @@ Public Module AppSession
     ''' <summary>Dipanggil saat keluar / logout.</summary>
     Public Sub SignOut()
         CurrentUser = Nothing
+        Role = UserRole.Mahasiswa
         UserName = ""
         UserId = 0
         ProfilId = 0
         UserIdentifier = ""
+        AcademicPeriod = ""
+        PasswordHelper.ClearSessionCache()
     End Sub
 
 End Module

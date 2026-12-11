@@ -215,8 +215,8 @@ Public Class HasilEdomAdminController
                 If dosen.DaftarPengampuan IsNot Nothing AndAlso dosen.DaftarPengampuan.Count > 0 Then
                     For Each p In dosen.DaftarPengampuan
                         sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
-                            dosen.NamaDosen.Replace("""", """"""),
-                            p.MataKuliah.Replace("""", """"""),
+                            EscapeCsvText(dosen.NamaDosen),
+                            EscapeCsvText(p.MataKuliah),
                             FormatSkor100(p.SkorPedagogikTampil),
                             FormatSkor100(p.SkorProfesionalTampil),
                             FormatSkor100(p.SkorKepribadianTampil),
@@ -225,7 +225,7 @@ Public Class HasilEdomAdminController
                             p.JumlahResponden))
                     Next
                 Else
-                    sb.AppendLine(String.Format("""{0}"",""-"",0,0,0,0,0,0", dosen.NamaDosen.Replace("""", """""")))
+                    sb.AppendLine(String.Format("""{0}"",""-"",0.00,0.00,0.00,0.00,0.00,0", EscapeCsvText(dosen.NamaDosen)))
                 End If
             Next
 
@@ -272,8 +272,8 @@ Public Class HasilEdomAdminController
 
             For Each p In dosen.DaftarPengampuan
                 sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
-                    dosen.NamaDosen.Replace("""", """"""),
-                    p.MataKuliah.Replace("""", """"""),
+                    EscapeCsvText(dosen.NamaDosen),
+                    EscapeCsvText(p.MataKuliah),
                     FormatSkor100(p.SkorPedagogikTampil),
                     FormatSkor100(p.SkorProfesionalTampil),
                     FormatSkor100(p.SkorKepribadianTampil),
@@ -301,13 +301,13 @@ Public Class HasilEdomAdminController
 
             For Each row In data
                 sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
-                    row.NamaDosen.Replace("""", """"""),
-                    row.MataKuliah.Replace("""", """"""),
+                    EscapeCsvText(row.NamaDosen),
+                    EscapeCsvText(row.MataKuliah),
                     FormatSkor100(row.KompetensiPedagogik),
                     FormatSkor100(row.KompetensiProfesional),
                     FormatSkor100(row.KompetensiKepribadian),
                     FormatSkor100(row.KompetensiSosial),
-                    FormatSkor100(row.SkorRataRata),
+                    FormatSkor100(row.NilaiEdomTampil),
                     row.JumlahResponden))
             Next
 
@@ -316,6 +316,14 @@ Public Class HasilEdomAdminController
         Catch ex As Exception
             Return OperationResult.Fail("Gagal mengekspor data: " & ex.Message)
         End Try
+    End Function
+
+    Private Shared Function EscapeCsvText(value As String) As String
+        Dim s As String = If(value, "")
+        If s.Length > 0 AndAlso (s(0) = "="c OrElse s(0) = "+"c OrElse s(0) = "-"c OrElse s(0) = "@"c OrElse s(0) = ControlChars.Tab OrElse s(0) = ControlChars.Cr) Then
+            s = "'" & s
+        End If
+        Return s.Replace("""", """""")
     End Function
 
 End Class

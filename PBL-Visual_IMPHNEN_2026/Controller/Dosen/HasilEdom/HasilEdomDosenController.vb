@@ -75,6 +75,8 @@ Public Class HasilEdomDosenController
     ''' </summary>
     Public Shared Function GetRekapHasilDosen(dosenId As Long) As List(Of HasilEdomDosenModel)
         Dim list As New List(Of HasilEdomDosenModel)()
+        If dosenId <= 0 Then Return list
+
         Try
             Dim activePeriodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
             If activePeriodeId <= 0 Then Return list
@@ -84,6 +86,7 @@ Public Class HasilEdomDosenController
                 Dim dId As Long = Convert.ToInt64(row("dosen_id"))
                 If dId <> dosenId Then Continue For
 
+                Dim isDikonfirmasi As Boolean = If(dt.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
                 Dim item As New HasilEdomDosenModel With {
                     .PengampuanId = Convert.ToInt64(row("pengampuan_id")),
                     .DosenId = dId,
@@ -95,28 +98,35 @@ Public Class HasilEdomDosenController
                     .JumlahResponden = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
                     .JumlahMahasiswa = If(row("jumlah_responden") Is DBNull.Value, 0, Convert.ToInt32(row("jumlah_responden"))),
                     .JumlahPeserta = If(dt.Columns.Contains("jumlah_peserta") AndAlso row("jumlah_peserta") IsNot DBNull.Value, Convert.ToInt32(row("jumlah_peserta")), 0),
-                    .NilaiRataRata = If(dt.Columns.Contains("nilai_rata_rata") AndAlso row("nilai_rata_rata") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_rata_rata")), Double?), Nothing),
-                    .SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor"))),
-                    .KompetensiPedagogik = If(dt.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0),
-                    .KompetensiProfesional = If(dt.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0),
-                    .KompetensiKepribadian = If(dt.Columns.Contains("skor_kepribadian") AndAlso row("skor_kepribadian") IsNot DBNull.Value, Convert.ToDouble(row("skor_kepribadian")), 0.0),
-                    .KompetensiSosial = If(dt.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0),
-                    .NilaiFuzzy = If(dt.Columns.Contains("nilai_fuzzy") AndAlso row("nilai_fuzzy") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_fuzzy")), Double?), Nothing),
-                    .KategoriFuzzy = If(dt.Columns.Contains("kategori_fuzzy") AndAlso row("kategori_fuzzy") IsNot DBNull.Value, row("kategori_fuzzy").ToString(), ""),
-                    .DetailFuzzyJson = If(dt.Columns.Contains("detail_fuzzy") AndAlso row("detail_fuzzy") IsNot DBNull.Value, row("detail_fuzzy").ToString(), ""),
-                    .FuzzyPedagogik = If(dt.Columns.Contains("fuzzy_pedagogik") AndAlso row("fuzzy_pedagogik") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_pedagogik")), Double?), Nothing),
-                    .FuzzyProfesional = If(dt.Columns.Contains("fuzzy_profesional") AndAlso row("fuzzy_profesional") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_profesional")), Double?), Nothing),
-                    .FuzzyKepribadian = If(dt.Columns.Contains("fuzzy_kepribadian") AndAlso row("fuzzy_kepribadian") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_kepribadian")), Double?), Nothing),
-                    .FuzzySosial = If(dt.Columns.Contains("fuzzy_sosial") AndAlso row("fuzzy_sosial") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_sosial")), Double?), Nothing),
-                    .IsDikonfirmasi = If(dt.Columns.Contains("is_dikonfirmasi") AndAlso row("is_dikonfirmasi") IsNot DBNull.Value, Convert.ToInt32(row("is_dikonfirmasi")) = 1, False)
+                    .IsDikonfirmasi = isDikonfirmasi
                 }
-                item.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "A")
-                item.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "B")
-                item.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "C")
-                item.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "D")
-                item.NilaiEdom = If(item.HasFuzzy, item.NilaiFuzzy, item.SkorRataRata)
-                item.Predikat = If(item.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy), item.KategoriFuzzy, "-")
-                item.Kategori = item.Predikat
+
+                ' Hanya muat skor & detail Fuzzy untuk hasil yang telah dipublikasi agar data belum resmi tidak bocor ke sisi Dosen
+                If isDikonfirmasi Then
+                    item.NilaiRataRata = If(dt.Columns.Contains("nilai_rata_rata") AndAlso row("nilai_rata_rata") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_rata_rata")), Double?), Nothing)
+                    item.SkorRataRata = If(row("skor") Is DBNull.Value, 0.0, Convert.ToDouble(row("skor")))
+                    item.KompetensiPedagogik = If(dt.Columns.Contains("skor_pedagogik") AndAlso row("skor_pedagogik") IsNot DBNull.Value, Convert.ToDouble(row("skor_pedagogik")), 0.0)
+                    item.KompetensiProfesional = If(dt.Columns.Contains("skor_profesional") AndAlso row("skor_profesional") IsNot DBNull.Value, Convert.ToDouble(row("skor_profesional")), 0.0)
+                    item.KompetensiKepribadian = If(dt.Columns.Contains("skor_kepribadian") AndAlso row("skor_kepribadian") IsNot DBNull.Value, Convert.ToDouble(row("skor_kepribadian")), 0.0)
+                    item.KompetensiSosial = If(dt.Columns.Contains("skor_sosial") AndAlso row("skor_sosial") IsNot DBNull.Value, Convert.ToDouble(row("skor_sosial")), 0.0)
+                    item.NilaiFuzzy = If(dt.Columns.Contains("nilai_fuzzy") AndAlso row("nilai_fuzzy") IsNot DBNull.Value, CType(Convert.ToDouble(row("nilai_fuzzy")), Double?), Nothing)
+                    item.KategoriFuzzy = If(dt.Columns.Contains("kategori_fuzzy") AndAlso row("kategori_fuzzy") IsNot DBNull.Value, row("kategori_fuzzy").ToString(), "")
+                    item.DetailFuzzyJson = If(dt.Columns.Contains("detail_fuzzy") AndAlso row("detail_fuzzy") IsNot DBNull.Value, row("detail_fuzzy").ToString(), "")
+                    item.FuzzyPedagogik = If(dt.Columns.Contains("fuzzy_pedagogik") AndAlso row("fuzzy_pedagogik") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_pedagogik")), Double?), Nothing)
+                    item.FuzzyProfesional = If(dt.Columns.Contains("fuzzy_profesional") AndAlso row("fuzzy_profesional") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_profesional")), Double?), Nothing)
+                    item.FuzzyKepribadian = If(dt.Columns.Contains("fuzzy_kepribadian") AndAlso row("fuzzy_kepribadian") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_kepribadian")), Double?), Nothing)
+                    item.FuzzySosial = If(dt.Columns.Contains("fuzzy_sosial") AndAlso row("fuzzy_sosial") IsNot DBNull.Value, CType(Convert.ToDouble(row("fuzzy_sosial")), Double?), Nothing)
+                    item.KategoriPedagogik = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "A")
+                    item.KategoriProfesional = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "B")
+                    item.KategoriKepribadian = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "C")
+                    item.KategoriSosial = FuzzyEngine.ExtractKategoriKompetensi(item.DetailFuzzyJson, "D")
+                    item.NilaiEdom = If(item.HasFuzzy, item.NilaiFuzzy, item.SkorRataRata)
+                    item.Predikat = If(item.HasFuzzy AndAlso Not String.IsNullOrWhiteSpace(item.KategoriFuzzy), item.KategoriFuzzy, "-")
+                    item.Kategori = item.Predikat
+                Else
+                    item.Predikat = "-"
+                    item.Kategori = "-"
+                End If
                 list.Add(item)
             Next
         Catch ex As Exception
@@ -156,8 +166,8 @@ Public Class HasilEdomDosenController
             sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
 
             For Each p In rekapList
-                Dim namaDosen As String = p.NamaDosen.Replace("""", """""")
-                Dim mkNama As String = p.MataKuliah.Replace("""", """""")
+                Dim namaDosen As String = EscapeCsvText(p.NamaDosen)
+                Dim mkNama As String = EscapeCsvText(p.MataKuliah)
                 Dim ped As String = FormatSkor100(p.SkorPedagogikTampil, "0")
                 Dim prof As String = FormatSkor100(p.SkorProfesionalTampil, "0")
                 Dim kep As String = FormatSkor100(p.SkorKepribadianTampil, "0")
@@ -174,6 +184,14 @@ Public Class HasilEdomDosenController
         Catch ex As Exception
             Return OperationResult.Fail("Gagal mengekspor berkas CSV: " & ex.Message)
         End Try
+    End Function
+
+    Private Shared Function EscapeCsvText(value As String) As String
+        Dim s As String = If(value, "")
+        If s.Length > 0 AndAlso (s(0) = "="c OrElse s(0) = "+"c OrElse s(0) = "-"c OrElse s(0) = "@"c OrElse s(0) = ControlChars.Tab OrElse s(0) = ControlChars.Cr) Then
+            s = "'" & s
+        End If
+        Return s.Replace("""", """""")
     End Function
 
 End Class
