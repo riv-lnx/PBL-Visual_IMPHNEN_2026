@@ -25,5 +25,13 @@ Namespace My
 
     Partial Friend Class MyApplication
 
+        Private Sub MyApplication_UnhandledException(sender As Object, e As UnhandledExceptionEventArgs) Handles Me.UnhandledException
+            System.Diagnostics.Debug.WriteLine("UnhandledException: " & e.Exception.ToString())
+            MessageBox.Show("Terjadi kesalahan tak terduga pada aplikasi." & vbCrLf & vbCrLf &
+                            "Pesan: " & e.Exception.Message,
+                            "Kesalahan Aplikasi", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            e.ExitApplication = False
+        End Sub
+
     End Class
 End Namespace

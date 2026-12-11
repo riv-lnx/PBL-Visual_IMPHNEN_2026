@@ -206,6 +206,7 @@ Public Class FormPerbaruiKelasMahasiswa
     End Sub
 
     Private Sub cmbKelasTujuan_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbKelasTujuan.SelectedIndexChanged
+        If _isInitializing Then Return
         PerbaruiRingkasan()
     End Sub
 

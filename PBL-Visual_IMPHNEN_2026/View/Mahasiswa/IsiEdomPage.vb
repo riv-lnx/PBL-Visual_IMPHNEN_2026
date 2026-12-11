@@ -1481,10 +1481,6 @@ Public Class IsiEdomPage
         End Sub
     End Class
 
-    Private Sub IsiEdomPage_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-
-    End Sub
-
 #End Region
 
 End Class

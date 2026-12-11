@@ -1,6 +1,6 @@
 ''' <summary>
 ''' Induk semua halaman (Dasbor, Akun, Isi EDOM, dst). Memberi halaman:
-'''   - font Arial dan latar putih seragam
+'''   - font Segoe UI dan latar abu-abu lembut seragam
 '''   - PageTitle / PageSubtitle  : teks yang ditampilkan di header kerangka
 '''   - OnPageShown               : dipanggil kerangka tiap halaman ditampilkan (isi/refresh data di sini)
 '''   - SetParameter              : menerima data dari halaman lain (mis. id dosen yang dipilih)
@@ -15,8 +15,10 @@ Public Class BasePage
     ''' <summary>Halaman meminta mode fokus penuh (menyembunyikan navbar/padding luar, mis. saat mengisi EDOM).</summary>
     Public Event FocusModeChanged(isFocusMode As Boolean)
 
+    Private Shared ReadOnly _defaultPageFont As New Font("Segoe UI", 9.5F)
+
     Public Sub New()
-        Font = New Font("Segoe UI", 9.5F)
+        Font = _defaultPageFont
         BackColor = Color.FromArgb(244, 246, 250)
         Dock = DockStyle.Fill
         DoubleBuffered = True

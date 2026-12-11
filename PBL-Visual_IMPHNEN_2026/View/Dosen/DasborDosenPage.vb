@@ -161,9 +161,9 @@ Public Class DasborDosenPage
             If Not p.IsDikonfirmasi Then
                 skorCell = "-|Menunggu publikasi"
             ElseIf p.NilaiFuzzy.HasValue AndAlso p.NilaiFuzzy.Value > 0 Then
-                skorCell = p.NilaiFuzzy.Value.ToString("0.00") & "|" & p.Predikat
+                skorCell = p.NilaiFuzzy.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) & "|" & p.Predikat
             ElseIf p.SkorRataRata > 0 Then
-                    skorCell = p.SkorRataRata.ToString("0.00") & "|" & p.Predikat
+                skorCell = p.SkorRataRata.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) & "|" & p.Predikat
             Else
                 skorCell = "-|Belum Ada Nilai"
             End If

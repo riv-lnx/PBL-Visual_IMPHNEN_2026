@@ -65,8 +65,6 @@ Public Module PageFactory
             End Select
         End If
 
-        ' TODO: tambahkan Case untuk Dosen di sini saat halamannya sudah dibuat.
-
         Dim item As MenuItemInfo = GetMenu(role).FirstOrDefault(Function(x) x.Key = key)
         Return New PlaceholderPage(If(item IsNot Nothing, item.Text, key))
     End Function

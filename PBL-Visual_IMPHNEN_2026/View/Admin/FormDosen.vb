@@ -141,7 +141,7 @@ Public Class FormDosen
         End If
 
         GeneratePasswordOtomatis()
-        lblInfoPassword.Text = "Password acak 10-digit telah dibuat otomatis untuk dosen baru."
+        lblInfoPassword.Text = "Password acak 10 karakter telah dibuat otomatis untuk dosen baru."
     End Sub
 
     Private Sub SiapkanModeEdit(data As DosenDetailModel)
