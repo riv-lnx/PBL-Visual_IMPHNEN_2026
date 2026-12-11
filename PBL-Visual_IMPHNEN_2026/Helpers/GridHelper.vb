@@ -18,8 +18,10 @@ Public Module GridHelper
         grid.BackgroundColor = AppTheme.Surface
         grid.GridColor = AppTheme.Border
         grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal
+        grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single
         grid.EnableHeadersVisualStyles = False
         grid.RowHeadersVisible = False
+        grid.ShowCellToolTips = True
 
         grid.AllowUserToAddRows = False
         grid.AllowUserToDeleteRows = False
@@ -29,7 +31,6 @@ Public Module GridHelper
         grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect
         grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
 
-        grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None
         grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
         grid.ColumnHeadersHeight = RoundedHelper.Px(grid, 44)
         grid.RowTemplate.Height = RoundedHelper.Px(grid, 42)
@@ -86,7 +87,7 @@ Public Module GridHelper
             Dim font = grid.ColumnHeadersDefaultCellStyle.Font
             If font Is Nothing Then font = grid.Font
             Dim textSize = TextRenderer.MeasureText(e.Column.HeaderText, font)
-            Dim reqWidth = textSize.Width + RoundedHelper.Px(grid, 52)
+            Dim reqWidth = textSize.Width + RoundedHelper.Px(grid, 24)
             If e.Column.MinimumWidth < reqWidth Then
                 e.Column.MinimumWidth = reqWidth
             End If
@@ -113,8 +114,8 @@ Public Module GridHelper
 
             If Not String.IsNullOrEmpty(col.HeaderText) Then
                 Dim textSize = TextRenderer.MeasureText(col.HeaderText, headerFont)
-                ' Text width + padding (24px) + sort icon space (20px) + buffer (8px) = +52px
-                Dim reqWidth = textSize.Width + RoundedHelper.Px(grid, 52)
+                ' Text width + padding (16px) + sort icon space (8px) = +24px agar kolom banyak tetap muat tanpa scroll horizontal
+                Dim reqWidth = textSize.Width + RoundedHelper.Px(grid, 24)
                 If col.MinimumWidth < reqWidth Then
                     col.MinimumWidth = reqWidth
                 End If
@@ -377,9 +378,19 @@ Public Module GridHelper
         StyleGrid(grid)
         grid.SuspendLayout()
 
-        grid.RowTemplate.Height = RoundedHelper.Px(grid, 56)
-        grid.ColumnHeadersHeight = RoundedHelper.Px(grid, 42)
-        grid.GridColor = Color.FromArgb(238, 242, 246)
+        Dim line1H As Integer
+        Dim line2H As Integer
+        Using f1 As New Font("Segoe UI", 9.25F, FontStyle.Bold)
+            line1H = TextRenderer.MeasureText("Ag", f1, Size.Empty, TextFormatFlags.NoPadding).Height
+        End Using
+        Using f2 As New Font("Segoe UI", 8.0F, FontStyle.Regular)
+            line2H = TextRenderer.MeasureText("Ag", f2, Size.Empty, TextFormatFlags.NoPadding).Height
+        End Using
+        grid.RowTemplate.Height = Math.Max(RoundedHelper.Px(grid, 56), line1H + line2H + RoundedHelper.Px(grid, 18))
+        grid.ColumnHeadersHeight = Math.Max(RoundedHelper.Px(grid, 44), TextRenderer.MeasureText("Ag", _modernHeaderFont, Size.Empty, TextFormatFlags.NoPadding).Height + RoundedHelper.Px(grid, 20))
+        grid.GridColor = Color.FromArgb(226, 232, 240)
+        grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal
+        grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single
         grid.BackgroundColor = Color.White
 
         With grid.ColumnHeadersDefaultCellStyle
@@ -388,6 +399,7 @@ Public Module GridHelper
             .Font = _modernHeaderFont
             .SelectionBackColor = Color.FromArgb(232, 241, 250)
             .SelectionForeColor = AppTheme.Primary
+            .Padding = New Padding(RoundedHelper.Px(grid, 8), RoundedHelper.Px(grid, 4), RoundedHelper.Px(grid, 8), RoundedHelper.Px(grid, 4))
         End With
 
         With grid.DefaultCellStyle
@@ -396,6 +408,7 @@ Public Module GridHelper
             .Font = _modernCellFont
             .SelectionBackColor = Color.FromArgb(219, 234, 254)
             .SelectionForeColor = AppTheme.TextDark
+            .Padding = New Padding(RoundedHelper.Px(grid, 8), 0, RoundedHelper.Px(grid, 8), 0)
         End With
 
         With grid.AlternatingRowsDefaultCellStyle
@@ -404,12 +417,70 @@ Public Module GridHelper
             .Font = _modernCellFont
             .SelectionBackColor = Color.FromArgb(219, 234, 254)
             .SelectionForeColor = AppTheme.TextDark
+            .Padding = New Padding(RoundedHelper.Px(grid, 8), 0, RoundedHelper.Px(grid, 8), 0)
         End With
 
         RemoveHandler grid.RowPostPaint, AddressOf Grid_ModernSelectionRowPostPaint
         AddHandler grid.RowPostPaint, AddressOf Grid_ModernSelectionRowPostPaint
         RemoveHandler grid.Paint, AddressOf Grid_EmptyStatePaint
         AddHandler grid.Paint, AddressOf Grid_EmptyStatePaint
+        RemoveHandler grid.CellToolTipTextNeeded, AddressOf Grid_CellToolTipTextNeeded
+        AddHandler grid.CellToolTipTextNeeded, AddressOf Grid_CellToolTipTextNeeded
+
+        grid.ResumeLayout()
+    End Sub
+
+    Private Sub Grid_CellToolTipTextNeeded(sender As Object, e As DataGridViewCellToolTipTextNeededEventArgs)
+        Dim grid = TryCast(sender, DataGridView)
+        If grid Is Nothing OrElse e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+        Dim val = grid.Rows(e.RowIndex).Cells(e.ColumnIndex).Value
+        If val Is Nothing Then Return
+        Dim raw As String = val.ToString().Trim()
+        If String.IsNullOrEmpty(raw) OrElse raw = "-" Then Return
+        e.ToolTipText = raw.Replace("|", " — ")
+    End Sub
+
+    ''' <summary>
+    ''' Menyesuaikan MinimumWidth seluruh kolom dan mengizinkan wrap header agar seluruh kolom
+    ''' (termasuk kolom aksi/grafik di ujung kanan) selalu muat dalam lebar DataGridView tanpa scroll horizontal.
+    ''' </summary>
+    Public Sub FitColumnsWithoutHorizontalScroll(grid As DataGridView, Optional baseMinWidths As Dictionary(Of String, Integer) = Nothing)
+        If grid Is Nothing OrElse grid.Columns.Count = 0 Then Return
+
+        grid.SuspendLayout()
+        grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True
+        grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
+        Dim headerLineH As Integer = TextRenderer.MeasureText("Ag", _modernHeaderFont, Size.Empty, TextFormatFlags.NoPadding).Height
+        grid.ColumnHeadersHeight = Math.Max(RoundedHelper.Px(grid, 46), headerLineH * 2 + RoundedHelper.Px(grid, 14))
+
+        Dim visibleCols = grid.Columns.Cast(Of DataGridViewColumn)().Where(Function(c) c.Visible).ToList()
+        If visibleCols.Count = 0 Then
+            grid.ResumeLayout()
+            Return
+        End If
+
+        For Each col In visibleCols
+            col.HeaderCell.Style.WrapMode = DataGridViewTriState.True
+            Dim desiredMin As Integer = RoundedHelper.Px(grid, 56)
+            If baseMinWidths IsNot Nothing AndAlso baseMinWidths.ContainsKey(col.Name) Then
+                desiredMin = RoundedHelper.Px(grid, baseMinWidths(col.Name))
+            End If
+            col.MinimumWidth = Math.Max(20, desiredMin)
+        Next
+
+        ' Jika total MinimumWidth melebihi area lebar efektif grid, skalakan proporsional agar tidak muncul scroll horizontal
+        Dim scrollbarAllowance As Integer = SystemInformation.VerticalScrollBarWidth + RoundedHelper.Px(grid, 4)
+        Dim availW As Integer = grid.ClientSize.Width - scrollbarAllowance
+        If availW > 200 Then
+            Dim totalMin As Integer = visibleCols.Sum(Function(c) c.MinimumWidth)
+            If totalMin > availW Then
+                Dim ratio As Double = availW / CDbl(totalMin)
+                For Each col In visibleCols
+                    col.MinimumWidth = Math.Max(20, CInt(Math.Floor(col.MinimumWidth * ratio)))
+                Next
+            End If
+        End If
 
         grid.ResumeLayout()
     End Sub
@@ -457,24 +528,29 @@ Public Module GridHelper
             Dim line1 As String = If(parts.Length > 0, parts(0).Trim(), "")
             Dim line2 As String = If(parts.Length > 1, parts(1).Trim(), "")
 
-            Dim padX As Integer = RoundedHelper.Px(grid, 12)
+            Dim padX As Integer = RoundedHelper.Px(grid, 8)
             Dim innerW As Integer = Math.Max(10, e.CellBounds.Width - padX * 2)
+            Dim isCentered As Boolean = (e.CellStyle IsNot Nothing AndAlso
+                                         (e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter OrElse
+                                          e.CellStyle.Alignment = DataGridViewContentAlignment.TopCenter OrElse
+                                          e.CellStyle.Alignment = DataGridViewContentAlignment.BottomCenter))
+            Dim hAlignFlag As TextFormatFlags = If(isCentered, TextFormatFlags.HorizontalCenter, TextFormatFlags.Left)
 
-            Using f1 As New Font("Segoe UI", 9.25F, FontStyle.Bold)
-                Using f2 As New Font("Segoe UI", 8.0F, FontStyle.Regular)
-                    Dim h1 As Integer = f1.Height
-                    Dim h2 As Integer = If(String.IsNullOrEmpty(line2), 0, f2.Height)
-                    Dim gap As Integer = If(String.IsNullOrEmpty(line2), 0, 2)
-                    Dim startY As Integer = e.CellBounds.Y + (e.CellBounds.Height - (h1 + h2 + gap)) \ 2
+            Using f1 As New Font("Segoe UI", 9.0F, FontStyle.Bold)
+                Using f2 As New Font("Segoe UI", 7.75F, FontStyle.Regular)
+                    Dim h1 As Integer = TextRenderer.MeasureText("Ag", f1, Size.Empty, TextFormatFlags.NoPadding).Height
+                    Dim h2 As Integer = If(String.IsNullOrEmpty(line2), 0, TextRenderer.MeasureText("Ag", f2, Size.Empty, TextFormatFlags.NoPadding).Height)
+                    Dim gap As Integer = If(String.IsNullOrEmpty(line2), 0, RoundedHelper.Px(grid, 2))
+                    Dim startY As Integer = e.CellBounds.Y + Math.Max(2, (e.CellBounds.Height - (h1 + h2 + gap)) \ 2)
 
-                    Dim r1 As New Rectangle(e.CellBounds.X + padX, startY, innerW, h1)
+                    Dim r1 As New Rectangle(e.CellBounds.X + padX, startY, innerW, h1 + 2)
                     TextRenderer.DrawText(e.Graphics, line1, f1, r1, AppTheme.TextDark,
-                                          TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
+                                          hAlignFlag Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
 
                     If Not String.IsNullOrEmpty(line2) Then
-                        Dim r2 As New Rectangle(e.CellBounds.X + padX, startY + h1 + gap, innerW, h2)
+                        Dim r2 As New Rectangle(e.CellBounds.X + padX, startY + h1 + gap, innerW, h2 + 2)
                         TextRenderer.DrawText(e.Graphics, line2, f2, r2, AppTheme.TextSecondary,
-                                              TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
+                                              hAlignFlag Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
                     End If
                 End Using
             End Using
@@ -521,31 +597,38 @@ Public Module GridHelper
             End If
 
             RoundedHelper.HighQuality(e.Graphics)
-            Using font As New Font("Segoe UI", 8.25F, FontStyle.Bold)
-                Dim textSize = TextRenderer.MeasureText(text, font)
-                Dim dotSize As Integer = 6
-                Dim pillWidth As Integer = Math.Min(e.CellBounds.Width - 12, textSize.Width + dotSize + 22)
-                Dim pillHeight As Integer = 24
+            Using font As New Font("Segoe UI", 8.0F, FontStyle.Bold)
+                Dim measureFlags As TextFormatFlags = TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix Or TextFormatFlags.SingleLine
+                Dim textSize = TextRenderer.MeasureText(e.Graphics, text, font, Size.Empty, measureFlags)
+                Dim dotSize As Integer = RoundedHelper.Px(grid, 6)
+                Dim dotGap As Integer = RoundedHelper.Px(grid, 5)
+                Dim hPad As Integer = RoundedHelper.Px(grid, 8)
+                Dim outerPad As Integer = RoundedHelper.Px(grid, 6)
+                Dim maxPillW As Integer = Math.Max(16, e.CellBounds.Width - outerPad * 2)
+                Dim pillWidth As Integer = Math.Min(maxPillW, textSize.Width + dotSize + dotGap + hPad * 2)
+                Dim pillHeight As Integer = Math.Min(e.CellBounds.Height - RoundedHelper.Px(grid, 6), Math.Max(RoundedHelper.Px(grid, 24), textSize.Height + RoundedHelper.Px(grid, 8)))
                 Dim pillX As Integer = e.CellBounds.X + (e.CellBounds.Width - pillWidth) \ 2
                 Dim pillY As Integer = e.CellBounds.Y + (e.CellBounds.Height - pillHeight) \ 2
 
-                Dim rect As New Rectangle(pillX, pillY, pillWidth, pillHeight)
+                Dim rect As New Rectangle(pillX, pillY, pillWidth, Math.Max(14, pillHeight))
                 Using brBack As New SolidBrush(backColor)
-                    Using path = RoundedHelper.RoundedRectPath(rect, 12)
+                    Using path = RoundedHelper.RoundedRectPath(rect, rect.Height \ 2)
                         e.Graphics.FillPath(brBack, path)
                     End Using
                 End Using
 
-                Dim contentW As Integer = dotSize + 5 + textSize.Width
-                Dim startX As Integer = rect.X + Math.Max(6, (rect.Width - contentW) \ 2)
+                Dim contentW As Integer = dotSize + dotGap + textSize.Width
+                Dim startX As Integer = rect.X + Math.Max(hPad, (rect.Width - contentW) \ 2)
                 Dim dotY As Integer = rect.Y + (rect.Height - dotSize) \ 2
                 Using brDot As New SolidBrush(dotColor)
                     e.Graphics.FillEllipse(brDot, startX, dotY, dotSize, dotSize)
                 End Using
 
-                Dim txtRect As New Rectangle(startX + dotSize + 5, rect.Y, rect.Right - (startX + dotSize + 5) - 4, rect.Height)
+                Dim txtX As Integer = startX + dotSize + dotGap
+                Dim txtW As Integer = Math.Max(4, rect.Right - txtX - Math.Max(4, hPad \ 2))
+                Dim txtRect As New Rectangle(txtX, rect.Y, txtW, rect.Height)
                 TextRenderer.DrawText(e.Graphics, text, font, txtRect, foreColor,
-                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
             End Using
 
             e.Handled = True
@@ -563,30 +646,35 @@ Public Module GridHelper
             e.Paint(e.CellBounds, DataGridViewPaintParts.Background Or DataGridViewPaintParts.Border)
 
             RoundedHelper.HighQuality(e.Graphics)
-            Dim btnW As Integer = Math.Min(e.CellBounds.Width - 12, 74)
-            Dim btnH As Integer = 28
-            Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
-                                      e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
-                                      btnW, btnH)
-
-            Using brBack As New SolidBrush(Color.FromArgb(238, 245, 255))
-                Using path = RoundedHelper.RoundedRectPath(rect, 7)
-                    e.Graphics.FillPath(brBack, path)
-                End Using
-            End Using
-
             Dim eyeGlyph As String = IconHelper.GetGlyph(IconKind.Eye)
-            Dim iconFont As Font = IconHelper.GetFont(9.5F)
-            Using txtFont As New Font("Segoe UI", 8.5F, FontStyle.Bold)
-                Dim iconSz = TextRenderer.MeasureText(e.Graphics, eyeGlyph, iconFont, rect.Size, TextFormatFlags.NoPadding)
-                Dim txtSz = TextRenderer.MeasureText(e.Graphics, "Lihat", txtFont, rect.Size, TextFormatFlags.NoPadding)
-                Dim totalW As Integer = iconSz.Width + 5 + txtSz.Width
-                Dim sx As Integer = rect.X + Math.Max(4, (rect.Width - totalW) \ 2)
+            Dim iconFont As Font = IconHelper.GetFont(9.0F)
+            Using txtFont As New Font("Segoe UI", 8.25F, FontStyle.Bold)
+                Dim iconSz = TextRenderer.MeasureText(e.Graphics, eyeGlyph, iconFont, Size.Empty, TextFormatFlags.NoPadding)
+                Dim txtSz = TextRenderer.MeasureText(e.Graphics, "Lihat", txtFont, Size.Empty, TextFormatFlags.NoPadding)
+                Dim gap As Integer = RoundedHelper.Px(grid, 4)
+                Dim hPad As Integer = RoundedHelper.Px(grid, 10)
+                Dim maxBtnW As Integer = Math.Max(20, e.CellBounds.Width - RoundedHelper.Px(grid, 8))
+                Dim btnW As Integer = Math.Min(maxBtnW, Math.Max(RoundedHelper.Px(grid, 64), iconSz.Width + gap + txtSz.Width + hPad * 2))
+                Dim btnH As Integer = Math.Min(e.CellBounds.Height - RoundedHelper.Px(grid, 6), Math.Max(RoundedHelper.Px(grid, 28), txtSz.Height + RoundedHelper.Px(grid, 10)))
+                Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
+                                          e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
+                                          btnW, Math.Max(16, btnH))
+
+                Using brBack As New SolidBrush(Color.FromArgb(238, 245, 255))
+                    Using path = RoundedHelper.RoundedRectPath(rect, RoundedHelper.Px(grid, 7))
+                        e.Graphics.FillPath(brBack, path)
+                    End Using
+                End Using
+
+                Dim totalW As Integer = iconSz.Width + gap + txtSz.Width
+                Dim sx As Integer = rect.X + Math.Max(RoundedHelper.Px(grid, 4), (rect.Width - totalW) \ 2)
+                Dim txtX As Integer = sx + iconSz.Width + gap
+                Dim txtW As Integer = Math.Max(4, rect.Right - txtX - RoundedHelper.Px(grid, 3))
 
                 TextRenderer.DrawText(e.Graphics, eyeGlyph, iconFont, New Rectangle(sx, rect.Y, iconSz.Width, rect.Height),
                                       AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
-                TextRenderer.DrawText(e.Graphics, "Lihat", txtFont, New Rectangle(sx + iconSz.Width + 5, rect.Y, txtSz.Width + 4, rect.Height),
-                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(e.Graphics, "Lihat", txtFont, New Rectangle(txtX, rect.Y, txtW, rect.Height),
+                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             End Using
 
             e.Handled = True
@@ -615,33 +703,38 @@ Public Module GridHelper
             End If
 
             RoundedHelper.HighQuality(e.Graphics)
-            Dim btnW As Integer = Math.Min(e.CellBounds.Width - 10, 82)
-            Dim btnH As Integer = 28
-            Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
-                                      e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
-                                      btnW, btnH)
+            Dim chartGlyph As String = IconHelper.GetGlyph(IconKind.Report)
+            Dim iconFont As Font = IconHelper.GetFont(8.75F)
+            Using txtFont As New Font("Segoe UI", 8.0F, FontStyle.Bold)
+                Dim iconSz = TextRenderer.MeasureText(e.Graphics, chartGlyph, iconFont, Size.Empty, TextFormatFlags.NoPadding)
+                Dim txtSz = TextRenderer.MeasureText(e.Graphics, text, txtFont, Size.Empty, TextFormatFlags.NoPadding)
+                Dim gap As Integer = RoundedHelper.Px(grid, 4)
+                Dim hPad As Integer = RoundedHelper.Px(grid, 8)
+                Dim maxBtnW As Integer = Math.Max(20, e.CellBounds.Width - RoundedHelper.Px(grid, 8))
+                Dim btnW As Integer = Math.Min(maxBtnW, Math.Max(RoundedHelper.Px(grid, 64), iconSz.Width + gap + txtSz.Width + hPad * 2))
+                Dim btnH As Integer = Math.Min(e.CellBounds.Height - RoundedHelper.Px(grid, 6), Math.Max(RoundedHelper.Px(grid, 28), txtSz.Height + RoundedHelper.Px(grid, 10)))
+                Dim rect As New Rectangle(e.CellBounds.X + (e.CellBounds.Width - btnW) \ 2,
+                                          e.CellBounds.Y + (e.CellBounds.Height - btnH) \ 2,
+                                          btnW, Math.Max(16, btnH))
 
-            Using brBack As New SolidBrush(Color.FromArgb(238, 245, 255))
-                Using penBorder As New Pen(Color.FromArgb(191, 219, 254), 1.0F)
-                    Using path = RoundedHelper.RoundedRectPath(rect, 7)
-                        e.Graphics.FillPath(brBack, path)
-                        e.Graphics.DrawPath(penBorder, path)
+                Using brBack As New SolidBrush(Color.FromArgb(238, 245, 255))
+                    Using penBorder As New Pen(Color.FromArgb(191, 219, 254), 1.0F)
+                        Using path = RoundedHelper.RoundedRectPath(rect, RoundedHelper.Px(grid, 7))
+                            e.Graphics.FillPath(brBack, path)
+                            e.Graphics.DrawPath(penBorder, path)
+                        End Using
                     End Using
                 End Using
-            End Using
 
-            Dim chartGlyph As String = IconHelper.GetGlyph(IconKind.Report)
-            Dim iconFont As Font = IconHelper.GetFont(9.0F)
-            Using txtFont As New Font("Segoe UI", 8.25F, FontStyle.Bold)
-                Dim iconSz = TextRenderer.MeasureText(e.Graphics, chartGlyph, iconFont, rect.Size, TextFormatFlags.NoPadding)
-                Dim txtSz = TextRenderer.MeasureText(e.Graphics, text, txtFont, rect.Size, TextFormatFlags.NoPadding)
-                Dim totalW As Integer = iconSz.Width + 4 + txtSz.Width
-                Dim sx As Integer = rect.X + Math.Max(4, (rect.Width - totalW) \ 2)
+                Dim totalW As Integer = iconSz.Width + gap + txtSz.Width
+                Dim sx As Integer = rect.X + Math.Max(RoundedHelper.Px(grid, 4), (rect.Width - totalW) \ 2)
+                Dim txtX As Integer = sx + iconSz.Width + gap
+                Dim txtW As Integer = Math.Max(4, rect.Right - txtX - RoundedHelper.Px(grid, 3))
 
                 TextRenderer.DrawText(e.Graphics, chartGlyph, iconFont, New Rectangle(sx, rect.Y, iconSz.Width, rect.Height),
                                       AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
-                TextRenderer.DrawText(e.Graphics, text, txtFont, New Rectangle(sx + iconSz.Width + 4, rect.Y, txtSz.Width + 4, rect.Height),
-                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(e.Graphics, text, txtFont, New Rectangle(txtX, rect.Y, txtW, rect.Height),
+                                      AppTheme.Primary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             End Using
 
             e.Handled = True

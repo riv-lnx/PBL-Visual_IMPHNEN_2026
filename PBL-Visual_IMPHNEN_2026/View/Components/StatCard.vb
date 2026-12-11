@@ -138,6 +138,40 @@ Public Class StatCard
         Me.TabStop = False
     End Sub
 
+    ''' <summary>
+    ''' Menghitung tinggi minimum kartu secara dinamis berdasarkan tinggi font aktual dan skala DPI
+    ''' agar judul, angka nilai besar, dan keterangan tidak pernah saling menimpa pada 100%/125%/150% DPI.
+    ''' </summary>
+    Public Function GetRequiredHeight() As Integer
+        Dim accentH As Integer = If(_accentColor <> Color.Empty, RoundedHelper.Px(Me, 4), 0)
+        Dim padTop As Integer = RoundedHelper.Px(Me, 12)
+        Dim padBottom As Integer = RoundedHelper.Px(Me, 12)
+        Dim gapCapVal As Integer = RoundedHelper.Px(Me, 4)
+        Dim gapValSub As Integer = RoundedHelper.Px(Me, 6)
+        Dim flags As TextFormatFlags = TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine
+
+        Dim capH As Integer
+        Dim valH As Integer
+        Dim subH As Integer
+        Using fCap As New Font("Segoe UI", 8.0F, FontStyle.Bold)
+            capH = TextRenderer.MeasureText("A", fCap, Size.Empty, flags).Height
+        End Using
+        Using fVal As New Font("Segoe UI", 19.0F, FontStyle.Bold)
+            valH = TextRenderer.MeasureText("0", fVal, Size.Empty, flags).Height
+        End Using
+        Using fSub As New Font("Segoe UI", 8.5F, FontStyle.Regular)
+            subH = TextRenderer.MeasureText("A", fSub, Size.Empty, flags).Height
+        End Using
+
+        Return accentH + padTop + capH + gapCapVal + valH + gapValSub + subH + padBottom
+    End Function
+
+    Public Overrides Function GetPreferredSize(proposedSize As Size) As Size
+        Dim reqH As Integer = GetRequiredHeight()
+        Dim w As Integer = If(proposedSize.Width > 0, proposedSize.Width, Math.Max(RoundedHelper.Px(Me, 180), Width))
+        Return New Size(w, reqH)
+    End Function
+
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
         g.Clear(RoundedHelper.GetParentBackColor(Me, Color.FromArgb(244, 246, 250)))
@@ -145,6 +179,7 @@ Public Class StatCard
         RoundedHelper.HighQuality(g)
 
         Dim clickable As Boolean = Not String.IsNullOrEmpty(_actionText)
+        Dim accentH As Integer = If(_accentColor <> Color.Empty, RoundedHelper.Px(Me, 4), 0)
 
         ' 1. Latar Kartu Putih Bergaris Tepi (Card Container)
         If _filled Then
@@ -164,7 +199,7 @@ Public Class StatCard
             ' Aksen warna strip atas jika disetel
             If _accentColor <> Color.Empty Then
                 Using brAccent As New SolidBrush(_accentColor)
-                    Using pathTop = RoundedHelper.RoundedRectTopPath(New Rectangle(0, 0, Width - 1, RoundedHelper.Px(Me, 4)), cornerRad)
+                    Using pathTop = RoundedHelper.RoundedRectTopPath(New Rectangle(0, 0, Width - 1, accentH), cornerRad)
                         g.FillPath(brAccent, pathTop)
                     End Using
                 End Using
@@ -178,16 +213,19 @@ Public Class StatCard
             End Using
         End If
 
-        Dim padX As Integer = RoundedHelper.Px(Me, 18)
-        Dim padY As Integer = RoundedHelper.Px(Me, 16)
-        Dim top As Integer = padY
+        Dim padX As Integer = RoundedHelper.Px(Me, 16)
+        Dim padTop As Integer = accentH + RoundedHelper.Px(Me, 12)
+        Dim padBottom As Integer = RoundedHelper.Px(Me, 12)
+        Dim gapCapVal As Integer = RoundedHelper.Px(Me, 4)
+        Dim gapValSub As Integer = RoundedHelper.Px(Me, 6)
+        Dim measureFlags As TextFormatFlags = TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine
 
-        ' 2. Ikon Badge di Sudut Kanan Atas (seperti pada screenshot)
+        ' 2. Ikon Badge di Sudut Kanan Atas
         Dim iconBadgeW As Integer = 0
         If _icon <> IconKind.None Then
-            Dim badgeSize As Integer = RoundedHelper.Px(Me, 38)
+            Dim badgeSize As Integer = RoundedHelper.Px(Me, 36)
             Dim badgeX As Integer = Width - padX - badgeSize
-            Dim badgeY As Integer = top
+            Dim badgeY As Integer = padTop
             Dim badgeRect As New Rectangle(badgeX, badgeY, badgeSize, badgeSize)
             iconBadgeW = badgeSize + RoundedHelper.Px(Me, 10)
 
@@ -209,50 +247,79 @@ Public Class StatCard
 
             Dim glyph As String = IconHelper.GetGlyph(_icon)
             If Not String.IsNullOrEmpty(glyph) Then
-                Dim iconFont As Font = IconHelper.GetFont(12.0F)
+                Dim iconFont As Font = IconHelper.GetFont(11.5F)
                 TextRenderer.DrawText(g, glyph, iconFont, badgeRect, badgeIconColor,
                                       TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
             End If
         End If
 
         Dim innerW As Integer = Math.Max(0, Width - padX * 2 - iconBadgeW)
+        Dim fullInnerW As Integer = Math.Max(0, Width - padX * 2)
+        Dim hasBottomText As Boolean = clickable OrElse Not String.IsNullOrEmpty(_subtitle)
 
-        ' 3. Label Kategori di Atas (Uppercase Bold)
-        Dim captionH As Integer = 0
-        If Not String.IsNullOrEmpty(_caption) Then
-            Using fCap As New Font("Segoe UI", 8.0F, FontStyle.Bold)
-                captionH = fCap.Height + RoundedHelper.Px(Me, 2)
-                Dim capColor As Color = If(_accentColor <> Color.Empty, _accentColor, Color.FromArgb(0, 70, 132))
-                TextRenderer.DrawText(g, _caption.ToUpper(), fCap, New Rectangle(padX, top, innerW, captionH), capColor,
-                                      TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
+        ' Ukur tinggi teks aktual agar susunan vertikal selalu bebas tumpang tindih
+        Dim capH As Integer = 0
+        Dim subH As Integer = 0
+        Using fCap As New Font("Segoe UI", 8.0F, FontStyle.Bold)
+            If Not String.IsNullOrEmpty(_caption) Then
+                capH = TextRenderer.MeasureText("A", fCap, Size.Empty, measureFlags).Height
+            End If
+        End Using
+        If hasBottomText Then
+            Using fSubMeasure As New Font("Segoe UI", If(clickable, 8.75F, 8.5F), If(clickable, FontStyle.Bold, FontStyle.Regular))
+                subH = TextRenderer.MeasureText("A", fSubMeasure, Size.Empty, measureFlags).Height
             End Using
         End If
 
-        ' 4. Angka Nilai Besar di Tengah (Value)
-        Dim valueTop As Integer = top + captionH + RoundedHelper.Px(Me, 2)
-        Dim valueH As Integer = 0
-        Dim vCol As Color = If(_valueColor <> Color.Empty, _valueColor, AppTheme.TextDark)
-        Using fv As New Font("Segoe UI", 20.0F, FontStyle.Bold)
-            valueH = fv.Height
-            Dim valueW As Integer = Math.Max(0, Width - padX * 2 - iconBadgeW)
-            TextRenderer.DrawText(g, _value, fv, New Rectangle(padX, valueTop, valueW, valueH), vCol,
+        ' Pilih ukuran font nilai yang paling pas bila tinggi kontainer terbatas
+        Dim availForValue As Integer = Height - padTop - padBottom - capH - If(capH > 0, gapCapVal, 0) - If(hasBottomText, gapValSub + subH, 0)
+        Dim valFontSize As Single = 19.0F
+        For Each candidateSize As Single In New Single() {19.0F, 16.0F, 13.5F, 11.5F}
+            Using fTest As New Font("Segoe UI", candidateSize, FontStyle.Bold)
+                Dim hTest As Integer = TextRenderer.MeasureText("0", fTest, Size.Empty, measureFlags).Height
+                valFontSize = candidateSize
+                If hTest <= availForValue Then Exit For
+            End Using
+        Next
+
+        ' Bila masih sempit, kurangi padding vertikal secara proporsional
+        Dim curY As Integer = padTop
+        Using fVal As New Font("Segoe UI", valFontSize, FontStyle.Bold)
+            Dim valH As Integer = TextRenderer.MeasureText("0", fVal, Size.Empty, measureFlags).Height
+            Dim totalContentH As Integer = capH + If(capH > 0, gapCapVal, 0) + valH + If(hasBottomText, gapValSub + subH, 0)
+            If curY + totalContentH + padBottom > Height Then
+                curY = Math.Max(accentH + RoundedHelper.Px(Me, 4), (Height - totalContentH) \ 2)
+            End If
+
+            ' 3. Label Kategori di Atas (Uppercase Bold)
+            If capH > 0 Then
+                Using fCap As New Font("Segoe UI", 8.0F, FontStyle.Bold)
+                    Dim capColor As Color = If(_accentColor <> Color.Empty, _accentColor, AppTheme.Primary)
+                    TextRenderer.DrawText(g, _caption.ToUpper(), fCap, New Rectangle(padX, curY, innerW, capH + 2), capColor,
+                                          TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
+                End Using
+                curY += capH + gapCapVal
+            End If
+
+            ' 4. Angka Nilai Besar di Tengah (Value)
+            Dim vCol As Color = If(_valueColor <> Color.Empty, _valueColor, AppTheme.TextDark)
+            TextRenderer.DrawText(g, _value, fVal, New Rectangle(padX, curY, innerW, valH + 2), vCol,
                                   TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
+            curY += valH + gapValSub
         End Using
 
-        ' 5. Keterangan Subtitle di Bawah atau Tautan Aksi
-        Dim bottomY As Integer = Height - padY - RoundedHelper.Px(Me, 16)
-        Dim fullInnerW As Integer = Math.Max(0, Width - padX * 2)
-
+        ' 5. Keterangan Subtitle di Bawah atau Tautan Aksi (dijamin di bawah angka nilai)
+        Dim bottomY As Integer = Math.Max(curY, Height - padBottom - subH)
         If clickable Then
             Using fAct As New Font("Segoe UI", 8.75F, FontStyle.Bold)
                 TextRenderer.DrawText(g, _actionText & "  " & ChrW(&H203A), fAct,
-                                      New Rectangle(padX, bottomY, fullInnerW, fAct.Height + 2), AppTheme.Primary,
-                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
+                                      New Rectangle(padX, bottomY, fullInnerW, subH + 2), AppTheme.Primary,
+                                      TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
             End Using
         ElseIf Not String.IsNullOrEmpty(_subtitle) Then
             Using fSub As New Font("Segoe UI", 8.5F, FontStyle.Regular)
                 TextRenderer.DrawText(g, _subtitle, fSub,
-                                      New Rectangle(padX, bottomY, fullInnerW, fSub.Height + 2), AppTheme.TextSecondary,
+                                      New Rectangle(padX, bottomY, fullInnerW, subH + 2), AppTheme.TextSecondary,
                                       TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix)
             End Using
         End If
@@ -267,6 +334,7 @@ Public Class StatCard
 
     Protected Overrides Sub OnMouseLeave(e As EventArgs)
         _hover = False
+        Cursor = Cursors.Default
         Invalidate()
         MyBase.OnMouseLeave(e)
     End Sub

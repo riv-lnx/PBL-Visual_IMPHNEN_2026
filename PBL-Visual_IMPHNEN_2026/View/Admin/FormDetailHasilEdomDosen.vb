@@ -17,6 +17,19 @@ Public Class FormDetailHasilEdomDosen
         SetupGridColumns()
     End Sub
 
+    Private ReadOnly _colMinWidths As New Dictionary(Of String, Integer) From {
+        {"colMatkulKelas", 145},
+        {"colStatusIsi", 118},
+        {"colStatusKirim", 112},
+        {"colPedagogik", 68},
+        {"colProfesional", 68},
+        {"colKepribadian", 68},
+        {"colSosial", 62},
+        {"colNilaiRataRata", 72},
+        {"colNilaiEdom", 78},
+        {"colGrafik", 78}
+    }
+
     Private Sub SetupGridColumns()
         gridPengampuan.Columns.Clear()
         gridPengampuan.Columns.Add("colMatkulKelas", "MATA KULIAH & KELAS")
@@ -26,29 +39,31 @@ Public Class FormDetailHasilEdomDosen
         gridPengampuan.Columns.Add("colProfesional", "PROFESIONAL")
         gridPengampuan.Columns.Add("colKepribadian", "KEPRIBADIAN")
         gridPengampuan.Columns.Add("colSosial", "SOSIAL")
-        gridPengampuan.Columns.Add("colNilaiRataRata", "NILAI RATA-RATA")
+        gridPengampuan.Columns.Add("colNilaiRataRata", "RATA-RATA")
         gridPengampuan.Columns.Add("colNilaiEdom", "NILAI EDOM")
-        gridPengampuan.Columns.Add("colGrafik", "GRAFIK FUZZY")
+        gridPengampuan.Columns.Add("colGrafik", "GRAFIK")
 
-        gridPengampuan.Columns("colMatkulKelas").FillWeight = 17
-        gridPengampuan.Columns("colStatusIsi").FillWeight = 11
-        gridPengampuan.Columns("colStatusKirim").FillWeight = 11
-        gridPengampuan.Columns("colPedagogik").FillWeight = 7
-        gridPengampuan.Columns("colProfesional").FillWeight = 7
-        gridPengampuan.Columns("colKepribadian").FillWeight = 7
+        gridPengampuan.Columns("colMatkulKelas").FillWeight = 19
+        gridPengampuan.Columns("colStatusIsi").FillWeight = 13
+        gridPengampuan.Columns("colStatusKirim").FillWeight = 12
+        gridPengampuan.Columns("colPedagogik").FillWeight = 7.5F
+        gridPengampuan.Columns("colProfesional").FillWeight = 7.5F
+        gridPengampuan.Columns("colKepribadian").FillWeight = 7.5F
         gridPengampuan.Columns("colSosial").FillWeight = 7
-        gridPengampuan.Columns("colNilaiRataRata").FillWeight = 9
-        gridPengampuan.Columns("colNilaiEdom").FillWeight = 8
+        gridPengampuan.Columns("colNilaiRataRata").FillWeight = 8
+        gridPengampuan.Columns("colNilaiEdom").FillWeight = 9.5F
         gridPengampuan.Columns("colGrafik").FillWeight = 9
 
         For Each colName As String In {"colStatusIsi", "colStatusKirim", "colNilaiRataRata", "colGrafik"}
             gridPengampuan.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+            gridPengampuan.Columns(colName).HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
         Next
 
         GridHelper.StyleModernAccountGrid(gridPengampuan)
         GridHelper.AttachTwoLineCell(gridPengampuan, "colMatkulKelas", "colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilaiEdom", "colNilaiRataRata")
         GridHelper.AttachDotStatusPills(gridPengampuan, "colStatusIsi", "colStatusKirim")
         GridHelper.AttachGrafikButton(gridPengampuan, "colGrafik")
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridPengampuan, _colMinWidths)
     End Sub
 
     Private Sub FormDetailHasilEdomDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -59,8 +74,8 @@ Public Class FormDetailHasilEdomDosen
         End If
 
         Dim screenArea = Screen.FromControl(Me).WorkingArea
-        Dim targetW = Math.Min(1340, Math.Max(1080, CInt(screenArea.Width * 0.88)))
-        Dim targetH = Math.Min(820, Math.Max(660, CInt(screenArea.Height * 0.85)))
+        Dim targetW = Math.Min(screenArea.Width - 24, Math.Min(1340, Math.Max(900, CInt(screenArea.Width * 0.90))))
+        Dim targetH = Math.Min(screenArea.Height - 24, Math.Min(820, Math.Max(560, CInt(screenArea.Height * 0.88))))
         Me.Size = New Size(targetW, targetH)
         Me.CenterToScreen()
 
@@ -68,10 +83,37 @@ Public Class FormDetailHasilEdomDosen
         lblTitle.Text = "Detail Hasil Evaluasi: " & _dosen.NamaDosen
         lblDosenInfo.Text = "NIP: " & If(String.IsNullOrWhiteSpace(_dosen.Nip), "-", _dosen.Nip) & "  •  " & _dosen.JurusanProdiText
 
+        ApplyResponsiveLayout()
         UpdateSummaryCards()
         LoadDataGrid()
         LoadKomentarMahasiswa()
         SwitchTab(0)
+    End Sub
+
+    Protected Overrides Sub OnResize(e As EventArgs)
+        MyBase.OnResize(e)
+        ApplyResponsiveLayout()
+    End Sub
+
+    Private Sub ApplyResponsiveLayout()
+        If pnlHeader Is Nothing OrElse lblTitle Is Nothing Then Return
+        FormHelper.LayoutModalHeader(pnlHeader, pnlAccent, lblTitle, lblDosenInfo, btnClose)
+        FormHelper.SyncStatCardContainerHeight(tblStats)
+        If pnlTabBar IsNot Nothing AndAlso btnTabRekap IsNot Nothing AndAlso btnTabKomentar IsNot Nothing Then
+            Dim tabH As Integer = Math.Max(RoundedHelper.Px(Me, 34), btnTabRekap.Font.Height + RoundedHelper.Px(Me, 16))
+            btnTabRekap.Size = New Size(TextRenderer.MeasureText(btnTabRekap.Text, btnTabRekap.Font).Width + RoundedHelper.Px(Me, 48), tabH)
+            btnTabKomentar.Size = New Size(TextRenderer.MeasureText(btnTabKomentar.Text, btnTabKomentar.Font).Width + RoundedHelper.Px(Me, 48), tabH)
+            pnlTabBar.Height = tabH + pnlTabBar.Padding.Vertical + RoundedHelper.Px(Me, 2)
+        End If
+        If pnlFooter IsNot Nothing AndAlso btnTutup IsNot Nothing Then
+            Dim fH As Integer = Math.Max(RoundedHelper.Px(Me, 60), btnTutup.Height + RoundedHelper.Px(Me, 22))
+            If pnlFooter.Height <> fH Then pnlFooter.Height = fH
+            btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - RoundedHelper.Px(Me, 20), (pnlFooter.ClientSize.Height - btnTutup.Height) \ 2)
+            If lblInfoGrid IsNot Nothing Then
+                lblInfoGrid.Location = New Point(RoundedHelper.Px(Me, 20), (pnlFooter.ClientSize.Height - lblInfoGrid.Height) \ 2)
+            End If
+        End If
+        GridHelper.FitColumnsWithoutHorizontalScroll(gridPengampuan, _colMinWidths)
     End Sub
 
     Private Sub UpdateSummaryCards()

@@ -189,4 +189,127 @@ Public Module FormHelper
 
 #End Region
 
+#Region "Tata Letak Responsif & DPI"
+
+    ''' <summary>
+    ''' Mengatur posisi vertikal judul, subjudul, aksen kiri, dan tombol tutup pada header modal
+    ''' secara dinamis berdasarkan tinggi font aktual dan DPI agar tidak pernah saling menempel/menumpuk.
+    ''' </summary>
+    Public Sub LayoutModalHeader(pnlHeader As Panel, pnlAccent As Panel, lblTitle As Label, lblSubtitle As Label,
+                                 btnClose As Control, Optional rightBadge As Control = Nothing)
+        If pnlHeader Is Nothing OrElse lblTitle Is Nothing Then Return
+        Dim padLeft As Integer = RoundedHelper.Px(pnlHeader, 20)
+        Dim padRight As Integer = RoundedHelper.Px(pnlHeader, 16)
+        Dim padTop As Integer = RoundedHelper.Px(pnlHeader, 12)
+        Dim padBottom As Integer = RoundedHelper.Px(pnlHeader, 12)
+        Dim gapTitleSub As Integer = RoundedHelper.Px(pnlHeader, 6)
+        Dim accentW As Integer = RoundedHelper.Px(pnlHeader, 4)
+        Dim textLeft As Integer = padLeft + accentW + RoundedHelper.Px(pnlHeader, 10)
+
+        Dim rightLimit As Integer = pnlHeader.ClientSize.Width - padRight
+        If btnClose IsNot Nothing Then
+            Dim closeSz As Integer = RoundedHelper.Px(pnlHeader, 34)
+            btnClose.Size = New Size(closeSz, closeSz)
+            rightLimit -= closeSz + RoundedHelper.Px(pnlHeader, 10)
+        End If
+        If rightBadge IsNot Nothing AndAlso rightBadge.Visible Then
+            Dim badgeH As Integer = Math.Max(RoundedHelper.Px(pnlHeader, 28), rightBadge.PreferredSize.Height + RoundedHelper.Px(pnlHeader, 8))
+            Dim badgeW As Integer = Math.Max(RoundedHelper.Px(pnlHeader, 140), rightBadge.PreferredSize.Width + RoundedHelper.Px(pnlHeader, 20))
+            rightBadge.Size = New Size(badgeW, badgeH)
+            rightLimit -= badgeW + RoundedHelper.Px(pnlHeader, 12)
+        End If
+
+        Dim textW As Integer = Math.Max(RoundedHelper.Px(pnlHeader, 120), rightLimit - textLeft)
+        Dim titleH As Integer = Math.Max(lblTitle.PreferredHeight, TextRenderer.MeasureText("Ag", lblTitle.Font, Size.Empty, TextFormatFlags.NoPadding).Height)
+        lblTitle.AutoSize = False
+        lblTitle.AutoEllipsis = True
+        lblTitle.Location = New Point(textLeft, padTop)
+        lblTitle.Size = New Size(textW, titleH + 2)
+
+        Dim bottomTextY As Integer = lblTitle.Bottom
+        If lblSubtitle IsNot Nothing Then
+            Dim subH As Integer = Math.Max(lblSubtitle.PreferredHeight, TextRenderer.MeasureText("Ag", lblSubtitle.Font, Size.Empty, TextFormatFlags.NoPadding).Height)
+            lblSubtitle.AutoSize = False
+            lblSubtitle.AutoEllipsis = True
+            lblSubtitle.Location = New Point(textLeft, lblTitle.Bottom + gapTitleSub)
+            lblSubtitle.Size = New Size(textW, subH + 2)
+            bottomTextY = lblSubtitle.Bottom
+        End If
+
+        Dim targetHeaderH As Integer = bottomTextY + padBottom
+        If pnlHeader.Height <> targetHeaderH Then pnlHeader.Height = targetHeaderH
+
+        If pnlAccent IsNot Nothing Then
+            pnlAccent.Location = New Point(padLeft, lblTitle.Top + RoundedHelper.Px(pnlHeader, 2))
+            pnlAccent.Size = New Size(accentW, Math.Max(RoundedHelper.Px(pnlHeader, 24), bottomTextY - lblTitle.Top - RoundedHelper.Px(pnlHeader, 4)))
+        End If
+
+        Dim rightX As Integer = pnlHeader.ClientSize.Width - padRight
+        If btnClose IsNot Nothing Then
+            btnClose.Location = New Point(rightX - btnClose.Width, (pnlHeader.ClientSize.Height - btnClose.Height) \ 2)
+            rightX = btnClose.Left - RoundedHelper.Px(pnlHeader, 10)
+        End If
+        If rightBadge IsNot Nothing AndAlso rightBadge.Visible Then
+            rightBadge.Location = New Point(rightX - rightBadge.Width, (pnlHeader.ClientSize.Height - rightBadge.Height) \ 2)
+        End If
+    End Sub
+
+    ''' <summary>
+    ''' Mengatur posisi vertikal heading &amp; subheading pada header halaman (Dasbor / Hasil EDOM)
+    ''' berdasarkan tinggi font aktual agar tidak rapat/tumpang tindih pada 125%/150% DPI.
+    ''' </summary>
+    Public Sub LayoutPageHeader(pnlHeader As Panel, lblHeading As Label, lblSub As Label, Optional rightReserve As Integer = 0)
+        If pnlHeader Is Nothing OrElse lblHeading Is Nothing Then Return
+        Dim gap As Integer = RoundedHelper.Px(pnlHeader, 4)
+        Dim padBottom As Integer = RoundedHelper.Px(pnlHeader, 8)
+        Dim textW As Integer = Math.Max(RoundedHelper.Px(pnlHeader, 180), pnlHeader.ClientSize.Width - rightReserve - RoundedHelper.Px(pnlHeader, 12))
+        Dim headH As Integer = Math.Max(lblHeading.PreferredHeight, TextRenderer.MeasureText("Ag", lblHeading.Font, Size.Empty, TextFormatFlags.NoPadding).Height)
+
+        lblHeading.AutoSize = False
+        lblHeading.AutoEllipsis = True
+        lblHeading.Location = New Point(0, 0)
+        lblHeading.Size = New Size(textW, headH + 2)
+
+        Dim bottomY As Integer = lblHeading.Bottom
+        If lblSub IsNot Nothing Then
+            Dim subH As Integer = Math.Max(lblSub.PreferredHeight, TextRenderer.MeasureText("Ag", lblSub.Font, Size.Empty, TextFormatFlags.NoPadding).Height)
+            lblSub.AutoSize = False
+            lblSub.AutoEllipsis = True
+            lblSub.Location = New Point(RoundedHelper.Px(pnlHeader, 2), lblHeading.Bottom + gap)
+            lblSub.Size = New Size(textW, subH + 2)
+            bottomY = lblSub.Bottom
+        End If
+
+        Dim targetH As Integer = Math.Max(RoundedHelper.Px(pnlHeader, 56), bottomY + padBottom)
+        If pnlHeader.Height <> targetH Then pnlHeader.Height = targetH
+    End Sub
+
+    ''' <summary>
+    ''' Menyesuaikan tinggi kontainer kartu statistik (TableLayoutPanel) berdasarkan tinggi font aktual StatCard.
+    ''' </summary>
+    Public Sub SyncStatCardContainerHeight(tblStats As TableLayoutPanel, Optional parentTable As TableLayoutPanel = Nothing, Optional parentRowIndex As Integer = -1)
+        If tblStats Is Nothing Then Return
+        Dim maxCardH As Integer = 0
+        For Each c As Control In tblStats.Controls
+            Dim sc = TryCast(c, StatCard)
+            If sc IsNot Nothing Then
+                maxCardH = Math.Max(maxCardH, sc.GetRequiredHeight())
+            End If
+        Next
+        If maxCardH <= 0 Then Return
+
+        Dim targetH As Integer = maxCardH + tblStats.Padding.Vertical
+        If parentTable IsNot Nothing AndAlso parentRowIndex >= 0 AndAlso parentRowIndex < parentTable.RowStyles.Count Then
+            Dim rowH As Single = CSng(targetH + tblStats.Margin.Vertical)
+            parentTable.RowStyles(parentRowIndex).SizeType = SizeType.Absolute
+            If Math.Abs(parentTable.RowStyles(parentRowIndex).Height - rowH) > 0.5F Then
+                parentTable.RowStyles(parentRowIndex).Height = rowH
+            End If
+        Else
+            If tblStats.Height <> targetH Then tblStats.Height = targetH
+        End If
+    End Sub
+
+#End Region
+
 End Module
