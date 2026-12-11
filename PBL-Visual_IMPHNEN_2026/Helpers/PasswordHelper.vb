@@ -35,24 +35,23 @@ Public Class PasswordHelper
     End Sub
 
     ''' <summary>
-    ''' Memverifikasi kecocokan password plaintext terhadap hash BCrypt (atau teks langsung).
+    ''' Memverifikasi kecocokan password plaintext terhadap hash BCrypt tersimpan.
     ''' </summary>
-    Public Shared Function VerifyPassword(password As String, hashOrPlain As String) As Boolean
-        If String.IsNullOrEmpty(password) OrElse String.IsNullOrEmpty(hashOrPlain) Then
+    Public Shared Function VerifyPassword(password As String, storedHash As String) As Boolean
+        If String.IsNullOrEmpty(password) OrElse String.IsNullOrEmpty(storedHash) Then
             Return False
         End If
 
-        ' Format hash BCrypt diawali $2a$, $2b$, atau $2y$
-        If hashOrPlain.StartsWith("$2") Then
-            Try
-                Return BCrypt.Net.BCrypt.Verify(password, hashOrPlain)
-            Catch
-                Return False
-            End Try
+        ' Wajib berformat hash BCrypt ($2a$, $2b$, atau $2y$)
+        If Not storedHash.StartsWith("$2") Then
+            Return False
         End If
 
-        ' Fallback jika password di basis data disimpan plaintext
-        Return password = hashOrPlain
+        Try
+            Return BCrypt.Net.BCrypt.Verify(password, storedHash)
+        Catch
+            Return False
+        End Try
     End Function
 
     ''' <summary>

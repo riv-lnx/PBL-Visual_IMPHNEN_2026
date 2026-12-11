@@ -16,12 +16,14 @@ Public Class MainForm
     Private _ucTopNavbar As TopNavbarControl
     Private _useTopNavigation As Boolean = False
     Private _isFocusMode As Boolean = False
+    Private _isFullscreen As Boolean = False
     Private _deadlineTimer As Timer
     Private _finalizationRunning As Boolean
 
     Private Async Sub MainForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         If DesignMode Then Return
 
+        Me.KeyPreview = True
         Dim appIcon As Icon = AppLogoHelper.GetAppIcon()
         If appIcon IsNot Nothing Then Me.Icon = appIcon
 
@@ -112,6 +114,21 @@ Public Class MainForm
             _deadlineTimer.Dispose()
             _deadlineTimer = Nothing
         End If
+    End Sub
+
+    Private Sub MainForm_KeyDown(sender As Object, e As KeyEventArgs) Handles MyBase.KeyDown
+        Select Case e.KeyCode
+            Case Keys.F11
+                _isFullscreen = Not _isFullscreen
+                FormHelper.SetFullscreen(Me, _isFullscreen)
+                e.Handled = True
+            Case Keys.Escape
+                If _isFullscreen Then
+                    _isFullscreen = False
+                    FormHelper.SetFullscreen(Me, False)
+                    e.Handled = True
+                End If
+        End Select
     End Sub
 
     Private Sub MainForm_Resize(sender As Object, e As EventArgs) Handles MyBase.Resize

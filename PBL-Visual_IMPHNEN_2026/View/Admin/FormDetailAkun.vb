@@ -24,7 +24,7 @@ Public Class FormDetailAkun
     Private ReadOnly _isMahasiswa As Boolean
     Private _plainPassword As String = ""
     Private _isHashedOnly As Boolean = False
-    Private _passwordVisible As Boolean = True
+    Private _passwordVisible As Boolean = False
 
     Private _lblPasswordValue As Label
     Private _btnTogglePass As RoundedButton

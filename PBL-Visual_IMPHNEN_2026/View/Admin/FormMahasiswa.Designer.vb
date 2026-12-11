@@ -424,7 +424,7 @@ Partial Class FormMahasiswa
         lblKelas.Name = "lblKelas"
         lblKelas.Size = New Size(46, 15)
         lblKelas.TabIndex = 14
-        lblKelas.Text = "Kelas *"
+        lblKelas.Text = "Kelas"
         '
         ' cmbKelas
         '

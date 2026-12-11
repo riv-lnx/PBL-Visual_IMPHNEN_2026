@@ -11,7 +11,7 @@ Public Class HasilEdomAdminPage
     Private _currentPage As Integer = 1
     Private Const PageSize As Integer = 10
 
-    Private _sortMode As String = "Skor Tertinggi"
+    Private _sortMode As String = "Nama Dosen (A - Z)"
     Private _filterStatusEdom As String = "Semua"
     Private _filterKonfirmasi As String = "Semua"
     Private _suppressSearch As Boolean = False
@@ -110,18 +110,14 @@ Public Class HasilEdomAdminPage
         End If
 
         Select Case _sortMode
-            Case "Skor Tertinggi"
-                _filteredRingkasan = q.OrderByDescending(Function(x) x.SkorRataRata).ThenBy(Function(x) x.NamaDosen).ToList()
-            Case "Skor Terendah"
-                _filteredRingkasan = q.OrderBy(Function(x) If(x.SkorRataRata = 0, 999.0, x.SkorRataRata)).ThenBy(Function(x) x.NamaDosen).ToList()
-            Case "Nama Dosen (A - Z)"
-                _filteredRingkasan = q.OrderBy(Function(x) x.NamaDosen).ToList()
             Case "Nama Dosen (Z - A)"
                 _filteredRingkasan = q.OrderByDescending(Function(x) x.NamaDosen).ToList()
             Case "Responden Terbanyak"
                 _filteredRingkasan = q.OrderByDescending(Function(x) x.TotalResponden).ThenBy(Function(x) x.NamaDosen).ToList()
-            Case Else
+            Case "Pengampuan Terbanyak"
                 _filteredRingkasan = q.OrderByDescending(Function(x) x.JumlahPengampuan).ThenBy(Function(x) x.NamaDosen).ToList()
+            Case Else
+                _filteredRingkasan = q.OrderBy(Function(x) x.NamaDosen).ToList()
         End Select
 
         Dim periodeId As Long = 0
@@ -197,7 +193,7 @@ Public Class HasilEdomAdminPage
 
     Private Sub UpdateFilterButtonLabel()
         Dim activeCount As Integer = 0
-        If _sortMode <> "Skor Tertinggi" Then activeCount += 1
+        If _sortMode <> "Nama Dosen (A - Z)" Then activeCount += 1
         If _filterStatusEdom <> "Semua" Then activeCount += 1
         If _filterKonfirmasi <> "Semua" Then activeCount += 1
 
@@ -251,8 +247,7 @@ Public Class HasilEdomAdminPage
             .Width = 254
         }
         cmbSort.Items.AddRange(New Object() {
-            "Skor Tertinggi", "Skor Terendah", "Nama Dosen (A - Z)",
-            "Nama Dosen (Z - A)", "Responden Terbanyak", "Pengampuan Terbanyak"
+            "Nama Dosen (A - Z)", "Nama Dosen (Z - A)", "Responden Terbanyak", "Pengampuan Terbanyak"
         })
         cmbSort.SelectedItem = _sortMode
 
@@ -313,7 +308,7 @@ Public Class HasilEdomAdminPage
         }
 
         AddHandler btnReset.Click, Sub()
-                                       _sortMode = "Skor Tertinggi"
+                                       _sortMode = "Nama Dosen (A - Z)"
                                        _filterStatusEdom = "Semua"
                                        _filterKonfirmasi = "Semua"
                                        popup.Close()
@@ -321,7 +316,7 @@ Public Class HasilEdomAdminPage
                                    End Sub
 
         AddHandler btnTerapkan.Click, Sub()
-                                          _sortMode = If(cmbSort.SelectedItem IsNot Nothing, cmbSort.SelectedItem.ToString(), "Skor Tertinggi")
+                                          _sortMode = If(cmbSort.SelectedItem IsNot Nothing, cmbSort.SelectedItem.ToString(), "Nama Dosen (A - Z)")
                                           _filterStatusEdom = If(cmbStatus.SelectedItem IsNot Nothing, cmbStatus.SelectedItem.ToString(), "Semua")
                                           _filterKonfirmasi = If(cmbKonf.SelectedItem IsNot Nothing, cmbKonf.SelectedItem.ToString(), "Semua")
                                           popup.Close()
@@ -398,7 +393,7 @@ Public Class HasilEdomAdminPage
         _suppressSearch = True
         txtCari.Text = ""
         _suppressSearch = False
-        _sortMode = "Skor Tertinggi"
+        _sortMode = "Nama Dosen (A - Z)"
         _filterStatusEdom = "Semua"
         _filterKonfirmasi = "Semua"
         LoadData(resetPage:=True)
