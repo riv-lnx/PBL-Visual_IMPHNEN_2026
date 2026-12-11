@@ -17,7 +17,12 @@ Public Class HasilEdomAdminController
 
         Dim targetPeriodeId As Long = periodeId
         If targetPeriodeId < 0 Then
-            targetPeriodeId = PeriodeAkademikModel.GetActivePeriodeId()
+            Try
+                targetPeriodeId = PeriodeAkademikModel.GetActivePeriodeId()
+            Catch ex As Exception
+                System.Diagnostics.Debug.WriteLine("Error ambil periode aktif di Hasil EDOM: " & ex.Message)
+                targetPeriodeId = 0
+            End Try
         End If
 
         ' 1. Muat seluruh data master dosen agar dosen yang belum ada pengampuan tetap terdaftar

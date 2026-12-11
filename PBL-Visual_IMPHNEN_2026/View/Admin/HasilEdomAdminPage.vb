@@ -123,7 +123,12 @@ Public Class HasilEdomAdminPage
                 _filteredRingkasan = q.OrderByDescending(Function(x) x.JumlahPengampuan).ThenBy(Function(x) x.NamaDosen).ToList()
         End Select
 
-        Dim periodeId As Long = PeriodeAkademikModel.GetActivePeriodeId()
+        Dim periodeId As Long = 0
+        Try
+            periodeId = PeriodeAkademikModel.GetActivePeriodeId()
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Error ambil periode aktif di HasilEdomAdminPage: " & ex.Message)
+        End Try
         Dim completion = HasilEdomModel.GetCompletionStats(periodeId)
 
         statTotalDosen.Value = completion("dosen_selesai").ToString("N0") & " Dosen"

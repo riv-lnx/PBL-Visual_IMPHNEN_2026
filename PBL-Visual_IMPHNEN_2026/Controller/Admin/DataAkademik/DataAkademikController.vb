@@ -77,17 +77,24 @@ Public Class DataAkademikController
 
         ' 1. Validasi
         If String.IsNullOrWhiteSpace(p.TahunAjaran) Then Return OperationResult.Fail("Tahun ajaran wajib diisi (mis. 2026/2027).")
+        If p.TahunAjaran.Trim().Length > 9 Then Return OperationResult.Fail("Format tahun ajaran maksimal 9 karakter (mis. 2026/2027).")
         If String.IsNullOrWhiteSpace(p.Semester) Then Return OperationResult.Fail("Semester wajib dipilih (Ganjil / Genap).")
         If p.TanggalSelesai < p.TanggalMulai Then Return OperationResult.Fail("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.")
+
+        Dim statusEdomNorm As String = If(p.StatusEdom, "").Trim().ToLowerInvariant()
+        If statusEdomNorm = "dipublikasi" Then
+            Try
+                If isNew OrElse PeriodeAkademikModel.GetStatusEdom(p.Id) <> "dipublikasi" Then
+                    Return OperationResult.Fail("Gunakan tombol 'Kirim Hasil' untuk mempublikasikan hasil EDOM.")
+                End If
+            Catch ex As Exception
+                Return OperationResult.Fail(PesanErrorDb(ex, "Validasi status EDOM"))
+            End Try
+        End If
 
         If p.TanggalBukaEdom.HasValue AndAlso p.TanggalTutupEdom.HasValue Then
             If p.TanggalTutupEdom.Value < p.TanggalBukaEdom.Value Then
                 Return OperationResult.Fail("Tanggal penutupan EDOM tidak boleh lebih awal dari pembukaan.")
-            End If
-            If p.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
-                If isNew OrElse PeriodeAkademikModel.GetStatusEdom(p.Id) <> "dipublikasi" Then
-                    Return OperationResult.Fail("Gunakan tombol 'Kirim Hasil' untuk mempublikasikan hasil EDOM.")
-                End If
             End If
         End If
 
@@ -122,7 +129,9 @@ Public Class DataAkademikController
             If AdaPeriodeAktifYangSudahBerakhir(periodeId) Then
                 Return OperationResult.Fail("Periode aktif yang telah mencapai tanggal selesai tidak dapat dinonaktifkan otomatis.")
             End If
-            PeriodeAkademikModel.SetActivePeriode(periodeId)
+            If Not PeriodeAkademikModel.SetActivePeriode(periodeId) Then
+                Return OperationResult.Fail("Periode akademik tidak ditemukan atau gagal diaktifkan.")
+            End If
             AppSession.RefreshAcademicPeriod()
             Return OperationResult.Ok("Periode akademik berhasil diaktifkan.")
         Catch ex As Exception

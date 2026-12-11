@@ -213,12 +213,13 @@ Public Class PeriodeAkademikModel
         Dim fallbackInstId As Long = InstrumenEdomModel.GetActiveInstrumenId()
 
         Dim sql As String =
-            "UPDATE periode_akademik SET status_edom = @stEdom, " &
-            "       tanggal_buka_edom = @tBuka, tanggal_tutup_edom = @tTutup, " &
+            "UPDATE periode_akademik SET " &
             "       instrumen_edom_id = CASE " &
             "           WHEN status_edom <> 'belum_dibuka' AND instrumen_edom_id IS NOT NULL THEN instrumen_edom_id " &
             "           ELSE COALESCE(@iId, instrumen_edom_id, @fallbackInstId) " &
-            "       END " &
+            "       END, " &
+            "       status_edom = @stEdom, " &
+            "       tanggal_buka_edom = @tBuka, tanggal_tutup_edom = @tTutup " &
             "WHERE id = @id;"
 
         Using conn = DBConnection.GetConnection()
@@ -241,14 +242,21 @@ Public Class PeriodeAkademikModel
             conn.Open()
             Using trans = conn.BeginTransaction()
                 Try
-                    Using cmdOff As New MySqlCommand("UPDATE periode_akademik SET status = 'nonaktif' WHERE status = 'aktif';", conn, trans)
+                    Using cmdOff As New MySqlCommand("UPDATE periode_akademik SET status = 'nonaktif' WHERE status = 'aktif' AND id <> @id;", conn, trans)
+                        cmdOff.Parameters.AddWithValue("@id", id)
                         cmdOff.ExecuteNonQuery()
                     End Using
 
+                    Dim affected As Integer = 0
                     Using cmdOn As New MySqlCommand("UPDATE periode_akademik SET status = 'aktif' WHERE id = @id;", conn, trans)
                         cmdOn.Parameters.AddWithValue("@id", id)
-                        cmdOn.ExecuteNonQuery()
+                        affected = cmdOn.ExecuteNonQuery()
                     End Using
+
+                    If affected = 0 Then
+                        trans.Rollback()
+                        Return False
+                    End If
 
                     trans.Commit()
                     Return True

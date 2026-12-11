@@ -20,20 +20,12 @@ Public Class MainForm
     Private _finalizationRunning As Boolean
 
     Private Async Sub MainForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        If DesignMode Then Return
+
         Dim appIcon As Icon = AppLogoHelper.GetAppIcon()
         If appIcon IsNot Nothing Then Me.Icon = appIcon
 
-        Try
-            Await Task.Run(Function() HasilEdomModel.FinalisasiPeriodeJatuhTempo())
-        Catch ex As Exception
-            System.Diagnostics.Debug.WriteLine("Pemeriksaan awal jadwal EDOM gagal: " & ex.Message)
-            MessageBox.Show("Pemeriksaan jadwal penutupan EDOM gagal: " & ex.Message,
-                            "Finalisasi EDOM", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-        End Try
         AppSession.RefreshAcademicPeriod()
-        _deadlineTimer = New Timer With {.Interval = 60000}
-        AddHandler _deadlineTimer.Tick, AddressOf DeadlineTimer_Tick
-        _deadlineTimer.Start()
 
         Dim menu As List(Of MenuItemInfo) = PageFactory.GetMenu(AppSession.Role)
 
@@ -69,26 +61,54 @@ Public Class MainForm
         End If
 
         If menu.Count > 0 Then NavigateTo(menu(0).Key)
-    End Sub
 
-    Private Async Sub DeadlineTimer_Tick(sender As Object, e As EventArgs)
-        If _finalizationRunning Then Return
-        _finalizationRunning = True
+        _deadlineTimer = New Timer With {.Interval = 60000}
+        AddHandler _deadlineTimer.Tick, AddressOf DeadlineTimer_Tick
+        _deadlineTimer.Start()
+
+        ' Jalankan pemeriksaan jadwal penutupan EDOM di latar belakang tanpa memblokir tampilan awal
         Try
-            Await Task.Run(Function() HasilEdomModel.FinalisasiPeriodeJatuhTempo())
-            AppSession.RefreshAcademicPeriod()
+            _finalizationRunning = True
+            Dim finalizedCount = Await Task.Run(Function() HasilEdomModel.FinalisasiPeriodeJatuhTempo())
+            If Not IsDisposed AndAlso finalizedCount > 0 Then
+                RefreshHeaderPeriod()
+            End If
         Catch ex As Exception
-            System.Diagnostics.Debug.WriteLine("Pemeriksaan jadwal penutupan EDOM gagal: " & ex.Message)
-            MessageBox.Show("Pemeriksaan jadwal penutupan EDOM gagal: " & ex.Message,
-                            "Finalisasi EDOM", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            System.Diagnostics.Debug.WriteLine("Pemeriksaan awal jadwal EDOM gagal: " & ex.Message)
         Finally
             _finalizationRunning = False
         End Try
     End Sub
 
+    Private Async Sub DeadlineTimer_Tick(sender As Object, e As EventArgs)
+        If _finalizationRunning OrElse IsDisposed Then Return
+        _finalizationRunning = True
+        Try
+            Dim finalizedCount = Await Task.Run(Function() HasilEdomModel.FinalisasiPeriodeJatuhTempo())
+            If Not IsDisposed AndAlso finalizedCount > 0 Then
+                RefreshHeaderPeriod()
+            End If
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("Pemeriksaan jadwal penutupan EDOM gagal: " & ex.Message)
+        Finally
+            _finalizationRunning = False
+        End Try
+    End Sub
+
+    Private Sub MainForm_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        If _currentPage IsNot Nothing AndAlso Not _currentPage.IsDisposed Then
+            Try
+                _currentPage.OnPageLeaving()
+            Catch ex As Exception
+                System.Diagnostics.Debug.WriteLine("OnPageLeaving saat FormClosing gagal: " & ex.Message)
+            End Try
+        End If
+    End Sub
+
     Private Sub MainForm_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
         If _deadlineTimer IsNot Nothing Then
             _deadlineTimer.Stop()
+            RemoveHandler _deadlineTimer.Tick, AddressOf DeadlineTimer_Tick
             _deadlineTimer.Dispose()
             _deadlineTimer = Nothing
         End If
@@ -193,7 +213,10 @@ Public Class MainForm
 
     ' Ditunda dengan BeginInvoke supaya halaman lama tidak dibuang saat masih memproses kliknya sendiri.
     Private Sub Page_NavigateRequested(key As String, parameter As Object)
-        BeginInvoke(New MethodInvoker(Sub() NavigateTo(key, parameter)))
+        If IsDisposed OrElse Not IsHandleCreated Then Return
+        BeginInvoke(New MethodInvoker(Sub()
+                                          If Not IsDisposed Then NavigateTo(key, parameter)
+                                      End Sub))
     End Sub
 
     Private Sub Page_FocusModeChanged(isFocusMode As Boolean)
@@ -218,6 +241,13 @@ Public Class MainForm
 
     Private Sub KonfirmasiKeluar()
         If FormHelper.Confirm("Keluar dari aplikasi?", "Keluar") Then
+            If _currentPage IsNot Nothing AndAlso Not _currentPage.IsDisposed Then
+                Try
+                    _currentPage.OnPageLeaving()
+                Catch ex As Exception
+                    System.Diagnostics.Debug.WriteLine("OnPageLeaving saat logout gagal: " & ex.Message)
+                End Try
+            End If
             DialogResult = DialogResult.Retry
         End If
     End Sub

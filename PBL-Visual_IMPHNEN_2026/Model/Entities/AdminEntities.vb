@@ -17,12 +17,12 @@ Public Class AdminDashboardStatsModel
     Public Property JumlahEvaluasiBelum As Integer = 0
     Public Property PersenPartisipasi As Double = 0.0
 
-    Public Property PeriodeId As Long = 1
-    Public Property TahunAjaranAktif As String = "2026/2027"
-    Public Property SemesterAktif As String = "Ganjil"
-    Public Property StatusEdom As String = "dibuka"     ' belum_dibuka | dibuka | ditutup | dipublikasi
-    Public Property TanggalBukaEdom As Date? = New Date(2026, 11, 1)
-    Public Property TanggalTutupEdom As Date? = New Date(2026, 12, 20)
+    Public Property PeriodeId As Long = 0
+    Public Property TahunAjaranAktif As String = "-"
+    Public Property SemesterAktif As String = "-"
+    Public Property StatusEdom As String = "tidak_ada_periode"     ' tidak_ada_periode | belum_dibuka | dibuka | ditutup | dipublikasi
+    Public Property TanggalBukaEdom As Date? = Nothing
+    Public Property TanggalTutupEdom As Date? = Nothing
 
     Public ReadOnly Property StatusEdomText As String
         Get
