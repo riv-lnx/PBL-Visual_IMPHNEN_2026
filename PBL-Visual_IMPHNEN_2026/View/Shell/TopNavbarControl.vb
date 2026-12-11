@@ -244,7 +244,13 @@ Public Class TopNavbarControl
         Dim nameW As Integer = Math.Max(lblUserName.PreferredWidth, lblUserRole.PreferredWidth)
         nameW = Math.Min(170, Math.Max(70, nameW))
         Dim userTextX As Integer = btnLogout.Left - 16 - nameW
+        lblUserName.AutoSize = False
+        lblUserName.AutoEllipsis = True
+        lblUserName.Size = New Size(nameW, 18)
         lblUserName.Location = New Point(userTextX, 17)
+        lblUserRole.AutoSize = False
+        lblUserRole.AutoEllipsis = True
+        lblUserRole.Size = New Size(nameW, 16)
         lblUserRole.Location = New Point(userTextX, 35)
         avatarUser.Location = New Point(userTextX - 10 - avatarUser.Width, 16)
 
@@ -253,13 +259,14 @@ Public Class TopNavbarControl
 
         ' Tengah-kiri: Navigasi Horizontal
         Dim navStartX As Integer = Math.Max(lblBrand.Right, lblPortalSub.Right) + 34
-        Dim navMaxW As Integer = Math.Max(100, pnlPeriodBadge.Left - navStartX - 16)
-        pnlNavHost.Location = New Point(navStartX, 0)
-        pnlNavHost.Width = Math.Min(_navPreferredWidth, navMaxW)
-
         ' Sembunyikan badge periode secara elegan hanya bila layar sangat sempit
         pnlPeriodBadge.Visible = (pnlPeriodBadge.Left > navStartX + 160)
         pnlDivider.Visible = pnlPeriodBadge.Visible
+
+        Dim navRightBound As Integer = If(pnlPeriodBadge.Visible, pnlPeriodBadge.Left, avatarUser.Left)
+        Dim navMaxW As Integer = Math.Max(100, navRightBound - navStartX - 16)
+        pnlNavHost.Location = New Point(navStartX, 0)
+        pnlNavHost.Width = Math.Min(_navPreferredWidth, navMaxW)
     End Sub
 
     Private Sub NavButton_Click(sender As Object, e As EventArgs)

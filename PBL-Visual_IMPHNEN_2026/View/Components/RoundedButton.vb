@@ -85,7 +85,7 @@ Public Class RoundedButton
 
     Public Sub New()
         SetStyle(ControlStyles.UserPaint Or ControlStyles.AllPaintingInWmPaint Or
-                 ControlStyles.OptimizedDoubleBuffer, True)
+                 ControlStyles.OptimizedDoubleBuffer Or ControlStyles.ResizeRedraw, True)
         FlatStyle = FlatStyle.Flat
         FlatAppearance.BorderSize = 0
         Cursor = Cursors.Hand
@@ -98,6 +98,7 @@ Public Class RoundedButton
         RoundedHelper.HighQuality(g)
 
         Dim body As Rectangle = RoundedHelper.GetBodyRect(ClientSize, _showShadow)
+        If body.Width <= 1 OrElse body.Height <= 1 Then Return
         Dim radius As Integer = If(_cornerRadius < 0, body.Height \ 2, _cornerRadius)
 
         Dim isLightBg As Boolean = (BackColor.R > 225 AndAlso BackColor.G > 225 AndAlso BackColor.B > 225)

@@ -18,6 +18,8 @@ Public Class PaginationBar
 
     Private ReadOnly _lblInfo As New Label()
     Private ReadOnly _flpButtons As New FlowLayoutPanel()
+    Private Shared ReadOnly _btnFontBold As New Font("Segoe UI", 8.5F, FontStyle.Bold)
+    Private Shared ReadOnly _btnFontRegular As New Font("Segoe UI", 8.5F, FontStyle.Regular)
 
     Public Sub New()
         SetStyle(ControlStyles.OptimizedDoubleBuffer Or ControlStyles.ResizeRedraw, True)
@@ -26,8 +28,8 @@ Public Class PaginationBar
         Padding = New Padding(4, 6, 4, 2)
 
         _lblInfo.AutoSize = False
-        _lblInfo.Dock = DockStyle.Left
-        _lblInfo.Width = 340
+        _lblInfo.Dock = DockStyle.Fill
+        _lblInfo.AutoEllipsis = True
         _lblInfo.Font = New Font("Segoe UI", 8.75F)
         _lblInfo.ForeColor = AppTheme.TextSecondary
         _lblInfo.TextAlign = ContentAlignment.MiddleLeft
@@ -41,8 +43,8 @@ Public Class PaginationBar
         _flpButtons.BackColor = Color.Transparent
         _flpButtons.Padding = New Padding(0, 2, 0, 0)
 
-        Controls.Add(_flpButtons)
         Controls.Add(_lblInfo)
+        Controls.Add(_flpButtons)
     End Sub
 
     Public Sub UpdateState(currentPage As Integer, pageSize As Integer, totalItems As Integer, Optional itemLabel As String = "data")
@@ -65,10 +67,11 @@ Public Class PaginationBar
 
     Private Sub RebuildButtons()
         _flpButtons.SuspendLayout()
-        For Each c As Control In _flpButtons.Controls
-            c.Dispose()
+        For i As Integer = _flpButtons.Controls.Count - 1 To 0 Step -1
+            Dim oldCtrl = _flpButtons.Controls(i)
+            _flpButtons.Controls.RemoveAt(i)
+            oldCtrl.Dispose()
         Next
-        _flpButtons.Controls.Clear()
 
         ' Tombol Sebelumnya
         Dim btnPrev = CreatePageButton("Sebelumnya", 88, False, _currentPage > 1)
@@ -107,7 +110,7 @@ Public Class PaginationBar
             .Size = New Size(width, 30),
             .CornerRadius = 6,
             .ShowShadow = False,
-            .Font = New Font("Segoe UI", 8.5F, If(isActive, FontStyle.Bold, FontStyle.Regular)),
+            .Font = If(isActive, _btnFontBold, _btnFontRegular),
             .BackColor = If(isActive, AppTheme.Primary, Color.White),
             .ForeColor = If(isActive, Color.White, If(isEnabled, AppTheme.TextDark, Color.FromArgb(148, 163, 184))),
             .BorderColor = If(isActive, AppTheme.Primary, Color.FromArgb(226, 232, 240)),

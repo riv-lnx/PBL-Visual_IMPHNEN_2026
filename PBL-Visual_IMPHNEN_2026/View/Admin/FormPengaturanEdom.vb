@@ -6,6 +6,7 @@ Public Class FormPengaturanEdom
 #Region "Fields / State"
 
     Private _periode As PeriodeAkademikDetailModel
+    Private _isInitializing As Boolean = True
     Private ReadOnly _statusKeys As String() = {"belum_dibuka", "dibuka", "ditutup", "dipublikasi"}
 
 #End Region
@@ -34,14 +35,28 @@ Public Class FormPengaturanEdom
             Return
         End If
 
-        txtPeriode.Text = _periode.NamaPeriode & " (ID: " & _periode.Id & ")"
+        _isInitializing = True
+        txtPeriode.Text = _periode.NamaPeriode
 
-        Dim idx As Integer = Array.IndexOf(_statusKeys, _periode.StatusEdom.ToLower())
-        cmbStatus.SelectedIndex = Math.Max(0, idx)
+        Dim statusSaatIni As String = If(_periode.StatusEdom, "").ToLowerInvariant()
+        If statusSaatIni <> "dipublikasi" Then
+            cmbStatus.Items.Remove("Dipublikasi")
+        End If
 
-        dtpBuka.Value = If(_periode.TanggalBukaEdom.HasValue, _periode.TanggalBukaEdom.Value, Date.Today)
-        dtpTutup.Value = If(_periode.TanggalTutupEdom.HasValue, _periode.TanggalTutupEdom.Value, Date.Today.AddDays(30))
+        Dim idx As Integer = Array.IndexOf(_statusKeys, statusSaatIni)
+        cmbStatus.SelectedIndex = Math.Max(0, Math.Min(cmbStatus.Items.Count - 1, idx))
 
+        Dim tglBuka = If(_periode.TanggalBukaEdom.HasValue, _periode.TanggalBukaEdom.Value, Date.Today)
+        Dim tglTutup = If(_periode.TanggalTutupEdom.HasValue, _periode.TanggalTutupEdom.Value, Date.Today.AddDays(30))
+        dtpBuka.Value = If(tglBuka < dtpBuka.MinDate, dtpBuka.MinDate, If(tglBuka > dtpBuka.MaxDate, dtpBuka.MaxDate, tglBuka))
+        dtpTutup.Value = If(tglTutup < dtpTutup.MinDate, dtpTutup.MinDate, If(tglTutup > dtpTutup.MaxDate, dtpTutup.MaxDate, tglTutup))
+
+        If statusSaatIni = "dipublikasi" Then
+            cmbStatus.Enabled = False
+            btnSimpan.Enabled = False
+        End If
+
+        _isInitializing = False
         PerbaruiInfoKeterangan()
     End Sub
 
@@ -84,15 +99,24 @@ Public Class FormPengaturanEdom
             Return
         End If
 
-        Dim hasil = DataAkademikController.UpdateWaktuEdom(_periode.Id, statusDipilih, tglBuka, tglTutup)
-        If hasil.Success Then
-            AppSession.RefreshAcademicPeriod()
-            FormHelper.ShowInfo(hasil.Message, "Berhasil")
-            DialogResult = DialogResult.OK
-            Close()
-        Else
-            FormHelper.ShowWarning(hasil.Message, "Gagal Menyimpan")
-        End If
+        btnSimpan.Enabled = False
+        Cursor = Cursors.WaitCursor
+        Try
+            Dim hasil = DataAkademikController.UpdateWaktuEdom(_periode.Id, statusDipilih, tglBuka, tglTutup)
+            If hasil.Success Then
+                AppSession.RefreshAcademicPeriod()
+                FormHelper.ShowInfo(hasil.Message, "Berhasil")
+                DialogResult = DialogResult.OK
+                Close()
+            Else
+                FormHelper.ShowWarning(hasil.Message, "Gagal Menyimpan")
+            End If
+        Finally
+            If Not IsDisposed Then
+                Cursor = Cursors.Default
+                btnSimpan.Enabled = True
+            End If
+        End Try
     End Sub
 
 #End Region
@@ -100,14 +124,17 @@ Public Class FormPengaturanEdom
 #Region "Event Handlers"
 
     Private Sub cmbStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbStatus.SelectedIndexChanged
+        If _isInitializing Then Return
         PerbaruiInfoKeterangan()
     End Sub
 
     Private Sub dtpBuka_ValueChanged(sender As Object, e As EventArgs) Handles dtpBuka.ValueChanged
+        If _isInitializing Then Return
         PerbaruiInfoKeterangan()
     End Sub
 
     Private Sub dtpTutup_ValueChanged(sender As Object, e As EventArgs) Handles dtpTutup.ValueChanged
+        If _isInitializing Then Return
         PerbaruiInfoKeterangan()
     End Sub
 

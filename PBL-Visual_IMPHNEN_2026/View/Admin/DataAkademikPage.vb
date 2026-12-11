@@ -354,9 +354,10 @@ Public Class DataAkademikPage
                     aksiEdom = "Buka Kembali"
                 End If
             End If
+            Dim instrLabel As String = If(String.IsNullOrWhiteSpace(p.NamaInstrumenEdom) OrElse p.NamaInstrumenEdom = "-", "Instrumen Standar", p.NamaInstrumenEdom)
             Dim rowIndex = gridPeriode.Rows.Add(
                 periodeText,
-                If(String.IsNullOrEmpty(p.NamaInstrumenEdom), "Instrumen Standar", p.NamaInstrumenEdom),
+                instrLabel,
                 jadwalText,
                 p.StatusPeriodeText,
                 p.StatusEdomText,
@@ -446,7 +447,7 @@ Public Class DataAkademikPage
     Private Sub MuatDataPengampuan()
         Dim kw As String = txtCari.Text.Trim()
         _dataPengampuan = DataAkademikController.GetDaftarPengampuan(_fltPengPeriodeId, _fltPengKelasId, kw)
-        lblActiveCount.Text = "TOTAL PENGAMPUAN : " & _dataPengampuan.Count & " KELAS"
+        lblActiveCount.Text = "TOTAL PENGAMPUAN : " & _dataPengampuan.Count & " PENGAMPUAN"
         RenderPagePengampuan()
     End Sub
 
@@ -481,6 +482,13 @@ Public Class DataAkademikPage
 #Region "Filter Popup Minimal per Tab"
 
     Private Sub ShowFilterPopup()
+        If _activeTab = AcademicTab.Periode Then Return
+        If _filterDropDown IsNot Nothing Then
+            _filterDropDown.Close()
+            _filterDropDown.Dispose()
+            _filterDropDown = Nothing
+        End If
+
         Dim pnl As New Panel() With {
             .BackColor = Color.White,
             .Padding = New Padding(14)
@@ -488,6 +496,7 @@ Public Class DataAkademikPage
 
         Select Case _activeTab
             Case AcademicTab.Periode
+                pnl.Dispose()
                 Return
 
             Case AcademicTab.Kelas
@@ -698,8 +707,10 @@ Public Class DataAkademikPage
         End If
     End Sub
 
+    Private _isFinalizing As Boolean = False
+
     Private Sub KirimHasilEdom(p As PeriodeAkademikDetailModel)
-        If p Is Nothing Then Return
+        If p Is Nothing OrElse _isFinalizing Then Return
         If Date.Today >= p.TanggalSelesai.Date OrElse
            (p.TanggalTutupEdom.HasValue AndAlso Date.Today >= p.TanggalTutupEdom.Value.Date) Then
             FormHelper.ShowWarning("Status EDOM tidak dapat diubah pada atau setelah batas tanggal periode.")
@@ -713,13 +724,21 @@ Public Class DataAkademikPage
                 "EDOM hanya dapat dibuka kembali sebelum tanggal tutup EDOM dan tanggal selesai akademik.",
                 "Buka Kembali EDOM") Then Return
 
-            Dim reopenResult = DataAkademikController.BukaKembaliEdom(p.Id)
-            If reopenResult.Success Then
-                FormHelper.ShowInfo(reopenResult.Message, "EDOM Dibuka Kembali")
-            Else
-                FormHelper.ShowError(reopenResult.Message, "Gagal Membuka EDOM")
-            End If
-            MuatDataPeriode()
+            _isFinalizing = True
+            Cursor = Cursors.WaitCursor
+            Try
+                Dim reopenResult = DataAkademikController.BukaKembaliEdom(p.Id)
+                If reopenResult.Success Then
+                    SyncHeaderPeriod()
+                    FormHelper.ShowInfo(reopenResult.Message, "EDOM Dibuka Kembali")
+                Else
+                    FormHelper.ShowError(reopenResult.Message, "Gagal Membuka EDOM")
+                End If
+                MuatDataPeriode()
+            Finally
+                Cursor = Cursors.Default
+                _isFinalizing = False
+            End Try
             Return
         End If
 
@@ -733,14 +752,22 @@ Public Class DataAkademikPage
             "Status EDOM akan ditutup dan hasil tersedia bagi dosen.",
             "Finalisasi EDOM") Then Return
 
-        Dim result = DataAkademikController.FinalisasiHasilEdom(p.Id)
-        If result.Success Then
-            FormHelper.ShowInfo(result.Message, "Hasil Dipublikasi")
-            MuatDataPeriode()
-        Else
-            FormHelper.ShowError(result.Message, "Gagal Mengirim Hasil")
-            MuatDataPeriode()
-        End If
+        _isFinalizing = True
+        Cursor = Cursors.WaitCursor
+        Try
+            Dim result = DataAkademikController.FinalisasiHasilEdom(p.Id)
+            If result.Success Then
+                SyncHeaderPeriod()
+                FormHelper.ShowInfo(result.Message, "Hasil Dipublikasi")
+                MuatDataPeriode()
+            Else
+                FormHelper.ShowError(result.Message, "Gagal Mengirim Hasil")
+                MuatDataPeriode()
+            End If
+        Finally
+            Cursor = Cursors.Default
+            _isFinalizing = False
+        End Try
     End Sub
 
     Private Sub TampilkanMenuUbahStatusPeriode()
@@ -896,12 +923,16 @@ Public Class DataAkademikPage
                 fill = AppTheme.Primary
                 border = AppTheme.Primary
                 fore = Color.White
+            Case "Buka Kembali"         ' aktif (dapat dibuka kembali): hijau lembut
+                fill = Color.FromArgb(220, 252, 231)
+                border = Color.FromArgb(134, 239, 172)
+                fore = Color.FromArgb(21, 128, 61)
             Case "Dipublikasi"          ' selesai: hijau lembut
                 teks = "✓ Dipublikasi"
                 fill = Color.FromArgb(220, 252, 231)
                 border = Color.FromArgb(134, 239, 172)
                 fore = Color.FromArgb(21, 128, 61)
-            Case Else                   ' belum dibuka: abu-abu
+            Case Else                   ' belum dibuka / batas waktu: abu-abu
                 fill = Color.FromArgb(241, 245, 249)
                 border = Color.FromArgb(226, 232, 240)
                 fore = Color.FromArgb(148, 163, 184)
@@ -909,7 +940,7 @@ Public Class DataAkademikPage
 
         Dim r As New Rectangle(e.CellBounds.X + 10,
                            e.CellBounds.Y + (e.CellBounds.Height - 30) \ 2,
-                           e.CellBounds.Width - 21, 29)
+                           Math.Max(10, e.CellBounds.Width - 21), 29)
 
         RoundedHelper.HighQuality(e.Graphics)
         Using path = RoundedHelper.RoundedRectPath(r, 8)
@@ -921,8 +952,10 @@ Public Class DataAkademikPage
             End Using
         End Using
 
-        TextRenderer.DrawText(e.Graphics, teks, New Font("Segoe UI", 8.5F, FontStyle.Bold), r, fore,
-                          TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
+        Using fBtn As New Font("Segoe UI", 8.5F, FontStyle.Bold)
+            TextRenderer.DrawText(e.Graphics, teks, fBtn, r, fore,
+                              TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
+        End Using
 
         e.Handled = True
     End Sub
@@ -976,8 +1009,10 @@ Public Class DataAkademikPage
     End Sub
 
     Private Sub Grid_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridPeriode.CellDoubleClick, gridKelas.CellDoubleClick, gridMatkul.CellDoubleClick, gridPengampuan.CellDoubleClick
-        If e.RowIndex < 0 Then Return
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
         Dim grid = DirectCast(sender, DataGridView)
+        Dim colName As String = grid.Columns(e.ColumnIndex).Name
+        If colName = "colAksi" OrElse colName = "colFinalisasi" Then Return
         Dim tagObj = grid.Rows(e.RowIndex).Tag
         If grid Is gridPeriode Then
             EditPeriode(TryCast(tagObj, PeriodeAkademikDetailModel))
@@ -1072,10 +1107,6 @@ Public Class DataAkademikPage
         If String.IsNullOrEmpty(teks) Then Return "-"
         Return Char.ToUpper(teks(0)) & teks.Substring(1).ToLower()
     End Function
-
-    Private Sub pnlTopHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlTopHeader.Paint
-
-    End Sub
 
 #End Region
 

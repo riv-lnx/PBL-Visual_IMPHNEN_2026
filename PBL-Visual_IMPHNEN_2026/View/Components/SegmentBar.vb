@@ -14,7 +14,11 @@ Public Class SegmentBar
     End Sub
 
     Public Sub SetSegments(ParamArray items() As SegmentItem)
-        _segments = New List(Of SegmentItem)(items)
+        If items Is Nothing Then
+            _segments = New List(Of SegmentItem)()
+        Else
+            _segments = items.Where(Function(s) s IsNot Nothing).ToList()
+        End If
         Invalidate()
     End Sub
 
@@ -42,7 +46,7 @@ Public Class SegmentBar
         End If
 
         Dim total As Double = visible.Sum(Function(s) s.Value)
-        Dim available As Double = Width - gap * (visible.Count - 1)
+        Dim available As Double = Math.Max(1.0, Width - gap * (visible.Count - 1))
         Dim x As Double = 0
 
         For Each seg As SegmentItem In visible
@@ -61,19 +65,23 @@ Public Class SegmentBar
         Dim itemGap As Integer = RoundedHelper.Px(Me, 20)
         Dim y As Integer = barHeight + RoundedHelper.Px(Me, 12)
         Dim lineHeight As Integer = Font.Height
-        Dim flags As TextFormatFlags = TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding
+        Dim flags As TextFormatFlags = TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix
         Dim x As Integer = 0
 
         For Each seg As SegmentItem In _segments
-            Dim text As String = seg.Label & ": " & seg.Value.ToString("0")
+            If x >= Width Then Exit For
+            Dim text As String = If(seg.Label, "") & ": " & seg.Value.ToString("0")
             Dim textWidth As Integer = TextRenderer.MeasureText(text, Font, New Size(Integer.MaxValue, Integer.MaxValue), flags).Width
 
             Using br As New SolidBrush(seg.SegmentColor)
                 g.FillEllipse(br, x, y + (lineHeight - dot) \ 2, dot, dot)
             End Using
 
-            TextRenderer.DrawText(g, text, Font, New Rectangle(x + dot + textGap, y, textWidth + 2, lineHeight),
-                                  AppTheme.TextSecondary, flags)
+            Dim availW As Integer = Math.Max(0, Width - (x + dot + textGap))
+            If availW > 0 Then
+                TextRenderer.DrawText(g, text, Font, New Rectangle(x + dot + textGap, y, Math.Min(textWidth + 2, availW), lineHeight),
+                                      AppTheme.TextSecondary, flags Or TextFormatFlags.EndEllipsis)
+            End If
             x += dot + textGap + textWidth + itemGap
         Next
     End Sub

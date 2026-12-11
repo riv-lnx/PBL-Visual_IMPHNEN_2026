@@ -81,21 +81,24 @@ Public Class FormDetailHasilEdomMatkulDosen
 
         If Not _pengampuan.IsDikonfirmasi Then
             statNilai.Value = "-"
-            statNilai.Subtitle = "Menunggu verifikasi Admin"
+            statNilai.Subtitle = "Menunggu publikasi Admin"
             statPredikat.Value = "Menunggu"
+            statPredikat.Subtitle = "Hasil belum dipublikasi"
         ElseIf _pengampuan.HasFuzzy Then
-            statNilai.Value = _pengampuan.NilaiFuzzy.Value.ToString("0.00")
+            statNilai.Value = _pengampuan.NilaiFuzzy.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
             statNilai.Subtitle = "Nilai EDOM hasil defuzzifikasi"
             statPredikat.Value = If(String.IsNullOrEmpty(_pengampuan.Predikat), "Belum Ada Nilai", _pengampuan.Predikat)
             statPredikat.Subtitle = "Kategori Nilai EDOM"
         ElseIf _pengampuan.SkorRataRata > 0 Then
-            statNilai.Value = _pengampuan.SkorRataRata.ToString("0.00")
+            statNilai.Value = _pengampuan.SkorRataRata.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
             statNilai.Subtitle = "Nilai rata-rata EDOM"
             statPredikat.Value = If(String.IsNullOrEmpty(_pengampuan.Predikat), "Belum Ada Nilai", _pengampuan.Predikat)
+            statPredikat.Subtitle = "Kategori Nilai EDOM"
         Else
             statNilai.Value = "-"
             statNilai.Subtitle = "Belum ada respon evaluasi"
             statPredikat.Value = "Belum Ada Nilai"
+            statPredikat.Subtitle = "Kategori Nilai EDOM"
         End If
 
         ' Rincian per butir kuesioner dihapus dari tampilan dosen.
@@ -169,7 +172,11 @@ Public Class FormDetailHasilEdomMatkulDosen
 
     Private Sub LoadKomentarMahasiswa()
         pnlKomentar.SuspendLayout()
-        pnlKomentar.Controls.Clear()
+        For i As Integer = pnlKomentar.Controls.Count - 1 To 0 Step -1
+            Dim oldCtrl = pnlKomentar.Controls(i)
+            pnlKomentar.Controls.RemoveAt(i)
+            oldCtrl.Dispose()
+        Next
 
         If Not _pengampuan.IsDikonfirmasi Then
             btnTabKomentar.Text = "Masukan & Ulasan Mahasiswa (0)"

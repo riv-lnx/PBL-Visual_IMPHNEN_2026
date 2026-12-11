@@ -111,6 +111,7 @@ Public Class FuzzyChartControl
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         MyBase.OnPaint(e)
         Dim g = e.Graphics
+        g.Clear(RoundedHelper.GetParentBackColor(Me, Color.FromArgb(245, 247, 250)))
         g.SmoothingMode = SmoothingMode.AntiAlias
         g.PixelOffsetMode = PixelOffsetMode.HighQuality
         g.TextRenderingHint = Drawing.Text.TextRenderingHint.ClearTypeGridFit
@@ -181,25 +182,23 @@ Public Class FuzzyChartControl
             g.FillRectangle(plotBackground, plot)
         End Using
         Using gridPen As New Pen(Color.FromArgb(226, 232, 240), 1.0F) With {.DashStyle = DashStyle.Dot}
-            For i As Integer = 0 To 4
-                Dim mu = i / 4.0
-                Dim y = MapY(mu, plot)
-                g.DrawLine(gridPen, plot.Left, y, plot.Right, y)
-                Using axisFont As New Font("Segoe UI", 7.0F)
+            Using axisFont As New Font("Segoe UI", 7.0F)
+                For i As Integer = 0 To 4
+                    Dim mu = i / 4.0
+                    Dim y = MapY(mu, plot)
+                    g.DrawLine(gridPen, plot.Left, y, plot.Right, y)
                     TextRenderer.DrawText(g, mu.ToString("0.0", CultureInfo.InvariantCulture), axisFont,
                                           New Rectangle(14, CInt(y) - 8, 29, 16), AppTheme.TextSecondary,
                                           TextFormatFlags.Right Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
-                End Using
-            Next
-            For x As Integer = 20 To 100 Step 20
-                Dim px = MapX(x, plot)
-                g.DrawLine(gridPen, px, plot.Top, px, plot.Bottom)
-                Using axisFont As New Font("Segoe UI", 7.0F)
+                Next
+                For x As Integer = 20 To 100 Step 20
+                    Dim px = MapX(x, plot)
+                    g.DrawLine(gridPen, px, plot.Top, px, plot.Bottom)
                     TextRenderer.DrawText(g, x.ToString(CultureInfo.InvariantCulture), axisFont,
                                           New Rectangle(CInt(px) - 15, plot.Bottom + 3, 30, 13), AppTheme.TextSecondary,
                                           TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
-                End Using
-            Next
+                Next
+            End Using
         End Using
         Using axisPen As New Pen(Color.FromArgb(100, 116, 139), 1.0F)
             g.DrawLine(axisPen, plot.Left, plot.Top, plot.Left, plot.Bottom)
@@ -209,9 +208,14 @@ Public Class FuzzyChartControl
         g.TranslateTransform(11, plot.Top + plot.Height / 2.0F)
         g.RotateTransform(-90)
         Using axisTitleFont As New Font("Segoe UI", 7.5F, FontStyle.Regular)
-            TextRenderer.DrawText(g, "Membership", axisTitleFont,
-                                  New Rectangle(-45, -8, 90, 16), AppTheme.TextSecondary,
-                                  TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            Using axisTitleBrush As New SolidBrush(AppTheme.TextSecondary)
+                Using sf As New StringFormat() With {
+                    .Alignment = StringAlignment.Center,
+                    .LineAlignment = StringAlignment.Center
+                }
+                    g.DrawString("Membership", axisTitleFont, axisTitleBrush, New RectangleF(-45, -8, 90, 16), sf)
+                End Using
+            End Using
         End Using
         g.Restore(state)
     End Sub
@@ -285,9 +289,11 @@ Public Class FuzzyChartControl
         Dim label = value.ToString("0.00", CultureInfo.InvariantCulture)
         If isCentroid Then label &= " • " & _category
         Using labelFont As New Font("Segoe UI", 7.5F, FontStyle.Bold)
-            Dim rect = New Rectangle(CInt(x) - 50, plot.Top + 2, 100, 16)
+            Dim boxW As Integer = If(isCentroid, 136, 92)
+            Dim labelLeft As Integer = Math.Max(plot.Left + 2, Math.Min(plot.Right - boxW - 2, CInt(x) - boxW \ 2))
+            Dim rect = New Rectangle(labelLeft, plot.Top + 2, Math.Min(boxW, Math.Max(10, plot.Width - 4)), 16)
             TextRenderer.DrawText(g, label, labelFont, rect, Color.Black,
-                                  TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
+                                  TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix)
         End Using
     End Sub
 

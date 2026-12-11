@@ -218,8 +218,4 @@ Public Class FormDetailHasilEdomDosen
     Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
         Close()
     End Sub
-
-    Private Sub cardContent_Paint(sender As Object, e As PaintEventArgs) Handles cardContent.Paint
-
-    End Sub
 End Class

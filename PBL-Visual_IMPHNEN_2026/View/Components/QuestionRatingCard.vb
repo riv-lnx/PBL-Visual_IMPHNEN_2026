@@ -82,7 +82,6 @@ Public Class QuestionRatingCard
                  ControlStyles.SupportsTransparentBackColor, True)
         DoubleBuffered = True
         BackColor = Color.Transparent
-        Font = New Font("Segoe UI", 9.5F, FontStyle.Regular)
         Height = 114
     End Sub
 

@@ -74,8 +74,9 @@ Public Class FeedbackCard
 
         Using f As New Font(Font.FontFamily, 9.5F, FontStyle.Regular)
             Dim size = TextRenderer.MeasureText(_komentar, f, New Size(textW, Integer.MaxValue),
-                                                 TextFormatFlags.WordBreak Or TextFormatFlags.TextBoxControl)
-            Height = Math.Max(RoundedHelper.Px(Me, 85), padTop + size.Height + RoundedHelper.Px(Me, 18))
+                                                 TextFormatFlags.WordBreak Or TextFormatFlags.TextBoxControl Or TextFormatFlags.NoPrefix)
+            Dim targetH As Integer = Math.Max(RoundedHelper.Px(Me, 85), padTop + size.Height + RoundedHelper.Px(Me, 18))
+            If Height <> targetH Then Height = targetH
         End Using
     End Sub
 
@@ -124,10 +125,11 @@ Public Class FeedbackCard
         If Not String.IsNullOrEmpty(_mataKuliah) Then infoPill &= " • " & _mataKuliah
 
         Using fHeader As New Font(Font.FontFamily, 8.5F, FontStyle.Bold)
+            Dim headerW As Integer = Math.Max(20, Width - RoundedHelper.Px(Me, 180))
             TextRenderer.DrawText(g, infoPill, fHeader,
-                                  New Rectangle(RoundedHelper.Px(Me, 42), RoundedHelper.Px(Me, 14), Width - RoundedHelper.Px(Me, 180), RoundedHelper.Px(Me, 20)),
+                                  New Rectangle(RoundedHelper.Px(Me, 42), RoundedHelper.Px(Me, 14), headerW, RoundedHelper.Px(Me, 20)),
                                   Color.FromArgb(71, 85, 105),
-                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
+                                  TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix)
         End Using
 
         ' Tanggal di kanan atas
@@ -154,7 +156,7 @@ Public Class FeedbackCard
             TextRenderer.DrawText(g, _komentar, fBody,
                                   New Rectangle(RoundedHelper.Px(Me, 42), textY, textW, textH),
                                   AppTheme.TextDark,
-                                  TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.WordBreak)
+                                  TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.WordBreak Or TextFormatFlags.NoPrefix)
         End Using
     End Sub
 

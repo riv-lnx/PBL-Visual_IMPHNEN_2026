@@ -62,18 +62,22 @@ Public Class FormGrafikFuzzy
         }
 
         lblTitle = New Label With {
-            .AutoSize = True,
+            .AutoSize = False,
+            .AutoEllipsis = True,
             .Font = New Font("Segoe UI", 13.5F, FontStyle.Bold),
             .ForeColor = AppTheme.Dark,
             .Location = New Point(36, 12),
+            .Size = New Size(1120, 26),
             .Text = "Grafik Fuzzy Logic Mamdani per Kompetensi"
         }
 
         lblSubtitle = New Label With {
-            .AutoSize = True,
+            .AutoSize = False,
+            .AutoEllipsis = True,
             .Font = New Font("Segoe UI", 8.75F, FontStyle.Regular),
             .ForeColor = AppTheme.TextSecondary,
             .Location = New Point(37, 40),
+            .Size = New Size(1120, 20),
             .Text = "-"
         }
 
@@ -195,34 +199,33 @@ Public Class FormGrafikFuzzy
         End If
 
         Dim screenArea = Screen.FromControl(Me).WorkingArea
-        Dim targetW = Math.Min(1280, Math.Max(980, CInt(screenArea.Width * 0.88)))
-        Dim targetH = Math.Min(885, Math.Max(660, CInt(screenArea.Height * 0.90)))
+        Dim targetW = Math.Min(screenArea.Width - 24, Math.Min(1280, Math.Max(780, CInt(screenArea.Width * 0.88))))
+        Dim targetH = Math.Min(screenArea.Height - 24, Math.Min(885, Math.Max(560, CInt(screenArea.Height * 0.90))))
         Size = New Size(targetW, targetH)
-        btnClose.Location = New Point(pnlHeader.ClientSize.Width - btnClose.Width - 18, 18)
-        btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - 22, 12)
+        LayoutHeaderFooter()
         CenterToScreen()
 
-        BindData()
+        BindDataAsync()
     End Sub
 
     Protected Overrides Sub OnResize(e As EventArgs)
         MyBase.OnResize(e)
+        LayoutHeaderFooter()
+    End Sub
+
+    Private Sub LayoutHeaderFooter()
         If pnlHeader IsNot Nothing AndAlso btnClose IsNot Nothing Then
             btnClose.Location = New Point(pnlHeader.ClientSize.Width - btnClose.Width - 18, 18)
+            Dim textMaxW As Integer = Math.Max(120, btnClose.Left - 48)
+            If lblTitle IsNot Nothing Then lblTitle.Width = textMaxW
+            If lblSubtitle IsNot Nothing Then lblSubtitle.Width = textMaxW
         End If
         If pnlFooter IsNot Nothing AndAlso btnTutup IsNot Nothing Then
             btnTutup.Location = New Point(pnlFooter.ClientSize.Width - btnTutup.Width - 22, 12)
         End If
     End Sub
 
-    Protected Overrides Sub OnKeyDown(e As KeyEventArgs)
-        MyBase.OnKeyDown(e)
-        If e.KeyCode = Keys.Escape Then
-            Close()
-        End If
-    End Sub
-
-    Private Sub BindData()
+    Private Async Sub BindDataAsync()
         Dim mkTitle As String = If(String.IsNullOrWhiteSpace(_data.MataKuliah), "Mata Kuliah", _data.MataKuliah)
         Dim kelasTitle As String = If(String.IsNullOrWhiteSpace(_data.Kelas), "-", _data.Kelas)
         Dim dosenTitle As String = If(String.IsNullOrWhiteSpace(_data.NamaDosen), "", "  •  Dosen: " & _data.NamaDosen)
@@ -245,11 +248,12 @@ Public Class FormGrafikFuzzy
             Return
         End If
 
+        Dim avgTampil As Double? = If(_data.NilaiRataRata.HasValue, _data.NilaiRataRata, CType(_data.SkorRataRata, Double?))
         chartPedagogik.SetInputGraph("Pedagogik", _data.DetailFuzzyJson, "pedagogik")
         chartProfesional.SetInputGraph("Profesional", _data.DetailFuzzyJson, "profesional")
         chartKepribadian.SetInputGraph("Kepribadian", _data.DetailFuzzyJson, "kepribadian")
         chartSosial.SetInputGraph("Sosial", _data.DetailFuzzyJson, "sosial")
-        chartNilaiAkhir.SetOutputGraph(_data.DetailFuzzyJson, _data.SkorRataRata)
+        chartNilaiAkhir.SetOutputGraph(_data.DetailFuzzyJson, avgTampil)
 
         If chartPedagogik.HasDataError OrElse
            chartProfesional.HasDataError OrElse
@@ -261,12 +265,17 @@ Public Class FormGrafikFuzzy
                     _data.SkorKepribadianTampil.HasValue AndAlso
                     _data.SkorSosialTampil.HasValue) Then Return
 
-            Dim result = FuzzyEngine.HitungFuzzy(
+            lblFooterInfo.Text = "Menghitung ulang data grafik Fuzzy dari rata-rata kompetensi..."
+            Cursor = Cursors.WaitCursor
+            Dim result = Await FuzzyEngine.HitungFuzzyAsync(
                 _data.SkorPedagogikTampil.Value,
                 _data.SkorProfesionalTampil.Value,
                 _data.SkorKepribadianTampil.Value,
                 _data.SkorSosialTampil.Value,
                 _data.PengampuanId)
+            If IsDisposed Then Return
+            Cursor = Cursors.Default
+
             If Not result.Success Then
                 lblFooterInfo.Text = "Data grafik tidak valid dan perhitungan ulang gagal: " & result.ErrorMessage
                 Return
@@ -278,7 +287,7 @@ Public Class FormGrafikFuzzy
             chartProfesional.SetInputGraph("Profesional", _data.DetailFuzzyJson, "profesional")
             chartKepribadian.SetInputGraph("Kepribadian", _data.DetailFuzzyJson, "kepribadian")
             chartSosial.SetInputGraph("Sosial", _data.DetailFuzzyJson, "sosial")
-            chartNilaiAkhir.SetOutputGraph(_data.DetailFuzzyJson, _data.SkorRataRata)
+            chartNilaiAkhir.SetOutputGraph(_data.DetailFuzzyJson, avgTampil)
         End If
     End Sub
 

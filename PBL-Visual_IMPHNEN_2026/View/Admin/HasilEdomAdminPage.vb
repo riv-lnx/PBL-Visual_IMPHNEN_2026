@@ -14,6 +14,7 @@ Public Class HasilEdomAdminPage
     Private _sortMode As String = "Skor Tertinggi"
     Private _filterStatusEdom As String = "Semua"
     Private _filterKonfirmasi As String = "Semua"
+    Private _suppressSearch As Boolean = False
 
 #Region "Konstruktor & Inisialisasi"
 
@@ -330,6 +331,9 @@ Public Class HasilEdomAdminPage
         pnl.Controls.AddRange(New Control() {lblTitle, lblSort, cmbSort, lblStatus, cmbStatus, lblKonf, cmbKonf, btnReset, btnTerapkan})
         Dim host As New ToolStripControlHost(pnl) With {.Margin = Padding.Empty, .Padding = Padding.Empty}
         popup.Items.Add(host)
+        AddHandler popup.Closed, Sub()
+                                     popup.Dispose()
+                                 End Sub
         popup.Show(btnFilter, New Point(btnFilter.Width - pnl.Width, btnFilter.Height + 6))
     End Sub
 
@@ -354,7 +358,8 @@ Public Class HasilEdomAdminPage
     End Sub
 
     Private Sub gridHasil_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles gridHasil.CellDoubleClick
-        If e.RowIndex < 0 Then Return
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+        If gridHasil.Columns(e.ColumnIndex).Name = "colDetail" Then Return
         Dim dosen = TryCast(gridHasil.Rows(e.RowIndex).Tag, RingkasanDosenHasilEdomModel)
         BukaFormDetail(dosen)
     End Sub
@@ -373,7 +378,16 @@ Public Class HasilEdomAdminPage
     End Sub
 
     Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged
+        If _suppressSearch Then Return
         LoadData(resetPage:=True)
+    End Sub
+
+    Private Sub txtCari_KeyDown(sender As Object, e As KeyEventArgs) Handles txtCari.KeyDown
+        If e.KeyCode = Keys.Enter Then
+            e.Handled = True
+            e.SuppressKeyPress = True
+            LoadData(resetPage:=True)
+        End If
     End Sub
 
     Private Sub btnCari_Click(sender As Object, e As EventArgs) Handles btnCari.Click
@@ -381,7 +395,9 @@ Public Class HasilEdomAdminPage
     End Sub
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+        _suppressSearch = True
         txtCari.Text = ""
+        _suppressSearch = False
         _sortMode = "Skor Tertinggi"
         _filterStatusEdom = "Semua"
         _filterKonfirmasi = "Semua"

@@ -6,6 +6,11 @@ Imports System.Drawing.Drawing2D
 ''' </summary>
 Public Module GridHelper
 
+    Private ReadOnly _defaultHeaderFont As New Font("Segoe UI", 9.0F, FontStyle.Bold)
+    Private ReadOnly _modernHeaderFont As New Font("Segoe UI", 8.25F, FontStyle.Bold)
+    Private ReadOnly _modernCellFont As New Font("Segoe UI", 9.0F, FontStyle.Regular)
+    Private ReadOnly _emptyStateFont As New Font("Segoe UI", 9.5F, FontStyle.Italic)
+
     Public Sub StyleGrid(grid As DataGridView)
         grid.SuspendLayout()
 
@@ -32,7 +37,7 @@ Public Module GridHelper
         With grid.ColumnHeadersDefaultCellStyle
             .BackColor = Color.FromArgb(241, 245, 249)
             .ForeColor = Color.FromArgb(71, 85, 105)
-            .Font = New Font(grid.Font.FontFamily, 9.0F, FontStyle.Bold)
+            .Font = _defaultHeaderFont
             .SelectionBackColor = Color.FromArgb(241, 245, 249)
             .SelectionForeColor = Color.FromArgb(71, 85, 105)
             .Alignment = DataGridViewContentAlignment.MiddleLeft
@@ -380,7 +385,7 @@ Public Module GridHelper
         With grid.ColumnHeadersDefaultCellStyle
             .BackColor = Color.FromArgb(232, 241, 250)
             .ForeColor = AppTheme.Primary
-            .Font = New Font("Segoe UI", 8.25F, FontStyle.Bold)
+            .Font = _modernHeaderFont
             .SelectionBackColor = Color.FromArgb(232, 241, 250)
             .SelectionForeColor = AppTheme.Primary
         End With
@@ -388,7 +393,7 @@ Public Module GridHelper
         With grid.DefaultCellStyle
             .BackColor = Color.White
             .ForeColor = AppTheme.TextDark
-            .Font = New Font("Segoe UI", 9.0F)
+            .Font = _modernCellFont
             .SelectionBackColor = Color.FromArgb(219, 234, 254)
             .SelectionForeColor = AppTheme.TextDark
         End With
@@ -396,15 +401,28 @@ Public Module GridHelper
         With grid.AlternatingRowsDefaultCellStyle
             .BackColor = Color.White
             .ForeColor = AppTheme.TextDark
-            .Font = New Font("Segoe UI", 9.0F)
+            .Font = _modernCellFont
             .SelectionBackColor = Color.FromArgb(219, 234, 254)
             .SelectionForeColor = AppTheme.TextDark
         End With
 
         RemoveHandler grid.RowPostPaint, AddressOf Grid_ModernSelectionRowPostPaint
         AddHandler grid.RowPostPaint, AddressOf Grid_ModernSelectionRowPostPaint
+        RemoveHandler grid.Paint, AddressOf Grid_EmptyStatePaint
+        AddHandler grid.Paint, AddressOf Grid_EmptyStatePaint
 
         grid.ResumeLayout()
+    End Sub
+
+    Private Sub Grid_EmptyStatePaint(sender As Object, e As PaintEventArgs)
+        Dim grid = TryCast(sender, DataGridView)
+        If grid Is Nothing OrElse grid.Rows.Count > 0 Then Return
+        Dim topOffset As Integer = If(grid.ColumnHeadersVisible, grid.ColumnHeadersHeight, 0)
+        Dim rect As New Rectangle(0, topOffset, grid.ClientSize.Width, Math.Max(0, grid.ClientSize.Height - topOffset))
+        If rect.Width < 40 OrElse rect.Height < 24 Then Return
+        TextRenderer.DrawText(e.Graphics, "Belum ada data untuk ditampilkan.", _emptyStateFont, rect,
+                              Color.FromArgb(148, 163, 184),
+                              TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
     End Sub
 
     Private Sub Grid_ModernSelectionRowPostPaint(sender As Object, e As DataGridViewRowPostPaintEventArgs)

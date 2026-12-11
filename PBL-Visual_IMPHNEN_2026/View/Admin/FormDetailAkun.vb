@@ -30,8 +30,11 @@ Public Class FormDetailAkun
     Private _btnTogglePass As RoundedButton
     Private _btnCopyPass As RoundedButton
     Private _btnResetPass As RoundedButton
+    Private Shared ReadOnly _fontHashedInfo As New Font("Segoe UI", 8.5F, FontStyle.Italic)
+    Private Shared ReadOnly _fontPlainPass As New Font("Consolas", 10.0F, FontStyle.Bold)
 
     Public Sub New(m As MahasiswaDetailModel)
+        If m Is Nothing Then Throw New ArgumentNullException(NameOf(m))
         _akunId = m.AkunId
         _isMahasiswa = True
         LoadPasswordInfo()
@@ -41,6 +44,7 @@ Public Class FormDetailAkun
     End Sub
 
     Public Sub New(d As DosenDetailModel)
+        If d Is Nothing Then Throw New ArgumentNullException(NameOf(d))
         _akunId = d.AkunId
         _isMahasiswa = False
         LoadPasswordInfo()
@@ -385,13 +389,13 @@ Public Class FormDetailAkun
 
     Private Sub RefreshPasswordDisplay()
         If _isHashedOnly OrElse String.IsNullOrEmpty(_plainPassword) Then
-            _lblPasswordValue.Font = New Font("Segoe UI", 8.5F, FontStyle.Italic)
+            _lblPasswordValue.Font = _fontHashedInfo
             _lblPasswordValue.ForeColor = AppTheme.TextSecondary
             _lblPasswordValue.Text = "Terenkripsi (BCrypt) — Klik 'Reset Sandi' untuk melihat sandi baru"
             _btnTogglePass.Enabled = False
             _btnCopyPass.Enabled = False
         Else
-            _lblPasswordValue.Font = New Font("Consolas", 10.0F, FontStyle.Bold)
+            _lblPasswordValue.Font = _fontPlainPass
             _lblPasswordValue.ForeColor = AppTheme.TextDark
             _lblPasswordValue.Text = If(_passwordVisible, _plainPassword, New String("•"c, _plainPassword.Length))
             _btnTogglePass.Icon = If(_passwordVisible, IconKind.EyeSlash, IconKind.Eye)

@@ -39,18 +39,19 @@ Public Class StatusSelector
 
     Private Function GetCardRect(index As Integer) As Rectangle
         Dim gap As Integer = 12
-        Dim cardW As Integer = Math.Max(40, (Width - gap) \ 2)
+        Dim cardW As Integer = Math.Max(10, (Width - gap) \ 2)
         If index = 0 Then
-            Return New Rectangle(0, 0, cardW, Height - 1)
+            Return New Rectangle(0, 0, cardW, Math.Max(1, Height - 1))
         Else
-            Return New Rectangle(cardW + gap, 0, Width - cardW - gap - 1, Height - 1)
+            Dim rightW As Integer = Math.Max(1, Width - cardW - gap - 1)
+            Return New Rectangle(cardW + gap, 0, rightW, Math.Max(1, Height - 1))
         End If
     End Function
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
         g.Clear(RoundedHelper.GetParentBackColor(Me, Color.White))
-        If Width < 40 OrElse Height < 20 Then Return
+        If Width < 100 OrElse Height < 20 Then Return
         RoundedHelper.HighQuality(g)
 
         DrawOptionCard(g, GetCardRect(0), "Aktif", _selectedStatus = "aktif", _hoverIndex = 0,
@@ -105,7 +106,8 @@ Public Class StatusSelector
 
         ' Label teks
         Dim textX As Integer = dotX + dotSize + 7
-        Dim textRect As New Rectangle(textX, rect.Y, rect.Right - textX - 8, rect.Height)
+        Dim textW As Integer = Math.Max(10, rect.Right - textX - 8)
+        Dim textRect As New Rectangle(textX, rect.Y, textW, rect.Height)
         Dim textCol As Color = If(isSelected, If(label = "Aktif", Color.FromArgb(4, 120, 87), Color.FromArgb(185, 28, 28)), AppTheme.TextSecondary)
         Using f As New Font("Segoe UI", 9.25F, If(isSelected, FontStyle.Bold, FontStyle.Regular))
             TextRenderer.DrawText(g, label, f, textRect, textCol,
@@ -135,6 +137,7 @@ Public Class StatusSelector
 
     Protected Overrides Sub OnMouseDown(e As MouseEventArgs)
         MyBase.OnMouseDown(e)
+        If e.Button <> MouseButtons.Left Then Return
         If GetCardRect(0).Contains(e.Location) Then
             SelectedStatus = "aktif"
         ElseIf GetCardRect(1).Contains(e.Location) Then

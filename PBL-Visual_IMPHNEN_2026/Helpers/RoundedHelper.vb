@@ -60,6 +60,7 @@ Public Module RoundedHelper
 
     ''' <summary>Gambar garis tepi bentuk rounded dengan pen.</summary>
     Public Sub DrawRounded(g As Graphics, pen As Pen, r As Rectangle, radius As Integer)
+        If r.Width <= 1 OrElse r.Height <= 1 Then Return
         Dim rr As New Rectangle(r.X, r.Y, r.Width - 1, r.Height - 1)
         Using path As GraphicsPath = RoundedRectPath(rr, radius)
             g.DrawPath(pen, path)
@@ -102,10 +103,12 @@ Public Module RoundedHelper
     End Sub
 
     Private Sub UpdateRegion(ctrl As Control, radius As Integer)
-        If ctrl.Width <= 0 OrElse ctrl.Height <= 0 Then Return
+        If ctrl Is Nothing OrElse ctrl.IsDisposed OrElse ctrl.Width <= 0 OrElse ctrl.Height <= 0 Then Return
+        Dim oldRegion As Region = ctrl.Region
         Using path As GraphicsPath = RoundedRectPath(New Rectangle(0, 0, ctrl.Width, ctrl.Height), radius)
             ctrl.Region = New Region(path)
         End Using
+        If oldRegion IsNot Nothing Then oldRegion.Dispose()
     End Sub
 
     ''' <summary>Ukuran piksel yang mengikuti skala DPI layar (96 DPI = 100%). Pakai untuk semua angka ukuran di kode.</summary>

@@ -50,6 +50,9 @@ Public Class FormPeriodeAkademik
             ElseIf _dataLama.StatusEdom.ToLowerInvariant() <> "dipublikasi" Then
                 cmbStatusEdom.Items.Remove("Dipublikasi")
             End If
+            If _dataLama.StatusEdom.ToLowerInvariant() <> "belum_dibuka" Then
+                cmbInstrumen.Enabled = False
+            End If
             If _dataLama.StatusEdom.ToLowerInvariant() = "dipublikasi" Then
                 cmbStatusEdom.Enabled = False
             End If
@@ -162,15 +165,24 @@ Public Class FormPeriodeAkademik
             .NamaInstrumenEdom = cmbInstrumen.Text
         }
 
-        Dim hasil = DataAkademikController.SimpanPeriodeAkademik(model, _isNew)
-        If hasil.Success Then
-            AppSession.RefreshAcademicPeriod()
-            FormHelper.ShowInfo(hasil.Message, "Berhasil")
-            DialogResult = DialogResult.OK
-            Close()
-        Else
-            FormHelper.ShowError(hasil.Message, "Gagal Menyimpan")
-        End If
+        btnSimpan.Enabled = False
+        Cursor = Cursors.WaitCursor
+        Try
+            Dim hasil = DataAkademikController.SimpanPeriodeAkademik(model, _isNew)
+            If hasil.Success Then
+                AppSession.RefreshAcademicPeriod()
+                FormHelper.ShowInfo(hasil.Message, "Berhasil")
+                DialogResult = DialogResult.OK
+                Close()
+            Else
+                FormHelper.ShowError(hasil.Message, "Gagal Menyimpan")
+            End If
+        Finally
+            If Not IsDisposed Then
+                Cursor = Cursors.Default
+                btnSimpan.Enabled = True
+            End If
+        End Try
     End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click

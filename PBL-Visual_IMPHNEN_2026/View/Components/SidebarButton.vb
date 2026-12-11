@@ -61,7 +61,7 @@ Public Class SidebarButton
 
         Dim fore As Color = If(_isActive, Color.White, AppTheme.SidebarText)
         Dim flags As TextFormatFlags = TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or
-                                       TextFormatFlags.NoPadding Or TextFormatFlags.EndEllipsis
+                                       TextFormatFlags.NoPadding Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix
 
         If _icon <> IconKind.None Then
             TextRenderer.DrawText(g, IconHelper.GetGlyph(_icon), IconHelper.GetFont(12.0F),
@@ -70,9 +70,12 @@ Public Class SidebarButton
         End If
 
         Dim textX As Integer = RoundedHelper.Px(Me, 50)
-        TextRenderer.DrawText(g, Text, Font,
-                              New Rectangle(textX, 0, Width - textX - RoundedHelper.Px(Me, 8), Height),
-                              fore, flags)
+        Dim textW As Integer = Math.Max(0, Width - textX - RoundedHelper.Px(Me, 8))
+        If textW > 0 Then
+            TextRenderer.DrawText(g, Text, Font,
+                                  New Rectangle(textX, 0, textW, Height),
+                                  fore, flags)
+        End If
     End Sub
 
     Protected Overrides Sub OnMouseEnter(e As EventArgs)

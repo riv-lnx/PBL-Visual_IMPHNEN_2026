@@ -220,13 +220,14 @@ Public Class ModernInputBox
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
         Dim g As Graphics = e.Graphics
         g.Clear(RoundedHelper.GetParentBackColor(Me, Color.White))
+        If Width < 2 OrElse Height < 2 Then Return
         RoundedHelper.HighQuality(g)
 
         Dim bodyRect As New Rectangle(0, 0, Width - 1, Height - 1)
 
         ' 1. Latar Belakang
         Dim currentBg As Color = If(_isFocused, Color.White, BackColor)
-        _txtInner.BackColor = currentBg
+        If _txtInner.BackColor <> currentBg Then _txtInner.BackColor = currentBg
 
         Using brBg As New SolidBrush(currentBg)
             RoundedHelper.FillRounded(g, brBg, bodyRect, _cornerRadius)
