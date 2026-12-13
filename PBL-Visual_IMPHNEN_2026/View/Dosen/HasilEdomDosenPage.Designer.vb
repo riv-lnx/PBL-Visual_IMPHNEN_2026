@@ -88,7 +88,7 @@ Partial Class HasilEdomDosenPage
         btnEkspor.ShowShadow = False
         btnEkspor.Size = New Size(165, 53)
         btnEkspor.TabIndex = 2
-        btnEkspor.Text = "Ekspor CSV"
+        btnEkspor.Text = "Ekspor Excel"
         btnEkspor.UseVisualStyleBackColor = False
         ' 
         ' lblPageDesc

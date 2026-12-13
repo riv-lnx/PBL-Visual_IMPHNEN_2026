@@ -161,28 +161,24 @@ Public Class HasilEdomDosenController
                 Return OperationResult.Fail("Hasil evaluasi belum diverifikasi & dikirim oleh Admin sehingga belum dapat diekspor.")
             End If
 
-            Dim sb As New StringBuilder()
-            ' Format kolom persis sesuai output.png
-            sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
-
+            Dim exportRows As New List(Of EdomExportRow)()
             For Each p In rekapList
-                Dim namaDosen As String = EscapeCsvText(p.NamaDosen)
-                Dim mkNama As String = EscapeCsvText(p.MataKuliah)
-                Dim ped As String = FormatSkor100(p.SkorPedagogikTampil, "0")
-                Dim prof As String = FormatSkor100(p.SkorProfesionalTampil, "0")
-                Dim kep As String = FormatSkor100(p.SkorKepribadianTampil, "0")
-                Dim sos As String = FormatSkor100(p.SkorSosialTampil, "0")
-                Dim nilaiEdom As String = FormatSkor100(p.NilaiEdomTampil, "0")
-                Dim jmlMhs As Integer = p.JumlahResponden
-
-                sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
-                    namaDosen, mkNama, ped, prof, kep, sos, nilaiEdom, jmlMhs))
+                exportRows.Add(New EdomExportRow With {
+                    .NamaDosen = p.NamaDosen,
+                    .MataKuliah = p.MataKuliah,
+                    .Pedagogik = If(p.SkorPedagogikTampil.HasValue, p.SkorPedagogikTampil.Value, 0.0),
+                    .Profesional = If(p.SkorProfesionalTampil.HasValue, p.SkorProfesionalTampil.Value, 0.0),
+                    .Kepribadian = If(p.SkorKepribadianTampil.HasValue, p.SkorKepribadianTampil.Value, 0.0),
+                    .Sosial = If(p.SkorSosialTampil.HasValue, p.SkorSosialTampil.Value, 0.0),
+                    .NilaiEdom = If(p.NilaiEdomTampil.HasValue, p.NilaiEdomTampil.Value, 0.0),
+                    .JumlahMahasiswa = p.JumlahResponden
+                })
             Next
 
-            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
+            EdomExportHelper.Export(exportRows, filePath, "Rekap Hasil EDOM Dosen")
             Return OperationResult.Ok("Hasil EDOM berhasil diekspor ke: " & Path.GetFileName(filePath))
         Catch ex As Exception
-            Return OperationResult.Fail("Gagal mengekspor berkas CSV: " & ex.Message)
+            Return OperationResult.Fail("Gagal mengekspor hasil EDOM: " & ex.Message)
         End Try
     End Function
 

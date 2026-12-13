@@ -230,10 +230,11 @@ Public Class FormDetailHasilEdomMatkulDosen
         End If
 
         Using sfd As New SaveFileDialog()
-            sfd.Filter = "CSV File (*.csv)|*.csv"
+            sfd.Filter = "Excel Workbook (*.xlsx)|*.xlsx|CSV File (*.csv)|*.csv"
+            sfd.DefaultExt = "xlsx"
             Dim safeMk = SanitizeFileName(_pengampuan.MataKuliah)
             Dim safeKelas = SanitizeFileName(_pengampuan.Kelas)
-            sfd.FileName = "Rekap_EDOM_" & safeMk & "_" & safeKelas & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
+            sfd.FileName = "Rekap_EDOM_" & safeMk & "_" & safeKelas & "_" & DateTime.Now.ToString("yyyyMMdd") & ".xlsx"
             If sfd.ShowDialog(Me) = DialogResult.OK Then
                 Dim hasil = HasilEdomDosenController.EksporCsvDosen(_pengampuan.DosenId, sfd.FileName, _pengampuan.PengampuanId)
                 If hasil.Success Then

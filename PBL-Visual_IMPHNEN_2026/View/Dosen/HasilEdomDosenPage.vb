@@ -487,23 +487,24 @@ Public Class HasilEdomDosenPage
             If dlgPilih.ShowDialog(FindForm()) <> DialogResult.OK Then Return
 
             Using sfd As New SaveFileDialog()
-                sfd.Filter = "CSV File (*.csv)|*.csv"
+                sfd.Filter = "Excel Workbook (*.xlsx)|*.xlsx|CSV File (*.csv)|*.csv"
+                sfd.DefaultExt = "xlsx"
 
                 Dim namaFileDefault As String
                 If dlgPilih.IsEksporSemua Then
                     Dim safeDosen = SanitizeFileName(If(_rekapList.Count > 0, _rekapList(0).NamaDosen, "Dosen"))
-                    namaFileDefault = "Rekap_EDOM_Semua_Mata_Kuliah_" & safeDosen & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
+                    namaFileDefault = "Rekap_EDOM_Semua_Mata_Kuliah_" & safeDosen & "_" & DateTime.Now.ToString("yyyyMMdd") & ".xlsx"
                 Else
                     Dim safeMk = SanitizeFileName(dlgPilih.SelectedMataKuliahNama)
                     Dim safeKelas = SanitizeFileName(dlgPilih.SelectedKelas)
-                    namaFileDefault = "Rekap_EDOM_" & safeMk & "_" & safeKelas & "_" & DateTime.Now.ToString("yyyyMMdd") & ".csv"
+                    namaFileDefault = "Rekap_EDOM_" & safeMk & "_" & safeKelas & "_" & DateTime.Now.ToString("yyyyMMdd") & ".xlsx"
                 End If
 
                 sfd.FileName = namaFileDefault
                 If sfd.ShowDialog(FindForm()) = DialogResult.OK Then
                     Dim hasil = HasilEdomDosenController.EksporCsvDosen(dosenId, sfd.FileName, dlgPilih.SelectedPengampuanId)
                     If hasil.Success Then
-                        FormHelper.ShowInfo(hasil.Message, "Berhasil Ekspor CSV")
+                        FormHelper.ShowInfo(hasil.Message, "Berhasil Ekspor")
                     Else
                         FormHelper.ShowWarning(hasil.Message, "Gagal Ekspor")
                     End If

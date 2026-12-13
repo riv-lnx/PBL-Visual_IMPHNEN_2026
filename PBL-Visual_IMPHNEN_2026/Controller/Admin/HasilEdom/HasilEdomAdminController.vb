@@ -206,30 +206,30 @@ Public Class HasilEdomAdminController
         If String.IsNullOrWhiteSpace(filePath) Then Return OperationResult.Fail("Lokasi berkas ekspor tidak valid.")
 
         Try
-            Dim sb As New StringBuilder()
-            ' Format kolom persis seperti output.png:
-            ' NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA
-            sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
-
+            Dim exportRows As New List(Of EdomExportRow)()
             For Each dosen In data
                 If dosen.DaftarPengampuan IsNot Nothing AndAlso dosen.DaftarPengampuan.Count > 0 Then
                     For Each p In dosen.DaftarPengampuan
-                        sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
-                            EscapeCsvText(dosen.NamaDosen),
-                            EscapeCsvText(p.MataKuliah),
-                            FormatSkor100(p.SkorPedagogikTampil),
-                            FormatSkor100(p.SkorProfesionalTampil),
-                            FormatSkor100(p.SkorKepribadianTampil),
-                            FormatSkor100(p.SkorSosialTampil),
-                            FormatSkor100(p.NilaiEdomTampil),
-                            p.JumlahResponden))
+                        exportRows.Add(New EdomExportRow With {
+                            .NamaDosen = dosen.NamaDosen,
+                            .MataKuliah = p.MataKuliah,
+                            .Pedagogik = If(p.SkorPedagogikTampil.HasValue, p.SkorPedagogikTampil.Value, 0.0),
+                            .Profesional = If(p.SkorProfesionalTampil.HasValue, p.SkorProfesionalTampil.Value, 0.0),
+                            .Kepribadian = If(p.SkorKepribadianTampil.HasValue, p.SkorKepribadianTampil.Value, 0.0),
+                            .Sosial = If(p.SkorSosialTampil.HasValue, p.SkorSosialTampil.Value, 0.0),
+                            .NilaiEdom = If(p.NilaiEdomTampil.HasValue, p.NilaiEdomTampil.Value, 0.0),
+                            .JumlahMahasiswa = p.JumlahResponden
+                        })
                     Next
                 Else
-                    sb.AppendLine(String.Format("""{0}"",""-"",0.00,0.00,0.00,0.00,0.00,0", EscapeCsvText(dosen.NamaDosen)))
+                    exportRows.Add(New EdomExportRow With {
+                        .NamaDosen = dosen.NamaDosen,
+                        .MataKuliah = "-"
+                    })
                 End If
             Next
 
-            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
+            EdomExportHelper.Export(exportRows, filePath, "Rekap Hasil EDOM Dosen")
             Return OperationResult.Ok("Data hasil EDOM berhasil diekspor ke: " & Path.GetFileName(filePath))
         Catch ex As Exception
             Return OperationResult.Fail("Gagal mengekspor data: " & ex.Message)
@@ -265,24 +265,21 @@ Public Class HasilEdomAdminController
         If String.IsNullOrWhiteSpace(filePath) Then Return OperationResult.Fail("Lokasi berkas ekspor tidak valid.")
 
         Try
-            Dim sb As New StringBuilder()
-            ' Format kolom persis seperti output.png:
-            ' NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA
-            sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
-
+            Dim exportRows As New List(Of EdomExportRow)()
             For Each p In dosen.DaftarPengampuan
-                sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
-                    EscapeCsvText(dosen.NamaDosen),
-                    EscapeCsvText(p.MataKuliah),
-                    FormatSkor100(p.SkorPedagogikTampil),
-                    FormatSkor100(p.SkorProfesionalTampil),
-                    FormatSkor100(p.SkorKepribadianTampil),
-                    FormatSkor100(p.SkorSosialTampil),
-                    FormatSkor100(p.NilaiEdomTampil),
-                    p.JumlahResponden))
+                exportRows.Add(New EdomExportRow With {
+                    .NamaDosen = dosen.NamaDosen,
+                    .MataKuliah = p.MataKuliah,
+                    .Pedagogik = If(p.SkorPedagogikTampil.HasValue, p.SkorPedagogikTampil.Value, 0.0),
+                    .Profesional = If(p.SkorProfesionalTampil.HasValue, p.SkorProfesionalTampil.Value, 0.0),
+                    .Kepribadian = If(p.SkorKepribadianTampil.HasValue, p.SkorKepribadianTampil.Value, 0.0),
+                    .Sosial = If(p.SkorSosialTampil.HasValue, p.SkorSosialTampil.Value, 0.0),
+                    .NilaiEdom = If(p.NilaiEdomTampil.HasValue, p.NilaiEdomTampil.Value, 0.0),
+                    .JumlahMahasiswa = p.JumlahResponden
+                })
             Next
 
-            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
+            EdomExportHelper.Export(exportRows, filePath, "Rekap Hasil EDOM - " & dosen.NamaDosen)
             Return OperationResult.Ok("Detail hasil EDOM dosen " & dosen.NamaDosen & " berhasil diekspor.")
         Catch ex As Exception
             Return OperationResult.Fail("Gagal mengekspor data detail: " & ex.Message)
@@ -294,24 +291,21 @@ Public Class HasilEdomAdminController
         If String.IsNullOrWhiteSpace(filePath) Then Return OperationResult.Fail("Lokasi berkas ekspor tidak valid.")
 
         Try
-            Dim sb As New StringBuilder()
-            ' Format kolom persis seperti output.png:
-            ' NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA
-            sb.AppendLine("NAMA DOSEN,MATA KULIAH,KOMPETENSI PEDAGOGIK,KOMPETENSI PROFESIONAL,KOMPETENSI KEPRIBADIAN,KOMPETENSI SOSIAL,NILAI EDOM,JUMLAH MAHASISWA")
-
+            Dim exportRows As New List(Of EdomExportRow)()
             For Each row In data
-                sb.AppendLine(String.Format("""{0}"",""{1}"",{2},{3},{4},{5},{6},{7}",
-                    EscapeCsvText(row.NamaDosen),
-                    EscapeCsvText(row.MataKuliah),
-                    FormatSkor100(row.KompetensiPedagogik),
-                    FormatSkor100(row.KompetensiProfesional),
-                    FormatSkor100(row.KompetensiKepribadian),
-                    FormatSkor100(row.KompetensiSosial),
-                    FormatSkor100(row.NilaiEdomTampil),
-                    row.JumlahResponden))
+                exportRows.Add(New EdomExportRow With {
+                    .NamaDosen = row.NamaDosen,
+                    .MataKuliah = row.MataKuliah,
+                    .Pedagogik = row.KompetensiPedagogik,
+                    .Profesional = row.KompetensiProfesional,
+                    .Kepribadian = row.KompetensiKepribadian,
+                    .Sosial = row.KompetensiSosial,
+                    .NilaiEdom = If(row.NilaiEdomTampil.HasValue, row.NilaiEdomTampil.Value, 0.0),
+                    .JumlahMahasiswa = row.JumlahResponden
+                })
             Next
 
-            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8)
+            EdomExportHelper.Export(exportRows, filePath, "Rekap Hasil EDOM")
             Return OperationResult.Ok("Data hasil EDOM berhasil diekspor ke: " & Path.GetFileName(filePath))
         Catch ex As Exception
             Return OperationResult.Fail("Gagal mengekspor data: " & ex.Message)

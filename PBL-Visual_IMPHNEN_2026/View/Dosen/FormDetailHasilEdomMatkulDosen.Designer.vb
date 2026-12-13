@@ -180,7 +180,7 @@ Partial Class FormDetailHasilEdomMatkulDosen
         btnEkspor.ShowShadow = False
         btnEkspor.Size = New Size(194, 38)
         btnEkspor.TabIndex = 2
-        btnEkspor.Text = "Ekspor CSV Kelas Ini"
+        btnEkspor.Text = "Ekspor Kelas Ini"
         '
         ' btnTutup
         '
