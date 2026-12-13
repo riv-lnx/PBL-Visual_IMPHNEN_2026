@@ -23,21 +23,30 @@ INPUT_KEYS = {
     "sosial": "Sosial",
 }
 
+# Bobot = jumlah butir kuesioner (Pedagogik 9, Profesional 8, Kepribadian 6, Sosial 4)
+# Sistem 1 (Akademik) : (9 x Pedagogik + 8 x Profesional) / 17
+# Sistem 2 (Karakter) : (6 x Kepribadian + 4 x Sosial) / 10
+# Sistem 3 (EDOM)     : (17 x Akademik + 10 x Karakter) / 27
+WEIGHT_AKADEMIK = (9, 8)
+WEIGHT_KARAKTER = (6, 4)
+WEIGHT_EDOM = (17, 10)
+
 
 def add_membership_functions(variable, names):
     for name, points in zip(names, MF_POINTS):
         variable[name] = fuzz.trimf(variable.universe, points)
 
 
-def result_category(left, right):
-    return int(np.floor((left + right) / 2.0 + 0.5))
+def result_category(left, right, left_weight, right_weight):
+    total = left_weight + right_weight
+    return (2 * (left_weight * left + right_weight * right) + total) // (2 * total)
 
 
-def create_rules(left, right, consequent, left_names, right_names, output_names):
+def create_rules(left, right, consequent, left_names, right_names, output_names, weights):
     rules = []
     for a in range(5):
         for b in range(5):
-            target = result_category(a, b)
+            target = result_category(a, b, *weights)
             antecedent = left[left_names[a]] & right[right_names[b]]
             rules.append(ctrl.Rule(antecedent, consequent[output_names[target]]))
     return rules
@@ -66,14 +75,17 @@ for variable in [
 add_membership_functions(nilai_edom, OUTPUT_NAMES)
 
 akademik_system = new_system(create_rules(
-    pedagogik, profesional, akademik, INPUT_NAMES, INPUT_NAMES, INPUT_NAMES
+    pedagogik, profesional, akademik, INPUT_NAMES, INPUT_NAMES, INPUT_NAMES,
+    WEIGHT_AKADEMIK,
 ))
 karakter_system = new_system(create_rules(
-    kepribadian, sosial, karakter, INPUT_NAMES, INPUT_NAMES, INPUT_NAMES
+    kepribadian, sosial, karakter, INPUT_NAMES, INPUT_NAMES, INPUT_NAMES,
+    WEIGHT_KARAKTER,
 ))
 edom_system = new_system(create_rules(
     akademik_input, karakter_input, nilai_edom,
     INPUT_NAMES, INPUT_NAMES, OUTPUT_NAMES,
+    WEIGHT_EDOM,
 ))
 
 
@@ -103,7 +115,7 @@ def output_rule_activations(academic_value, character_value):
     activations = {name: 0.0 for name in OUTPUT_NAMES}
     for a in range(5):
         for b in range(5):
-            output_index = result_category(a, b)
+            output_index = result_category(a, b, *WEIGHT_EDOM)
             firing = min(
                 academic_mu[INPUT_NAMES[a]],
                 character_mu[INPUT_NAMES[b]],
