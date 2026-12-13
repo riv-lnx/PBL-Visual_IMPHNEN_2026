@@ -214,10 +214,6 @@ Public Class IsiEdomController
                 System.Diagnostics.Debug.WriteLine("Perhitungan hasil kompetensi gagal: " & hasilErr)
                 Return "Evaluasi berhasil dikirim, tetapi perhitungan hasil kompetensi gagal: " & hasilErr
             End If
-            If Not HasilEdomModel.HitungFuzzyOtomatis(pengampuanId, hasilErr) Then
-                System.Diagnostics.Debug.WriteLine("Perhitungan fuzzy otomatis gagal: " & hasilErr)
-                Return "Evaluasi dan rata-rata kompetensi berhasil disimpan, tetapi perhitungan fuzzy gagal: " & hasilErr
-            End If
 
             Return ""
         Catch mex As MySqlException When mex.Number = 1644

@@ -85,45 +85,173 @@ Public Class FuzzyEngine
         Return Path.Combine(Application.StartupPath, "Fuzzy", "FuzzyLengkap.py")
     End Function
 
-    ''' <summary>Mendeteksi executable Python yang tersedia beserta paket numpy &amp; skfuzzy.</summary>
+    ''' <summary>Mendeteksi executable Python yang tersedia beserta paket numpy, scipy, networkx, &amp; skfuzzy.</summary>
     Public Shared Function ResolvePythonExecutable() As String
         SyncLock _lockObj
             If Not String.IsNullOrEmpty(_cachedPythonExe) Then Return _cachedPythonExe
 
+            Dim candidates = CollectPythonCandidates()
             Dim fallbackExe As String = Nothing
-            For Each candidate In New String() {"python", "python3", "py"}
-                Try
-                    Dim psi As New ProcessStartInfo() With {
-                        .FileName = candidate,
-                        .UseShellExecute = False,
-                        .RedirectStandardOutput = True,
-                        .RedirectStandardError = True,
-                        .CreateNoWindow = True
-                    }
-                    psi.ArgumentList.Add("-c")
-                    psi.ArgumentList.Add("import numpy, skfuzzy")
-                    Using proc = Process.Start(psi)
-                        If proc IsNot Nothing Then
-                            Dim outTask = proc.StandardOutput.ReadToEndAsync()
-                            Dim errTask = proc.StandardError.ReadToEndAsync()
-                            If proc.WaitForExit(6000) Then
-                                If proc.ExitCode = 0 Then
-                                    _cachedPythonExe = candidate
-                                    Return _cachedPythonExe
-                                ElseIf fallbackExe Is Nothing Then
-                                    fallbackExe = candidate
-                                End If
-                            Else
-                                Try : proc.Kill(True) : Catch : End Try
-                            End If
-                        End If
-                    End Using
-                Catch
-                End Try
+
+            For Each candidate In candidates
+                If TestPythonCandidate(candidate) Then
+                    _cachedPythonExe = candidate
+                    Return _cachedPythonExe
+                ElseIf fallbackExe Is Nothing AndAlso CanStartPython(candidate) Then
+                    fallbackExe = candidate
+                End If
             Next
 
             Return If(fallbackExe, "python")
         End SyncLock
+    End Function
+
+    Private Shared Function CollectPythonCandidates() As List(Of String)
+        Dim result As New List(Of String)()
+        Dim seen As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+
+        Dim addCandidate As Action(Of String) =
+            Sub(raw As String)
+                If String.IsNullOrWhiteSpace(raw) Then Return
+                Dim cleaned = raw.Trim().Trim(""""c)
+                If String.IsNullOrWhiteSpace(cleaned) Then Return
+                If cleaned.IndexOf("\WindowsApps\", StringComparison.OrdinalIgnoreCase) >= 0 Then Return
+                If (cleaned.Contains(Path.DirectorySeparatorChar) OrElse cleaned.Contains(Path.AltDirectorySeparatorChar)) AndAlso
+                   Not File.Exists(cleaned) Then Return
+                If seen.Add(cleaned) Then
+                    result.Add(cleaned)
+                End If
+            End Sub
+
+        ' 1. Override opsional via environment variable
+        addCandidate(Environment.GetEnvironmentVariable("EDOM_PYTHON_EXE"))
+
+        ' 2. Perintah standar di PATH
+        For Each cmd In New String() {"python", "python3", "py"}
+            addCandidate(cmd)
+        Next
+
+        ' 3. Semua python.exe yang ditemukan di PATH (menangani multi-versi Python di Windows)
+        For Each line In RunQuickLines("where.exe", "python")
+            addCandidate(line)
+        Next
+
+        ' 4. Semua versi Python yang terdaftar di Windows Python Launcher (py --list-paths)
+        For Each line In RunQuickLines("py", "--list-paths")
+            Dim idxExe = line.IndexOf(":\", StringComparison.Ordinal)
+            If idxExe > 0 Then
+                Dim pathPart = line.Substring(idxExe - 1).Trim()
+                addCandidate(pathPart)
+            End If
+        Next
+
+        ' 5. Direktori instalasi Python standar di Windows
+        Dim baseDirs As New List(Of String)()
+        Dim localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+        If Not String.IsNullOrWhiteSpace(localAppData) Then
+            baseDirs.Add(Path.Combine(localAppData, "Programs", "Python"))
+        End If
+        Dim programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)
+        If Not String.IsNullOrWhiteSpace(programFiles) Then
+            baseDirs.Add(programFiles)
+        End If
+        baseDirs.Add("C:\")
+
+        For Each baseDir In baseDirs
+            Try
+                If Not Directory.Exists(baseDir) Then Continue For
+                For Each pyDir In Directory.GetDirectories(baseDir, "Python*")
+                    addCandidate(Path.Combine(pyDir, "python.exe"))
+                Next
+            Catch
+            End Try
+        Next
+
+        Return result
+    End Function
+
+    Private Shared Function RunQuickLines(fileName As String, arguments As String) As List(Of String)
+        Dim lines As New List(Of String)()
+        Try
+            Dim psi As New ProcessStartInfo() With {
+                .FileName = fileName,
+                .Arguments = arguments,
+                .UseShellExecute = False,
+                .RedirectStandardOutput = True,
+                .RedirectStandardError = True,
+                .CreateNoWindow = True
+            }
+            Using proc = Process.Start(psi)
+                If proc IsNot Nothing Then
+                    Dim outTask = proc.StandardOutput.ReadToEndAsync()
+                    Dim errTask = proc.StandardError.ReadToEndAsync()
+                    If proc.WaitForExit(3000) Then
+                        Dim output = outTask.GetAwaiter().GetResult()
+                        For Each rawLine In output.Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
+                            Dim trimmed = rawLine.Trim()
+                            If trimmed <> "" Then lines.Add(trimmed)
+                        Next
+                    Else
+                        Try : proc.Kill(True) : Catch : End Try
+                    End If
+                End If
+            End Using
+        Catch
+        End Try
+        Return lines
+    End Function
+
+    Private Shared Function TestPythonCandidate(candidate As String) As Boolean
+        Try
+            Dim psi As New ProcessStartInfo() With {
+                .FileName = candidate,
+                .UseShellExecute = False,
+                .RedirectStandardOutput = True,
+                .RedirectStandardError = True,
+                .CreateNoWindow = True
+            }
+            psi.ArgumentList.Add("-c")
+            psi.ArgumentList.Add("import numpy, scipy, networkx, skfuzzy; from skfuzzy import control")
+            Using proc = Process.Start(psi)
+                If proc IsNot Nothing Then
+                    Dim outTask = proc.StandardOutput.ReadToEndAsync()
+                    Dim errTask = proc.StandardError.ReadToEndAsync()
+                    If proc.WaitForExit(6000) Then
+                        Return proc.ExitCode = 0
+                    Else
+                        Try : proc.Kill(True) : Catch : End Try
+                    End If
+                End If
+            End Using
+        Catch
+        End Try
+        Return False
+    End Function
+
+    Private Shared Function CanStartPython(candidate As String) As Boolean
+        Try
+            Dim psi As New ProcessStartInfo() With {
+                .FileName = candidate,
+                .UseShellExecute = False,
+                .RedirectStandardOutput = True,
+                .RedirectStandardError = True,
+                .CreateNoWindow = True
+            }
+            psi.ArgumentList.Add("--version")
+            Using proc = Process.Start(psi)
+                If proc IsNot Nothing Then
+                    Dim outTask = proc.StandardOutput.ReadToEndAsync()
+                    Dim errTask = proc.StandardError.ReadToEndAsync()
+                    If proc.WaitForExit(3000) Then
+                        Return proc.ExitCode = 0
+                    Else
+                        Try : proc.Kill(True) : Catch : End Try
+                    End If
+                End If
+            End Using
+        Catch
+        End Try
+        Return False
     End Function
 
     ''' <summary>

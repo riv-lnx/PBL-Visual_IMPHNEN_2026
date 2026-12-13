@@ -1273,7 +1273,7 @@ Public Class IsiEdomPage
 
         Dim namaDosenTarget As String = _current.NamaDosen
         If Not FormHelper.Confirm("Kirim evaluasi untuk " & namaDosenTarget & "?" & vbCrLf & vbCrLf &
-                                  "Setelah dikirim, jawaban akan tersimpan permanen dan dihitung otomatis dengan Fuzzy Logic.", "Kirim Evaluasi") Then Return
+                                  "Setelah dikirim, jawaban akan tersimpan permanen dan tidak dapat diubah lagi.", "Kirim Evaluasi") Then Return
 
         Dim targetPengampuanId As Long = _current.PengampuanId
         Dim snapshotPilihan As New Dictionary(Of Long, Integer)(_pilihan)
@@ -1308,7 +1308,7 @@ Public Class IsiEdomPage
         If IsDisposed Then Return
 
         If pesan <> "" Then
-            ' Periksa apakah status evaluasi di database sebenarnya sudah berubah menjadi selesai (mis. gagal di tahap Fuzzy)
+            ' Periksa apakah status evaluasi di database sebenarnya sudah berubah menjadi selesai (mis. gagal saat memperbarui rata-rata)
             Dim tugasTerbaru = IsiEdomController.GetTugasById(targetPengampuanId)
             If tugasTerbaru IsNot Nothing AndAlso tugasTerbaru.Status = "selesai" Then
                 _locked = True

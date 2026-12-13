@@ -218,6 +218,7 @@ Public Class HasilEdomModel
         Try
             Dim sql As String =
                 "SELECT nilai_mahasiswa.kompetensi_edom_id, " &
+                "       COUNT(DISTINCT nilai_mahasiswa.mahasiswa_id) AS jumlah_responden, " &
                 "       ROUND(AVG(nilai_mahasiswa.nilai_mahasiswa), 2) AS skor_rata_rata " &
                 "FROM ( " &
                 "    SELECT e.id AS evaluasi_id, e.mahasiswa_id, e.pengampuan_id, b.kompetensi_edom_id, " &
@@ -242,15 +243,35 @@ Public Class HasilEdomModel
                 Return False
             End If
 
-            ' Pastikan baris induk hasil_edom ada tanpa menghapus hasil fuzzy valid sebelumnya jika tahap selanjutnya gagal.
+            Dim jumlahResponden As Integer = 0
+            Dim sumSkor As Decimal = 0D
+            Dim countSkor As Integer = 0
+            For Each row As DataRow In dt.Rows
+                If dt.Columns.Contains("jumlah_responden") AndAlso row("jumlah_responden") IsNot DBNull.Value Then
+                    jumlahResponden = Math.Max(jumlahResponden, Convert.ToInt32(row("jumlah_responden")))
+                End If
+                If row("skor_rata_rata") IsNot DBNull.Value Then
+                    sumSkor += Convert.ToDecimal(row("skor_rata_rata"))
+                    countSkor += 1
+                End If
+            Next
+            Dim nilaiRataRata As Object = If(countSkor > 0, CType(Math.Round(sumSkor / countSkor, 2), Object), DBNull.Value)
+
+            ' Pastikan baris induk hasil_edom ada dan perbarui responden/rata-rata tanpa menghapus hasil fuzzy sebelumnya.
             Using conn = DBConnection.GetConnection()
                 conn.Open()
                 Using trans = conn.BeginTransaction()
                     Try
                         Dim sqlEnsureHasil As String =
-                            "INSERT IGNORE INTO hasil_edom (pengampuan_id, detail_fuzzy) VALUES (@pId, @detail);"
+                            "INSERT INTO hasil_edom (pengampuan_id, jumlah_responden, nilai_rata_rata, detail_fuzzy) " &
+                            "VALUES (@pId, @resp, @rata, @detail) " &
+                            "ON DUPLICATE KEY UPDATE " &
+                            "    jumlah_responden = VALUES(jumlah_responden), " &
+                            "    nilai_rata_rata = VALUES(nilai_rata_rata);"
                         Using cmdEnsure As New MySqlCommand(sqlEnsureHasil, conn, trans)
                             cmdEnsure.Parameters.AddWithValue("@pId", pengampuanId)
+                            cmdEnsure.Parameters.AddWithValue("@resp", jumlahResponden)
+                            cmdEnsure.Parameters.AddWithValue("@rata", nilaiRataRata)
                             cmdEnsure.Parameters.AddWithValue("@detail", "{}")
                             cmdEnsure.ExecuteNonQuery()
                         End Using
